@@ -183,7 +183,21 @@ def test_concept_rejects(patch: dict[str, Any], loc: tuple[str, ...]) -> None:
     assert [e["loc"] for e in exc.value.errors()] == [loc]
 
 
+MARKERS = {"markers": {"abc-123": {40, 48}}}
+
+
 def test_concept_rejects_ref_from_another_session() -> None:
     payload = {**CONCEPT_GOOD, "sources": [{"kind": "transcript", "ref": "xyz-999:L5"}]}
     with pytest.raises(ValidationError, match="not from a session in session_ids"):
         Concept.model_validate(payload)
+
+
+@pytest.mark.parametrize("ref", ["abc-123:L41", "abc-123:L40-47"])
+def test_concept_rejects_ref_not_at_entry_marker(ref: str) -> None:
+    payload = {**CONCEPT_GOOD, "sources": [{"kind": "transcript", "ref": ref}]}
+    with pytest.raises(ValidationError, match="is not an entry in the digest"):
+        Concept.model_validate(payload, context=MARKERS)
+
+
+def test_concept_accepts_ref_at_entry_markers() -> None:
+    Concept.model_validate(CONCEPT_GOOD, context=MARKERS)

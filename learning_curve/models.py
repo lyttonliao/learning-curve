@@ -4,7 +4,7 @@ import datetime as dt
 import re
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, model_validator
 
 
 class Strict(BaseModel):
@@ -114,4 +114,23 @@ class Concept(Strict):
             session = source.ref.split(":")[0]
             if source.kind == "transcript" and session not in self.session_ids:
                 raise ValueError(f"ref {source.ref!r} is not from a session in session_ids")
+        return self
+
+    @model_validator(mode="after")
+    def check_refs_are_entry_markers(self, info: ValidationInfo) -> Self:
+        """Require both ends of each transcript ref to be entry markers in that session's digest.
+
+        Reads `context={"markers": {session_id: set[int]}}`. Skipped without a context, so the
+        notes CLI must always pass one.
+        """
+        if not info.context:
+            return self
+        for source in self.sources:
+            if source.kind != "transcript":
+                continue
+            session, lines = source.ref.split(":L")
+            valid = info.context["markers"].get(session, set())
+            for n in lines.split("-"):
+                if int(n) not in valid:
+                    raise ValueError(f"ref {source.ref!r}: L{n} is not an entry in the digest")
         return self
