@@ -9,6 +9,7 @@ from typing import Any
 _NOISE_PREFIXES = ("<command-name>", "<local-command")  # harness wrappers, not typed by anyone
 _MAX_ENTRY = 8000  # guards against pasted logs; no real entry has exceeded 7,500 chars
 _REMINDER = re.compile(r"<system-reminder>.*?</system-reminder>", re.DOTALL)
+_MARKER = re.compile(r"(?:^|\n\n)L(\d+) (?:user|assistant): ")
 
 
 def _text(content: str | list[dict[str, Any]]) -> str:
@@ -57,6 +58,11 @@ def digest(path: Path) -> str:
             if text and not text.startswith(_NOISE_PREFIXES):
                 out.append(f"L{n} {entry['type']}: {_clip(text)}")
     return "\n\n".join(out)
+
+
+def markers(text: str) -> set[int]:
+    """Return the line numbers of the entries in digest `text`: the only valid `L<n>` refs."""
+    return {int(n) for n in _MARKER.findall(text)}
 
 
 def main(argv: list[str]) -> None:

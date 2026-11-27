@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from learning_curve.transcript import _clip, _text, digest
+from learning_curve.transcript import _clip, _text, digest, markers
 
 
 def test_text_string_passes_through() -> None:
@@ -102,3 +102,8 @@ def test_digest_every_entry_type(tmp_path: Path) -> None:
     f = tmp_path / "t.jsonl"
     f.write_text("\n".join(raw), encoding="utf-8")
     assert digest(f) == "L2 user: why dict?\n\nL3 assistant: O(1) lookup\n\nL10 assistant: ok"
+
+
+def test_markers_ignores_line_inside_an_entry() -> None:
+    text = "L2 user: why?\nL3 is not an entry\n\nL5 assistant: because"
+    assert markers(text) == {2, 5}
