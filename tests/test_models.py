@@ -154,7 +154,11 @@ CONCEPT_GOOD: dict[str, Any] = {
     "kind": "concept",
     "explanation": "`.*?` stops at the first closing tag; `.*` runs to the last one.",
     "why_it_came_up": "Stripping system-reminder blocks from the digest.",
-    "importance": 2,
+    "rubric": {
+        "core": {"reason": "The app strips tags but is not about regex.", "yes": False},
+        "mechanism": {"reason": "No app code depends on lazy matching.", "yes": False},
+        "pitfall": {"reason": "Greedy `.*` would swallow text between two blocks.", "yes": True},
+    },
     "session_ids": ["abc-123"],
     "sources": [{"kind": "transcript", "ref": "abc-123:L40-48"}],
     "alternatives": [],
@@ -170,7 +174,11 @@ def test_concept_round_trips() -> None:
 @pytest.mark.parametrize(
     ("patch", "loc"),
     [
-        ({"importance": 4}, ("importance",)),
+        ({"importance": 2}, ("importance",)),
+        (
+            {"rubric": {**CONCEPT_GOOD["rubric"], "core": {"reason": "", "yes": True}}},
+            ("rubric", "core", "reason"),
+        ),
         ({"kind": "idea"}, ("kind",)),
         ({"sources": []}, ("sources",)),
         ({"session_ids": []}, ("session_ids",)),
@@ -181,6 +189,21 @@ def test_concept_rejects(patch: dict[str, Any], loc: tuple[str, ...]) -> None:
     with pytest.raises(ValidationError) as exc:
         Concept.model_validate({**CONCEPT_GOOD, **patch})
     assert [e["loc"] for e in exc.value.errors()] == [loc]
+
+
+@pytest.mark.parametrize(
+    ("yes", "level"),
+    [
+        ((True, True, True), 4),
+        ((False, True, True), 3),
+        ((False, False, True), 2),
+        ((False, False, False), 1),
+    ],
+)
+def test_concept_importance_first_yes_wins(yes: tuple[bool, bool, bool], level: int) -> None:
+    questions = ("core", "mechanism", "pitfall")
+    rubric = {q: {"reason": "r", "yes": y} for q, y in zip(questions, yes, strict=True)}
+    assert Concept.model_validate({**CONCEPT_GOOD, "rubric": rubric}).importance == level
 
 
 MARKERS = {"markers": {"abc-123": {40, 48}}}
