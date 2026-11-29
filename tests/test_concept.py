@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from learning_curve.concept import render_concept, write_concept
+from learning_curve.concept import read_front, render_concept, write_concept
 from learning_curve.models import Concept
 from tests.test_models import CONCEPT_GOOD
 
@@ -13,7 +13,7 @@ def test_render_concept() -> None:
         '---\ntitle: "Lazy versus greedy regex"\nkind: "concept"\nimportance: 2\n'
         'session_ids: ["abc-123"]\n'
     )
-    assert 'sources: [{kind: "transcript", ref: "abc-123:L40-48"}]' in out
+    assert 'sources: [{"kind": "transcript", "ref": "abc-123:L40-48"}]' in out
     assert "## Misconception" in out
     assert "## Alternatives" not in out
 
@@ -37,3 +37,8 @@ def test_write_concept_refuses_to_overwrite(tmp_path: Path) -> None:
     write_concept(concept, tmp_path)
     with pytest.raises(FileExistsError):
         write_concept(concept, tmp_path)
+
+
+def test_read_front_round_trips() -> None:
+    concept = Concept.model_validate(CONCEPT_GOOD)
+    assert read_front(render_concept(concept)) == (concept.session_ids, concept.sources)

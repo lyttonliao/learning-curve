@@ -1,23 +1,21 @@
 """Write validated concepts as Markdown notes in `docs/concepts/`."""
 
+import json
 from pathlib import Path
 
 from learning_curve.adr import slugify, yaml_str
-from learning_curve.models import Concept
+from learning_curve.models import Concept, Source
 
 
 def render_concept(concept: Concept) -> str:
     """Render `concept` as a Markdown note with YAML frontmatter."""
-    sources = ", ".join(
-        f"{{kind: {yaml_str(s.kind)}, ref: {yaml_str(s.ref)}}}" for s in concept.sources
-    )
     front = [
         "---",
         f"title: {yaml_str(concept.title)}",
         f"kind: {yaml_str(concept.kind)}",
         f"importance: {concept.importance}",
         f"session_ids: [{', '.join(yaml_str(s) for s in concept.session_ids)}]",
-        f"sources: [{sources}]",
+        f"sources: {json.dumps([s.model_dump() for s in concept.sources])}",
         f"tags: [{', '.join(yaml_str(t) for t in concept.tags)}]",
         "---",
     ]
@@ -39,6 +37,14 @@ def render_concept(concept: Concept) -> str:
         options = [f"- **{o.name}**: {o.summary}" for o in concept.alternatives]
         body += ["## Alternatives", "", *options, ""]
     return "\n".join([*front, "", *body])
+
+
+def read_front(note: str) -> tuple[list[str], list[Source]]:
+    """Return `session_ids` and `sources` from a note rendered by `render_concept`."""
+    lines = note.split("---\n")[1].splitlines()
+    front = {key: value for key, _, value in (line.partition(": ") for line in lines)}
+    sources = [Source.model_validate(s) for s in json.loads(front["sources"])]
+    return json.loads(front["session_ids"]), sources
 
 
 def write_concept(concept: Concept, root: Path) -> Path:
