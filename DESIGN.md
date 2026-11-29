@@ -212,9 +212,9 @@ Built: `Decision` + `validate`, ADR writer, `course` queue + `SessionEnd` hook c
    - **`kind`:** 11 concept, 3 tradeoff, 3 debug. Plausible.
    - **Importance:** the summed-facts rubric conflated importance with weakness; replaced by the §4 Importance rubric.
    - **Duplicates:** "merge near-duplicates" is too vague. Rule: merge two notes only when one quiz question would test both (the `fullmatch` note merged into the regex dispatch note; three validator notes stay apart).
-3. **Schema fixes from the spike.** Check each transcript `L<n>` is an entry marker in the digest; replace `importance` with the three rubric answers plus computed level, and add `signals`; the merge rule and rubric examples in the prompt; the `updates: <slug>` path for a recurring concept; a notes-per-session cap above 15.
+3. **Schema fixes from the spike.** Check each transcript `L<n>` is an entry marker in the digest; replace `importance` with the three rubric answers plus computed level, and add `signals`; the `updates: <slug>` path for a recurring concept; a notes-per-session cap above 15.
 4. **Notes CLI** taking a list of concepts (generic payload loader shared with `validate` and `adr`).
-5. **Skills** (guide Step 5), rewritten to extract both kinds.
+5. **Skills** (guide Step 5), rewritten to extract both kinds. The extraction prompt lives here: the merge rule, the app's purpose, and one rubric example per level (§4).
 6. **Plugin manifest + live test** (guide Step 6).
 7. **ADR 0001** "From decision log to concept notes", written through the pipeline.
 
