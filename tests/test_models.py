@@ -206,6 +206,27 @@ def test_concept_importance_first_yes_wins(yes: tuple[bool, bool, bool], level: 
     assert Concept.model_validate({**CONCEPT_GOOD, "rubric": rubric}).importance == level
 
 
+@pytest.mark.parametrize(
+    ("patch", "signals"),
+    [
+        (
+            {},
+            {
+                "corrected",
+            },
+        ),
+        ({"misconception": None}, set()),
+        (
+            {"alternatives": [{"name": "greedy", "summary": "runs to the last tag"}]},
+            {"corrected", "alternative"},
+        ),
+        ({"session_ids": ["abc-123", "def-456"]}, {"corrected", "recurred"}),
+    ],
+)
+def test_concept_signals(patch: dict[str, Any], signals: set[str]) -> None:
+    assert Concept.model_validate({**CONCEPT_GOOD, **patch}).signals == signals
+
+
 MARKERS = {"markers": {"abc-123": {40, 48}}}
 
 

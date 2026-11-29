@@ -125,6 +125,16 @@ class Concept(Strict):
         answers = (self.rubric.core, self.rubric.mechanism, self.rubric.pitfall)
         return next((4 - i for i, a in enumerate(answers) if a.yes), 1)
 
+    @property
+    def signals(self) -> set[str]:
+        """Where the dev was weak, from fields already extracted; feeds quiz priority."""
+        found = {
+            "corrected": self.misconception is not None,
+            "alternative": bool(self.alternatives),
+            "recurred": len(self.session_ids) > 1,
+        }
+        return {name for name, hit in found.items() if hit}
+
     @model_validator(mode="after")
     def check_refs_cite_own_sessions(self) -> Self:
         """Require every transcript ref to name one of `session_ids`.

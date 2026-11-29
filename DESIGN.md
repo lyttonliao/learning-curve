@@ -65,7 +65,7 @@ Two kinds of record. Both are validated before anything is written, and both cit
 | `explanation` | Just enough detail to write a quiz from (max 600 chars, to tune) |
 | `why_it_came_up` | The situation that surfaced it |
 | `importance` | `1`–`4`, computed in code from the extractor's rubric answers (see Importance rubric below), never graded by the LLM directly |
-| `signals` | Cited learning signals, kept apart from importance: the dev stated something wrong and was corrected, a rejected alternative existed, it recurred. They feed quiz priority |
+| `signals` | Learning signals, kept apart from importance and derived in code, not extracted: `corrected` (`misconception` is set), `alternative` (`alternatives` is non-empty), `recurred` (more than one `session_ids`). Derived so they can't disagree with those fields. They feed quiz priority |
 | `session_ids` | Sessions it came up in (a list: concepts recur) |
 | `sources` | At least one; transcript refs must point into `session_ids` |
 | `alternatives` | Optional |
