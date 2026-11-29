@@ -50,14 +50,35 @@ def read_front(note: str) -> tuple[list[str], list[Source]]:
 def write_concept(concept: Concept, root: Path) -> Path:
     """Write `concept` to `<root>/docs/concepts/<slug>.md` and return the path.
 
-    Prevents overwriting, not duplication: a reworded title writes a second note.
+    A new concept never overwrites a note. A concept with `updates` rewrites that note,
+    keeping its `session_ids` and `sources`.
 
     Raises:
-        FileExistsError: a note with the same slug exists.
+        FileExistsError: a new concept's slug is taken.
+        FileNotFoundError: `updates` names no note.
+        ValueError: the update would drop the note's misconception or alternatives.
     """
     directory = root / "docs" / "concepts"
     directory.mkdir(parents=True, exist_ok=True)
-    path = directory / f"{slugify(concept.title)}.md"
-    with path.open("x", encoding="utf-8") as f:
-        f.write(render_concept(concept))
+    if concept.updates is None:
+        path = directory / f"{slugify(concept.title)}.md"
+        with path.open("x", encoding="utf-8") as f:
+            f.write(render_concept(concept))
+        return path
+    path = directory / f"{concept.updates}.md"
+    old = path.read_text(encoding="utf-8")
+    for section, kept in (
+        ("## Misconception", concept.misconception),
+        ("## Alternatives", concept.alternatives),
+    ):
+        if f"\n{section}\n" in old and not kept:
+            raise ValueError(f"update to {concept.updates!r} would drop its {section[3:]}")
+    sessions, sources = read_front(old)
+    merged = concept.model_copy(
+        update={
+            "session_ids": [*sessions, *(s for s in concept.session_ids if s not in sessions)],
+            "sources": [*sources, *(s for s in concept.sources if s not in sources)],
+        }
+    )
+    path.write_text(render_concept(merged), encoding="utf-8")
     return path

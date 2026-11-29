@@ -100,7 +100,7 @@ Level 3 is the supporting-technology layer that devs relying on AI tend to skip;
 
   Score the extractor by agreement with these levels; grade one session twice to measure drift. Add the separate grading call only if agreement is poor.
 - **Attribution:** a correction counts as a signal only for whoever made the mistake. The assistant correcting itself is not "the dev was corrected", and "incomplete" is not "wrong".
-- **Idempotency:** per session through the queue (`course done`). Per note, the writer never overwrites a slug. A concept seen again should update its note (`updates: <slug>`), not add one; not built yet.
+- **Idempotency:** per session through the queue (`course done`). Per note, the writer never overwrites a slug. A concept seen again updates its note (`updates: <slug>`), not adds one: the writer appends the new `session_ids` and `sources` to the note's own, takes prose from the new payload, and refuses an update that would drop a misconception or alternatives section.
 
 ## 5. Quizzes
 

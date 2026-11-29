@@ -6,6 +6,13 @@ from learning_curve.concept import read_front, render_concept, write_concept
 from learning_curve.models import Concept
 from tests.test_models import CONCEPT_GOOD
 
+AGAIN = {
+    **CONCEPT_GOOD,
+    "session_ids": ["def-456"],
+    "sources": [{"kind": "transcript", "ref": "def-456:L7"}],
+    "updates": "lazy-versus-greedy-regex",
+}
+
 
 def test_render_concept() -> None:
     out = render_concept(Concept.model_validate(CONCEPT_GOOD))
@@ -42,3 +49,22 @@ def test_write_concept_refuses_to_overwrite(tmp_path: Path) -> None:
 def test_read_front_round_trips() -> None:
     concept = Concept.model_validate(CONCEPT_GOOD)
     assert read_front(render_concept(concept)) == (concept.session_ids, concept.sources)
+
+
+def test_write_concept_update_merges_sessions_and_sources(tmp_path: Path) -> None:
+    path = write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
+    assert write_concept(Concept.model_validate(AGAIN), tmp_path) == path
+    sessions, sources = read_front(path.read_text(encoding="utf-8"))
+    assert sessions == ["abc-123", "def-456"]
+    assert [s.ref for s in sources] == ["abc-123:L40-48", "def-456:L7"]
+
+
+def test_write_concept_update_needs_existing_note(tmp_path: Path) -> None:
+    with pytest.raises(FileNotFoundError):
+        write_concept(Concept.model_validate(AGAIN), tmp_path)
+
+
+def test_write_concept_update_keeps_misconception(tmp_path: Path) -> None:
+    write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
+    with pytest.raises(ValueError, match="Misconception"):
+        write_concept(Concept.model_validate({**AGAIN, "misconception": None}), tmp_path)
