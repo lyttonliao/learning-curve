@@ -14,6 +14,7 @@ class Strict(BaseModel):
 
 
 NonEmpty = Annotated[str, Field(min_length=1)]
+Slug = Annotated[str, Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")]
 Status = (
     Literal["provisional", "accepted"] | Annotated[str, Field(pattern=r"^superseded-by-\d{4}$")]
 )
@@ -118,6 +119,7 @@ class Concept(Strict):
     alternatives: list[Option] = Field(default_factory=list)
     misconception: NonEmpty | None = None
     tags: list[NonEmpty] = Field(default_factory=list)
+    updates: Slug | None = None  # slug of the note this concept recurs in
 
     @property
     def importance(self) -> int:

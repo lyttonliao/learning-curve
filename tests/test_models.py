@@ -164,6 +164,7 @@ CONCEPT_GOOD: dict[str, Any] = {
     "alternatives": [],
     "misconception": "Thought `.*` needed a match, so empty blocks would fail.",
     "tags": ["regex"],
+    "updates": None,
 }
 
 
@@ -183,6 +184,8 @@ def test_concept_round_trips() -> None:
         ({"sources": []}, ("sources",)),
         ({"session_ids": []}, ("session_ids",)),
         ({"explanation": "x" * 601}, ("explanation",)),
+        ({"updates": "../secrets"}, ("updates",)),
+        ({"updates": "Lazy-Regex"}, ("updates",)),
     ],
 )
 def test_concept_rejects(patch: dict[str, Any], loc: tuple[str, ...]) -> None:
