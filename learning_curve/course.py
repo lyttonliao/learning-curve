@@ -28,6 +28,17 @@ def _queue_path(course: Path) -> Path:
     return course / "staged" / "queue.jsonl"
 
 
+def transcript_path(root: Path, session_id: str) -> Path:
+    """Return where `session_id`'s transcript copy lives under `root`.
+
+    Raises:
+        ValueError: `session_id` is not safe to use as a filename.
+    """
+    if not _SESSION_ID.fullmatch(session_id):  # it becomes a filename: block "../x"
+        raise ValueError(f"bad session_id: {session_id!r}")
+    return root / _COURSE_DIR / "transcripts" / f"{session_id}.jsonl"
+
+
 def _read_queue(queue: Path) -> list[dict[str, str]]:
     """Return queue entries in order; empty if there is no queue.
 
@@ -81,9 +92,7 @@ def session_end(payload: dict[str, str]) -> None:
     if not course.is_dir():
         return
     session_id = payload["session_id"]
-    if not _SESSION_ID.fullmatch(session_id):  # it becomes a filename: block "../x"
-        raise ValueError(f"bad session_id {session_id!r}")
-    shutil.copyfile(payload["transcript_path"], course / "transcripts" / f"{session_id}.jsonl")
+    shutil.copyfile(payload["transcript_path"], transcript_path(course.parent, session_id))
     queue = _queue_path(course)
     if session_id in _queued_ids(queue):
         return
