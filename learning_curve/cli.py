@@ -4,13 +4,20 @@ import json
 import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any
 
-from pydantic import ValidationError
-
-from learning_curve.models import Decision
+from pydantic import TypeAdapter, ValidationError
 
 # Error dicts with `type`, `loc` and `msg`, the shape of Pydantic's `errors()`.
 Errors = Sequence[Mapping[str, object]]
+
+
+class PayloadError(Exception):
+    """A payload that could not be read or validated; `errors` is ready for `fail`."""
+
+    def __init__(self, errors: Errors) -> None:
+        super().__init__(f"{len(errors)} error(s)")
+        self.errors = errors
 
 
 def fail(errors: Errors) -> int:
@@ -19,18 +26,19 @@ def fail(errors: Errors) -> int:
     return 1
 
 
-def load_decision(file: str | None) -> Decision | Errors:
-    """Read and validate a Decision payload from `file`, or stdin if None.
+def load[T](adapter: TypeAdapter[T], file: str | None, context: dict[str, Any] | None = None) -> T:
+    """Read a JSON payload from `file`, or stdin if None, and validate it with `adapter`.
 
-    Returns the Decision, or errors for `fail`: `io_error`, `json_invalid`, or Pydantic's.
+    Raises:
+        PayloadError: `io_error`, `json_invalid`, or Pydantic's errors.
     """
     try:
         text = Path(file).read_text(encoding="utf-8") if file else sys.stdin.read()
-        return Decision.model_validate(json.loads(text))
+        return adapter.validate_python(json.loads(text), context=context)
     except (OSError, UnicodeDecodeError) as e:
-        return [{"type": "io_error", "loc": [], "msg": str(e)}]
+        raise PayloadError([{"type": "io_error", "loc": [], "msg": str(e)}]) from e
     except json.JSONDecodeError as e:
-        return [{"type": "json_invalid", "loc": [], "msg": str(e)}]
+        raise PayloadError([{"type": "json_invalid", "loc": [], "msg": str(e)}]) from e
     except ValidationError as e:
         # Without context: `ctx` can hold exception objects that json.dumps rejects.
-        return e.errors(include_url=False, include_context=False)
+        raise PayloadError(e.errors(include_url=False, include_context=False)) from e

@@ -62,7 +62,7 @@ Why the hook fails open: a crashing or hanging hook must never disturb session e
 | `course.py` | CLI: `init`, `session-end`, `queue`, `done` for the `.course/` state |
 | `transcript.py` | CLI: print a transcript's digest, `L<n> user\|assistant: <text>` keyed by raw JSONL line |
 | `concept.py` | Render and write a validated Concept as `docs/concepts/<slug>.md`. Never overwrites |
-| `cli.py` | Shared `fail` and `load_decision` helpers |
+| `cli.py` | Shared `fail`, `load` and `PayloadError` helpers |
 
 ### `course`
 

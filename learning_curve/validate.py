@@ -5,7 +5,9 @@ import json
 import sys
 from collections.abc import Sequence
 
-from learning_curve.cli import fail, load_decision
+from pydantic import TypeAdapter
+
+from learning_curve.cli import PayloadError, fail, load
 from learning_curve.models import Decision
 
 
@@ -24,10 +26,12 @@ def main(argv: Sequence[str]) -> int:
         print(json.dumps(Decision.model_json_schema(), indent=2))
         return 0
 
-    result = load_decision(args.file)
-    if not isinstance(result, Decision):
-        return fail(result)
-    print(result.model_dump_json(indent=2))
+    try:
+        decision = load(TypeAdapter(Decision), args.file)
+    except PayloadError as e:
+        return fail(e.errors)
+
+    print(decision.model_dump_json(indent=2))
     return 0
 
 

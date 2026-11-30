@@ -7,7 +7,9 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from learning_curve.cli import fail, load_decision
+from pydantic import TypeAdapter
+
+from learning_curve.cli import PayloadError, fail, load
 from learning_curve.models import Decision
 
 _ADR_NAME = re.compile(r"(\d{4})-.+\.md")  # group 1: the ADR number
@@ -111,11 +113,13 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="project root")
     args = parser.parse_args(argv)
 
-    result = load_decision(args.file)
-    if not isinstance(result, Decision):
-        return fail(result)
     try:
-        path = write_adr(result, args.root)
+        decision = load(TypeAdapter(Decision), args.file)
+    except PayloadError as e:
+        return fail(e.errors)
+
+    try:
+        path = write_adr(decision, args.root)
     except OSError as e:  # includes FileExistsError
         return fail([{"type": "io_error", "loc": [], "msg": str(e)}])
 
