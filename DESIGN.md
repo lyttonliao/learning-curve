@@ -212,10 +212,10 @@ Built: `Decision` + `validate`, ADR writer, `course` queue + `SessionEnd` hook c
    - **`kind`:** 11 concept, 3 tradeoff, 3 debug. Plausible.
    - **Importance:** the summed-facts rubric conflated importance with weakness; replaced by the §4 Importance rubric.
    - **Duplicates:** "merge near-duplicates" is too vague. Rule: merge two notes only when one quiz question would test both (the `fullmatch` note merged into the regex dispatch note; three validator notes stay apart).
-3. **Schema fixes from the spike.** Check each transcript `L<n>` is an entry marker in the digest; replace `importance` with the three rubric answers plus computed level, and add `signals`; the `updates: <slug>` path for a recurring concept; a notes-per-session cap above 15.
+3. **Schema fixes from the spike.** Check each transcript `L<n>` is an entry marker in the digest; replace `importance` with the three rubric answers plus computed level, and add `signals`; the `updates: <slug>` path for a recurring concept.
 4. **Notes CLI** taking a list of concepts (generic payload loader shared with `validate` and `adr`).
 5. **Skills** (guide Step 5), rewritten to extract both kinds. The extraction prompt lives here: the merge rule, the app's purpose, and one rubric example per level (§4).
-6. **Plugin manifest + live test** (guide Step 6).
+6. **Plugin manifest + live test** (guide Step 6). Measure notes per session here and set the cap (open question 17).
 7. **ADR 0001** "From decision log to concept notes", written through the pipeline.
 
 Deferred: chunking the digest. The largest measured digest is 65,627 chars, which fits one pass. Split at exchange boundaries (a user prompt plus its responses), repeating one exchange across the cut, only when a digest passes about 100,000 chars.
@@ -249,6 +249,6 @@ Gaps noticed while writing this. Not decided.
 14. **Draining trigger.** Nothing prompts the user to run the review, so the queue can sit unread. Candidate: a `SessionStart` hook that prints one line ("N sessions staged — run /learning-curve") when the queue is non-empty.
 15. **`/decision` citations.** Manual decisions can cite only the whole session (`<session_id>:L1`), not the exact line. `${CLAUDE_SESSION_ID}` substitution in skills is unverified.
 16. **Concept merging.** How does the extractor match a new concept to an existing note: by title, by tags, or by showing it the list of note titles?
-17. **Notes per session.** What cap? 15 was already exceeded by one 31k-char session. The 600-char `explanation` held every spike note.
+17. **Notes per session.** What cap? 15 was already exceeded by one 31k-char session, but that session built the schema itself and is one sample, not a target. Note count follows a session's content, not its length (a long debug session can hold 4 concepts, a short design session 20), so a cap that scales with digest size would pad one and cut the other. Plan: step 4 ships with no cap; in step 6, run unrestrained extraction on 4–5 sessions of different kinds (design, debug, small fixes) and record notes, digest chars, and notes cut by hand; then set a fixed cap at about twice the highest legitimate count, as a runaway guard. Scale it with digest size only if counts track length. The 600-char `explanation` held every spike note.
 18. **Quiz selection.** When notes outnumber questions: the quiz priority function (§4) is decided in shape, not in weights. Is the rubric stable across runs? Measure against the golden set.
 19. **Quiz config.** Question count, and pass thresholds per concept, chapter and quiz. Deferred until the note schema settles.
