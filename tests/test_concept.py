@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -18,8 +19,8 @@ def test_render_concept() -> None:
     out = render_concept(Concept.model_validate(CONCEPT_GOOD))
     assert out.startswith(
         '---\ntitle: "Lazy versus greedy regex"\nkind: "concept"\nimportance: 2\n'
-        'session_ids: ["abc-123"]\n'
     )
+    assert 'session_ids: ["abc-123"]\n' in out
     assert 'sources: [{"kind": "transcript", "ref": "abc-123:L40-48"}]' in out
     assert "## Misconception" in out
     assert "## Alternatives" not in out
@@ -70,3 +71,9 @@ def test_write_concept_update_keeps_misconception(tmp_path: Path) -> None:
     concept = Concept.model_validate({**AGAIN, "misconception": None})
     with pytest.raises(ValueError, match="Misconception"):
         write_concept(concept, tmp_path)
+
+
+def test_render_concept_stores_rubric() -> None:
+    out = render_concept(Concept.model_validate(CONCEPT_GOOD))
+    line = next(x for x in out.splitlines() if x.startswith("rubric:"))
+    assert json.loads(line.removeprefix("rubric: ")) == CONCEPT_GOOD["rubric"]
