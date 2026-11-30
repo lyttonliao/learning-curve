@@ -60,11 +60,13 @@ def test_write_concept_update_merges_sessions_and_sources(tmp_path: Path) -> Non
 
 
 def test_write_concept_update_needs_existing_note(tmp_path: Path) -> None:
+    concept = Concept.model_validate(AGAIN)
     with pytest.raises(FileNotFoundError):
-        write_concept(Concept.model_validate(AGAIN), tmp_path)
+        write_concept(concept, tmp_path)
 
 
 def test_write_concept_update_keeps_misconception(tmp_path: Path) -> None:
     write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
+    concept = Concept.model_validate({**AGAIN, "misconception": None})
     with pytest.raises(ValueError, match="Misconception"):
-        write_concept(Concept.model_validate({**AGAIN, "misconception": None}), tmp_path)
+        write_concept(concept, tmp_path)
