@@ -4,6 +4,8 @@ from typing import Any
 
 import pytest
 
+from learning_curve.concept import write_concept
+from learning_curve.models import Concept
 from learning_curve.notes import main
 from tests.test_models import CONCEPT_GOOD
 
@@ -59,3 +61,31 @@ def test_bad_or_unknown_session_rejected(
 ) -> None:
     assert run(tmp_path, [CONCEPT_GOOD], session=session) == 1
     assert errors(capsys)[0]["type"] == kind
+
+
+def test_taken_slug_writes_nothing(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    other = {**CONCEPT_GOOD, "title": "Another concept"}
+    taken = tmp_path / "docs" / "concepts" / "lazy-versus-greedy-regex.md"
+    taken.parent.mkdir(parents=True)
+    taken.write_text("old")
+    assert run(tmp_path, [other, CONCEPT_GOOD]) == 1
+    assert [(e["type"], e["loc"]) for e in errors(capsys)] == [("note_conflict", [1])]
+    assert not (taken.parent / "another-concept.md").exists()
+    assert taken.read_text() == "old"
+
+
+def test_two_concepts_on_one_note_rejected(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert run(tmp_path, [CONCEPT_GOOD, CONCEPT_GOOD]) == 1
+    assert [(e["type"], e["loc"]) for e in errors(capsys)] == [("duplicate_target", [1])]
+    assert not (tmp_path / "docs").exists()
+
+
+def test_update_dropping_misconception_rejected(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
+    update = {**CONCEPT_GOOD, "misconception": None, "updates": "lazy-versus-greedy-regex"}
+    assert run(tmp_path, [update]) == 1
+    assert [(e["type"], e["loc"]) for e in errors(capsys)] == [("note_conflict", [0])]

@@ -8,7 +8,7 @@ from pathlib import Path
 from pydantic import TypeAdapter
 
 from learning_curve.cli import PayloadError, fail, load
-from learning_curve.concept import write_concept
+from learning_curve.concept import plan_concept, write_concept
 from learning_curve.course import transcript_path
 from learning_curve.models import Concept
 from learning_curve.transcript import digest, markers
@@ -50,11 +50,26 @@ def main(argv: Sequence[str]) -> int:
     if missing:
         return fail(missing)
 
+    conflicts: list[dict[str, object]] = []
+    targets: dict[Path, int] = {}  # note path -> index of the first concept writing it
+    for i, concept in enumerate(concepts):
+        try:
+            path, _ = plan_concept(concept, args.root)
+        except (OSError, ValueError) as e:  # taken slug, missing note, dropped section
+            conflicts.append({"type": "note_conflict", "loc": [i], "msg": str(e)})
+            continue
+        if path in targets:
+            msg = f"same note as concept {targets[path]}: {path}"
+            conflicts.append({"type": "duplicate_target", "loc": [i], "msg": msg})
+        targets.setdefault(path, i)
+    if conflicts:
+        return fail(conflicts)
+
     written = []
     for concept in concepts:
         try:
             written.append(write_concept(concept, args.root))
-        except (OSError, ValueError) as e:  # FileExistsError, FileNotFoundError, dropped section
+        except OSError as e:  # disk or permission failure after pre-flight
             return fail([{"type": "io_error", "loc": [], "msg": str(e)}])
 
     print("\n".join(str(p) for p in written))
