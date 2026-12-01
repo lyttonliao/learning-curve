@@ -48,11 +48,8 @@ def read_front(note: str) -> tuple[list[str], list[Source]]:
     return json.loads(front["session_ids"]), sources
 
 
-def write_concept(concept: Concept, root: Path) -> Path:
-    """Write `concept` to `<root>/docs/concepts/<slug>.md` and return the path.
-
-    A new concept never overwrites a note. A concept with `updates` rewrites that note,
-    keeping its `session_ids` and `sources`.
+def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
+    """Return the path and text `write_concept` would write; writes nothing.
 
     Raises:
         FileExistsError: a new concept's slug is taken.
@@ -60,12 +57,11 @@ def write_concept(concept: Concept, root: Path) -> Path:
         ValueError: the update would drop the note's misconception or alternatives.
     """
     directory = root / "docs" / "concepts"
-    directory.mkdir(parents=True, exist_ok=True)
     if concept.updates is None:
         path = directory / f"{slugify(concept.title)}.md"
-        with path.open("x", encoding="utf-8") as f:
-            f.write(render_concept(concept))
-        return path
+        if path.exists():
+            raise FileExistsError(f"{path} already exists")
+        return path, render_concept(concept)
     path = directory / f"{concept.updates}.md"
     old = path.read_text(encoding="utf-8")
     for section, kept in (
@@ -81,5 +77,17 @@ def write_concept(concept: Concept, root: Path) -> Path:
             "sources": [*sources, *(s for s in concept.sources if s not in sources)],
         }
     )
-    path.write_text(render_concept(merged), encoding="utf-8")
+    return path, render_concept(merged)
+
+
+def write_concept(concept: Concept, root: Path) -> Path:
+    """Write `concept` to `<root>/docs/concepts/<slug>.md` and return the path.
+
+    A new concept never overwrites a note. A concept with `updates` rewrites the note, keeping
+    its `session_ids` and `sources`. Raises as `plan_concept` does.
+    """
+    path, text = plan_concept(concept, root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x" if concept.updates is None else "w", encoding="utf-8") as f:
+        f.write(text)
     return path
