@@ -17,12 +17,15 @@ from learning_curve.transcript import digest, markers
 def main(argv: Sequence[str]) -> int:
     """Write a JSON list of Concepts (file or stdin) from session `--session`; print each path.
 
+    With `--check`, runs every check and prints the paths it would write, writing nothing.
+
     Returns 0 on success, 1 with JSON errors on bad input or a failed write.
     """
     parser = argparse.ArgumentParser(description="Write one session's concepts as notes.")
     parser.add_argument("file", nargs="?", help="JSON file; reads stdin if omitted")
     parser.add_argument("--session", required=True, help="session id the concept comes from")
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="project root")
+    parser.add_argument("--check", action="store_true", help="run every check, write nothing")
     args = parser.parse_args(argv)
 
     try:
@@ -64,6 +67,9 @@ def main(argv: Sequence[str]) -> int:
         targets.setdefault(path, i)
     if conflicts:
         return fail(conflicts)
+    if args.check:  # targets hold every note path the payload would write
+        print("\n".join(str(p) for p in targets))
+        return 0
 
     written = []
     for concept in concepts:

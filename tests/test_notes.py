@@ -10,7 +10,9 @@ from learning_curve.notes import main
 from tests.test_models import CONCEPT_GOOD
 
 
-def run(root: Path, payload: list[dict[str, Any]], session: str = "abc-123") -> int:
+def run(
+    root: Path, payload: list[dict[str, Any]], session: str = "abc-123", check: bool = False
+) -> int:
     """Seed a 48-line transcript for `abc-123`, write `payload` to a file, run the CLI."""
     transcripts = root / ".course" / "transcripts"
     transcripts.mkdir(parents=True)
@@ -18,7 +20,7 @@ def run(root: Path, payload: list[dict[str, Any]], session: str = "abc-123") -> 
     (transcripts / "abc-123.jsonl").write_text("\n".join(map(json.dumps, entries)) + "\n")
     file = root / "payload.json"
     file.write_text(json.dumps(payload))
-    return main([str(file), "--session", session, "--root", str(root)])
+    return main([str(file), "--session", session, "--root", str(root)] + ["--check"] * check)
 
 
 def errors(capsys: pytest.CaptureFixture[str]) -> list[dict[str, Any]]:
@@ -89,3 +91,12 @@ def test_update_dropping_misconception_rejected(
     update = {**CONCEPT_GOOD, "misconception": None, "updates": "lazy-versus-greedy-regex"}
     assert run(tmp_path, [update]) == 1
     assert [(e["type"], e["loc"]) for e in errors(capsys)] == [("note_conflict", [0])]
+
+
+def test_check_prints_paths_and_writes_nothing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert run(tmp_path, [CONCEPT_GOOD], check=True) == 0
+    note = tmp_path / "docs" / "concepts" / "lazy-versus-greedy-regex.md"
+    assert capsys.readouterr().out.strip() == str(note)
+    assert not note.exists()
