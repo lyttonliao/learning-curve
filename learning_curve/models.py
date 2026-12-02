@@ -56,6 +56,22 @@ class Source(Strict):
             raise ValueError(f"ref {self.ref!r} has its line range reversed")
         return self
 
+    @model_validator(mode="after")
+    def check_ref_is_entry_marker(self, info: ValidationInfo) -> Self:
+        """Require both ends of a transcript ref to be entry markers in that session's digest.
+
+        Reads `context={"markers": {session_id: set[int]}}`. Skipped without a context, so every
+        CLI that loads a transcript ref must pass one.
+        """
+        if not info.context or self.kind != "transcript":
+            return self
+        session, lines = self.ref.split(":L")
+        valid = info.context["markers"].get(session, set())
+        for n in lines.split("-"):
+            if int(n) not in valid:
+                raise ValueError(f"ref {self.ref!r}: L{n} is not an entry in the digest")
+        return self
+
 
 class Decision(Strict):
     """An architecture decision record (ADR)."""
@@ -149,23 +165,4 @@ class Concept(Strict):
             session = source.ref.split(":")[0]
             if source.kind == "transcript" and session not in self.session_ids:
                 raise ValueError(f"ref {source.ref!r} is not from a session in session_ids")
-        return self
-
-    @model_validator(mode="after")
-    def check_refs_are_entry_markers(self, info: ValidationInfo) -> Self:
-        """Require both ends of each transcript ref to be entry markers in that session's digest.
-
-        Reads `context={"markers": {session_id: set[int]}}`. Skipped without a context, so the
-        notes CLI must always pass one.
-        """
-        if not info.context:
-            return self
-        for source in self.sources:
-            if source.kind != "transcript":
-                continue
-            session, lines = source.ref.split(":L")
-            valid = info.context["markers"].get(session, set())
-            for n in lines.split("-"):
-                if int(n) not in valid:
-                    raise ValueError(f"ref {source.ref!r}: L{n} is not an entry in the digest")
         return self

@@ -250,3 +250,13 @@ def test_concept_rejects_ref_not_at_entry_marker(ref: str) -> None:
 
 def test_concept_accepts_ref_at_entry_markers() -> None:
     Concept.model_validate(CONCEPT_GOOD, context=MARKERS)
+
+
+def test_decision_rejects_ref_not_at_entry_marker() -> None:
+    with pytest.raises(ValidationError, match="L12 is not an entry in the digest"):
+        Decision.model_validate(GOOD, context=MARKERS)
+
+
+def test_decision_accepts_ref_at_entry_marker() -> None:
+    payload = {**GOOD, "source": {"kind": "transcript", "ref": "abc-123:L40"}}
+    Decision.model_validate(payload, context=MARKERS)
