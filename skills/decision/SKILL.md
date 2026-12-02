@@ -31,9 +31,10 @@ Set `date` to today.
 ## 2. Source
 
 - A pull request the user names: `{"kind": "pr", "ref": "#42"}` or its URL.
+- A commit the user names: `{"kind": "commit", "ref": "4b86f14"}`. Never use `inferred`: it marks a decision reconstructed from history, not one the user stated.
 - Otherwise this session: `{"kind": "transcript", "ref": "${CLAUDE_SESSION_ID}:L1"}`. `L1` stands for the whole session.
 
-If `${CLAUDE_SESSION_ID}` appears literally above instead of an id, tell the user and ask for a PR to cite instead.
+If `${CLAUDE_SESSION_ID}` appears literally above instead of an id, tell the user and ask for a PR or commit to cite instead.
 
 ## 3. Validate, confirm, write
 

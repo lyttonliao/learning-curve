@@ -51,7 +51,7 @@ Two kinds of record. Both are validated before anything is written, and both cit
 | `chosen` | The option taken |
 | `tradeoffs` | What was given up |
 | `upgrade_trigger` | When the provisional choice stops being good enough |
-| `source` | transcript ref \| PR \| `inferred` |
+| `source` | transcript ref \| PR \| commit \| `inferred` (backfilled from history) |
 
 - Decisions backfilled from history are marked `source: inferred`.
 - Every decision cites a source (SHA / PR / transcript line) to limit hallucination.
