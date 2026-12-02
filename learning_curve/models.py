@@ -20,10 +20,12 @@ Status = (
 )
 
 # Full-match patterns per source kind. Transcript groups: 1 = start line, 2 = end line or None.
+_SHAS = re.compile(r"[0-9a-fA-F]{4,40}(?:\s+[0-9a-fA-F]{4,40})*")
 _REF_PATTERNS: dict[str, re.Pattern[str]] = {
     "transcript": re.compile(r"[\w-]+:L(\d+)(?:-(\d+))?"),
     "pr": re.compile(r"#\d+|https?://\S+"),
-    "inferred": re.compile(r"[0-9a-fA-F]{4,40}(?:\s+[0-9a-fA-F]{4,40})*"),
+    "commit": _SHAS,
+    "inferred": _SHAS,
 }
 
 
@@ -38,10 +40,10 @@ class Source(Strict):
     """Evidence for a record.
 
     `ref` format depends on `kind`: `<session_id>:L<n>[-<m>]` for a transcript, `#42` or a URL
-    for a pull request, one or more commit SHAs when inferred.
+    for a pull request, one or more commit SHAs for a commit or when inferred from history.
     """
 
-    kind: Literal["transcript", "pr", "inferred"]
+    kind: Literal["transcript", "pr", "commit", "inferred"]
     ref: NonEmpty
 
     @model_validator(mode="after")

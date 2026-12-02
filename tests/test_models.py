@@ -115,6 +115,7 @@ def test_bad_payload_rejected(patch: dict[str, Any], loc: tuple[int | str, ...],
         ("pr", "https://github.com/o/r/pull/42"),
         ("inferred", "A1b2c3d"),
         ("inferred", "a1b2 e4f5a6b"),
+        ("commit", "4b86f14"),
     ],
 )
 def test_source_good_refs(kind: str, ref: str) -> None:
@@ -132,6 +133,7 @@ def test_source_good_refs(kind: str, ref: str) -> None:
         ("inferred", "abc"),
         ("inferred", "hello"),
         ("inferred", "a1b2,e4f5"),
+        ("commit", "hello"),
     ],
 )
 def test_source_bad_refs(kind: str, ref: str) -> None:
