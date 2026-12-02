@@ -214,7 +214,7 @@ Built: `Decision` + `validate`, ADR writer, `course` queue + `SessionEnd` hook c
    - **Duplicates:** "merge near-duplicates" is too vague. Rule: merge two notes only when one quiz question would test both (the `fullmatch` note merged into the regex dispatch note; three validator notes stay apart).
 3. **Schema fixes from the spike.** Check each transcript `L<n>` is an entry marker in the digest; replace `importance` with the three rubric answers plus computed level, and add `signals`; the `updates: <slug>` path for a recurring concept.
 4. **Notes CLI** taking a list of concepts (generic payload loader shared with `validate` and `adr`). Done 2026-12-01: `python -m learning_curve.notes --session <id>` validates refs against that session's digest, rejects concepts lacking the session, and pre-flights every write so a payload writes all notes or none.
-5. **Skills** (guide Step 5), rewritten to extract both kinds. The extraction prompt lives here: the merge rule, the app's purpose, and one rubric example per level (§4).
+5. **Skills** (guide Step 5), rewritten to extract both kinds. The extraction prompt lives here: the merge rule, the app's purpose, and one rubric example per level (§4). Done 2026-12-02: `skills/learning-curve/SKILL.md` (one session at a time: digest, extract, `validate` / `notes --check`, user review, write, `course done`) and `skills/decision/SKILL.md`; added `notes --check` and a `commit` source kind. Untested until step 6.
 6. **Plugin manifest + live test** (guide Step 6). Measure notes per session here and set the cap (open question 17).
 7. **ADR 0001** "From decision log to concept notes", written through the pipeline.
 
