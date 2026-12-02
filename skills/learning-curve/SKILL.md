@@ -30,7 +30,8 @@ If `.course/` does not exist, run `course init`, then tell the user that from no
 
 1. Run `course queue`. It prints one session id per line. If it prints nothing, tell the user the queue is empty and stop.
 2. List existing ADR titles (`docs/decisions/*.md`) and concept note slugs (`docs/concepts/*.md`, the filename without `.md`). You need them to avoid duplicates.
-3. For each queued session, in order, run `transcript .course/transcripts/<session_id>.jsonl` to print its digest.
+3. Take the queued sessions one at a time, oldest first, and finish steps 3–6 for a session before starting the next. Re-list ADR titles and note slugs before each session, so a concept written from an earlier session becomes an `updates: <slug>`, not a duplicate.
+4. For the current session, run `transcript .course/transcripts/<session_id>.jsonl` to print its digest.
 
 Never read a raw transcript (`*.jsonl`). Work only from the digest: it is the only text whose line markers are valid citations.
 
