@@ -8,7 +8,9 @@ import pytest
 from learning_curve.course import done, init, main, pending, session_end
 
 
-def make_session(root: Path, session_id: str = "s1", text: str = "{}\n") -> dict[str, str]:
+def make_session(
+    root: Path, session_id: str = "s1", text: str = '{"timestamp": "2026-11-18T09:00:00.000Z"}\n'
+) -> dict[str, str]:
     """Write a fake transcript outside `root` and return the matching hook payload."""
     transcript = root.parent / f"{root.name}-src.jsonl"
     transcript.write_text(text, encoding="utf-8")
@@ -67,6 +69,34 @@ def test_pending_lists_in_order_and_is_empty_without_a_queue(tmp_path: Path) -> 
     for sid in ("b", "a", "c"):
         session_end(make_session(tmp_path, sid))
     assert pending(tmp_path) == ["b", "a", "c"]
+
+
+def test_pending_orders_by_session_start_not_queue_order(tmp_path: Path) -> None:
+    init(tmp_path)
+    for sid, stamp in (("late", "2026-11-20T10:00:00.000Z"), ("early", "2026-11-18T09:00:00.000Z")):
+        session_end(
+            make_session(tmp_path, sid, f'{{"type": "mode"}}\n{{"timestamp": "{stamp}"}}\n')
+        )
+    assert pending(tmp_path) == ["early", "late"]
+
+
+@pytest.mark.parametrize(
+    ("text", "match"),
+    [('{"type": "mode"}\n', "no timestamp"), ('{"timestamp": "yesterday"}\n', "yesterday")],
+)
+def test_pending_fails_on_an_unreadable_start_time(tmp_path: Path, text: str, match: str) -> None:
+    init(tmp_path)
+    session_end(make_session(tmp_path, "s1", text))
+    with pytest.raises(ValueError, match=match):
+        pending(tmp_path)
+
+
+def test_pending_fails_on_a_missing_transcript(tmp_path: Path) -> None:
+    init(tmp_path)
+    session_end(make_session(tmp_path, "s1"))
+    (tmp_path / ".course" / "transcripts" / "s1.jsonl").unlink()
+    with pytest.raises(FileNotFoundError):
+        pending(tmp_path)
 
 
 def test_done_removes_only_the_given_ids(tmp_path: Path) -> None:

@@ -64,9 +64,34 @@ def _queued_ids(queue: Path) -> set[str]:
     return {e["session_id"] for e in _read_queue(queue)}
 
 
+def _started_at(root: Path, session_id: str) -> dt.datetime:
+    """Return the first `timestamp` in the session's transcript copy.
+
+    Raises:
+        OSError: the transcript copy is missing or unreadable.
+        ValueError: it has no timestamp, or the first one is not ISO 8601.
+    """
+    with transcript_path(root, session_id).open(encoding="utf-8") as f:
+        for line in f:
+            try:
+                stamp = json.loads(line).get("timestamp")
+            except json.JSONDecodeError:
+                continue
+            if stamp:
+                return dt.datetime.fromisoformat(stamp)
+    raise ValueError(f"no timestamp in transcript of session {session_id!r}")
+
+
 def pending(root: Path) -> list[str]:
-    """Return the session ids awaiting extraction, oldest first."""
-    return [e["session_id"] for e in _read_queue(_queue_path(root / _COURSE_DIR))]
+    """Return the session ids awaiting extraction, ordered by when each session started.
+
+    Queue order is not enough: a backfill queues many sessions in one go.
+
+    Raises:
+        OSError, ValueError: a queued session's start time cannot be read (see `_started_at`).
+    """
+    ids = [e["session_id"] for e in _read_queue(_queue_path(root / _COURSE_DIR))]
+    return sorted(ids, key=lambda sid: _started_at(root, sid))
 
 
 def done(root: Path, ids: Sequence[str]) -> None:
