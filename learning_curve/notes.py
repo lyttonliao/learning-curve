@@ -7,11 +7,9 @@ from pathlib import Path
 
 from pydantic import TypeAdapter
 
-from learning_curve.cli import PayloadError, fail, load
+from learning_curve.cli import PayloadError, fail, load, session_markers
 from learning_curve.concept import plan_concept, write_concept
-from learning_curve.course import transcript_path
 from learning_curve.models import Concept
-from learning_curve.transcript import digest, markers
 
 
 def main(argv: Sequence[str]) -> int:
@@ -29,19 +27,8 @@ def main(argv: Sequence[str]) -> int:
     args = parser.parse_args(argv)
 
     try:
-        path = transcript_path(args.root, args.session)
-    except ValueError as e:
-        return fail([{"type": "value_error", "loc": ["--session"], "msg": str(e)}])
-
-    try:
-        lines = markers(digest(path))
-    except (OSError, UnicodeDecodeError) as e:
-        return fail([{"type": "io_error", "loc": [], "msg": str(e)}])
-
-    try:
-        concepts = load(
-            TypeAdapter(list[Concept]), args.file, context={"markers": {args.session: lines}}
-        )
+        context = session_markers(args.root, args.session)
+        concepts = load(TypeAdapter(list[Concept]), args.file, context=context)
     except PayloadError as e:
         return fail(e.errors)
 

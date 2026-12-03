@@ -8,6 +8,9 @@ from typing import Any
 
 from pydantic import TypeAdapter, ValidationError
 
+from learning_curve.course import transcript_path
+from learning_curve.transcript import digest, markers
+
 # Error dicts with `type`, `loc` and `msg`, the shape of Pydantic's `errors()`.
 Errors = Sequence[Mapping[str, object]]
 
@@ -42,3 +45,20 @@ def load[T](adapter: TypeAdapter[T], file: str | None, context: dict[str, Any] |
     except ValidationError as e:
         # Without context: `ctx` can hold exception objects that json.dumps rejects.
         raise PayloadError(e.errors(include_url=False, include_context=False)) from e
+
+
+def session_markers(root: Path, session: str) -> dict[str, Any]:
+    """Build the validation context that checks one session's transcript refs.
+
+    Raises:
+        PayloadError: `value_error` for a bad session id, `io_error` for an unreadable transcript.
+    """
+    try:
+        path = transcript_path(root, session)
+    except ValueError as e:
+        raise PayloadError([{"type": "value_error", "loc": ["--session"], "msg": str(e)}]) from e
+
+    try:
+        return {"markers": {session: markers(digest(path))}}
+    except (OSError, UnicodeDecodeError) as e:
+        raise PayloadError([{"type": "io_error", "loc": [], "msg": str(e)}]) from e
