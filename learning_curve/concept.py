@@ -13,6 +13,7 @@ def render_concept(concept: Concept) -> str:
         "---",
         f"title: {yaml_str(concept.title)}",
         f"kind: {yaml_str(concept.kind)}",
+        f"category: {yaml_str(concept.category)}",
         f"importance: {concept.importance}",
         f"rubric: {json.dumps(concept.rubric.model_dump(), ensure_ascii=False)}",
         f"session_ids: [{', '.join(yaml_str(s) for s in concept.session_ids)}]",
