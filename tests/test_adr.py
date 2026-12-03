@@ -8,6 +8,7 @@ import pytest
 from learning_curve.adr import main, next_number, render, slugify, write_adr
 from learning_curve.models import Decision
 from tests.test_models import GOOD
+from tests.test_notes import seed_transcript
 
 
 def touch(directory: Path, *names: str) -> None:
@@ -101,9 +102,10 @@ def test_write_adr_never_overwrites(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
 
 def test_main_writes_adr_from_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    seed_transcript(tmp_path)
     payload = tmp_path / "decision.json"
     payload.write_text(json.dumps(GOOD))
-    assert main([str(payload), "--root", str(tmp_path)]) == 0
+    assert main([str(payload), "--session", "abc-123", "--root", str(tmp_path)]) == 0
     written = tmp_path / "docs" / "decisions" / "0001-use-uv.md"
     assert capsys.readouterr().out.strip() == str(written)
     assert written.exists()
@@ -112,8 +114,9 @@ def test_main_writes_adr_from_file(tmp_path: Path, capsys: pytest.CaptureFixture
 def test_main_reads_stdin(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    seed_transcript(tmp_path)
     monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(GOOD)))
-    assert main(["--root", str(tmp_path)]) == 0
+    assert main(["--session", "abc-123", "--root", str(tmp_path)]) == 0
     assert (tmp_path / "docs" / "decisions" / "0001-use-uv.md").exists()
 
 

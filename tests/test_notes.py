@@ -10,14 +10,19 @@ from learning_curve.notes import main
 from tests.test_models import CONCEPT_GOOD
 
 
-def run(
-    root: Path, payload: list[dict[str, Any]], session: str = "abc-123", check: bool = False
-) -> int:
-    """Seed a 48-line transcript for `abc-123`, write `payload` to a file, run the CLI."""
+def seed_transcript(root: Path) -> None:
+    """Seed a 48-line transcript for `abc-123`: every line 1-48 is an entry marker."""
     transcripts = root / ".course" / "transcripts"
     transcripts.mkdir(parents=True)
     entries = [{"type": "user", "message": {"content": f"m{n}"}} for n in range(1, 49)]
     (transcripts / "abc-123.jsonl").write_text("\n".join(map(json.dumps, entries)) + "\n")
+
+
+def run(
+    root: Path, payload: list[dict[str, Any]], session: str = "abc-123", check: bool = False
+) -> int:
+    """Seed a 48-line transcript for `abc-123`, write `payload` to a file, run the CLI."""
+    seed_transcript(root)
     file = root / "payload.json"
     file.write_text(json.dumps(payload))
     return main([str(file), "--session", session, "--root", str(root)] + ["--check"] * check)

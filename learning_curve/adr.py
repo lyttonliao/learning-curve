@@ -7,10 +7,9 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from pydantic import TypeAdapter
-
-from learning_curve.cli import PayloadError, fail, load
+from learning_curve.cli import PayloadError, fail
 from learning_curve.models import Decision
+from learning_curve.validate import load_decision
 
 _ADR_NAME = re.compile(r"(\d{4})-.+\.md")  # group 1: the ADR number
 _NON_ALNUM = re.compile(r"[^a-z0-9]+")
@@ -110,11 +109,12 @@ def main(argv: Sequence[str]) -> int:
     """
     parser = argparse.ArgumentParser(description="Write a Decision JSON payload as an ADR.")
     parser.add_argument("file", nargs="?", help="JSON file; reads stdin if omitted")
+    parser.add_argument("--session", help="session id a transcript ref cites; required for one")
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="project root")
     args = parser.parse_args(argv)
 
     try:
-        decision = load(TypeAdapter(Decision), args.file)
+        decision = load_decision(args.file, args.root, args.session)
     except PayloadError as e:
         return fail(e.errors)
 
