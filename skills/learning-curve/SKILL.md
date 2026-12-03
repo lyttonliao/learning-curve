@@ -58,7 +58,7 @@ Print the schema with `validate --schema`.
 Payload fields: `title`, `kind`, `explanation` (max 600 chars), `why_it_came_up`, `category` (a plain-language topic; reuse an existing note's category when it fits), `rubric`, `session_ids` (must include this session), `sources`, and optionally `alternatives`, `misconception`, `tags`, `updates`.
 
 - **Merge rule:** merge two notes only when one quiz question would test both. Example: a `fullmatch` note merges into the regex dispatch note it serves; three notes about different validators stay apart.
-- **Recurrence:** if a concept matches an existing note slug, set `updates: <slug>` instead of writing a new note. The writer merges `session_ids` and `sources`.
+- **Recurrence:** if a concept matches an existing note slug, set `updates: <slug>` instead of writing a new note. The writer merges `session_ids` and `sources`. Keep the note's `category`: the CLI rejects an update that changes it.
 - **Misconception:** set it only when the *developer* got something wrong and was corrected. The assistant correcting itself is not a misconception, and "incomplete" is not "wrong".
 
 **Rubric.** Answer three yes/no questions per note. Write each `reason` (one line) before its `yes`. Answer all three even when an earlier one is yes.

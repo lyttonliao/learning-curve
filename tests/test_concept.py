@@ -50,13 +50,14 @@ def test_write_concept_refuses_to_overwrite(tmp_path: Path) -> None:
 
 def test_read_front_round_trips() -> None:
     concept = Concept.model_validate(CONCEPT_GOOD)
-    assert read_front(render_concept(concept)) == (concept.session_ids, concept.sources)
+    expected = (concept.session_ids, concept.sources, concept.category)
+    assert read_front(render_concept(concept)) == expected
 
 
 def test_write_concept_update_merges_sessions_and_sources(tmp_path: Path) -> None:
     path = write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
     assert write_concept(Concept.model_validate(AGAIN), tmp_path) == path
-    sessions, sources = read_front(path.read_text(encoding="utf-8"))
+    sessions, sources, _ = read_front(path.read_text(encoding="utf-8"))
     assert sessions == ["abc-123", "def-456"]
     assert [s.ref for s in sources] == ["abc-123:L40-48", "def-456:L7"]
 
@@ -71,6 +72,13 @@ def test_write_concept_update_keeps_misconception(tmp_path: Path) -> None:
     write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
     concept = Concept.model_validate({**AGAIN, "misconception": None})
     with pytest.raises(ValueError, match="Misconception"):
+        write_concept(concept, tmp_path)
+
+
+def test_write_concept_update_keeps_category(tmp_path: Path) -> None:
+    write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
+    concept = Concept.model_validate({**AGAIN, "category": "Python regex"})
+    with pytest.raises(ValueError, match="category"):
         write_concept(concept, tmp_path)
 
 

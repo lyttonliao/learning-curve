@@ -41,12 +41,12 @@ def render_concept(concept: Concept) -> str:
     return "\n".join([*front, "", *body])
 
 
-def read_front(note: str) -> tuple[list[str], list[Source]]:
-    """Return `session_ids` and `sources` from a note rendered by `render_concept`."""
+def read_front(note: str) -> tuple[list[str], list[Source], str]:
+    """Return `session_ids`, `sources` and `category` from a note rendered by `render_concept`."""
     lines = note.split("---\n")[1].splitlines()
     front = {key: value for key, _, value in (line.partition(": ") for line in lines)}
     sources = [Source.model_validate(s) for s in json.loads(front["sources"])]
-    return json.loads(front["session_ids"]), sources
+    return json.loads(front["session_ids"]), sources, json.loads(front["category"])
 
 
 def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
@@ -55,7 +55,8 @@ def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
     Raises:
         FileExistsError: a new concept's slug is taken.
         FileNotFoundError: `updates` names no note.
-        ValueError: the update would drop the note's misconception or alternatives.
+        ValueError: the update would drop the note's misconception or alternatives, or change
+            its category.
     """
     directory = root / "docs" / "concepts"
     if concept.updates is None:
@@ -65,13 +66,16 @@ def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
         return path, render_concept(concept)
     path = directory / f"{concept.updates}.md"
     old = path.read_text(encoding="utf-8")
+    sessions, sources, category = read_front(old)
+    if concept.category != category:
+        msg = f"update to {concept.updates!r} would move its category {category!r} to "
+        raise ValueError(f"{msg}{concept.category!r}; reuse {category!r}")
     for section, kept in (
         ("## Misconception", concept.misconception),
         ("## Alternatives", concept.alternatives),
     ):
         if f"\n{section}\n" in old and not kept:
             raise ValueError(f"update to {concept.updates!r} would drop its {section[3:]}")
-    sessions, sources = read_front(old)
     merged = concept.model_copy(
         update={
             "session_ids": [*sessions, *(s for s in concept.session_ids if s not in sessions)],
