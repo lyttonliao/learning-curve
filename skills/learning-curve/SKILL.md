@@ -76,7 +76,7 @@ Code computes importance from these answers; never state a level yourself.
 
 Write each session's payloads to `.course/staged/`:
 
-- Each decision: `.course/staged/<session_id>-decision-<k>.json`, then run `validate <file>`.
+- Each decision: `.course/staged/<session_id>-decision-<k>.json`, then run `validate --session <session_id> <file>`.
 - All concepts as one JSON list: `.course/staged/<session_id>-concepts.json`, then run `notes --check --session <session_id> <file>`.
 
 On errors, fix the payload from the digest and rerun. If a candidate cannot pass without inventing something, drop it and tell the user why.
@@ -89,7 +89,7 @@ The user confirms, edits or rejects each one. Apply edits to the staged payload 
 
 ## 6. Write
 
-1. For each confirmed decision: `adr <file>`. Print the path.
+1. For each confirmed decision: `adr --session <session_id> <file>`. Print the path.
 2. Remove rejected concepts from the list, then run `notes --session <session_id> <file>` once. It writes all notes or none.
 3. If a write fails, show the error and stop; do not mark the session done.
 4. When a session's writes succeed (or the user rejected everything in it), run `course done <session_id>`.
