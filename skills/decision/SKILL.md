@@ -32,9 +32,7 @@ Set `date` to today.
 
 - A pull request the user names: `{"kind": "pr", "ref": "#42"}` or its URL.
 - A commit the user names: `{"kind": "commit", "ref": "4b86f14"}`. Never use `inferred`: it marks a decision reconstructed from history, not one the user stated.
-- Otherwise this session: `{"kind": "transcript", "ref": "${CLAUDE_SESSION_ID}:L1"}`. `L1` stands for the whole session.
-
-If `${CLAUDE_SESSION_ID}` appears literally above instead of an id, tell the user and ask for a PR or commit to cite instead.
+If the user names neither, do not cite this session: its transcript is still growing, so no line ref into it holds. Tell the user to run `/learning-curve` after this session ends, which extracts the decision from the archived transcript. Then stop.
 
 ## 3. Validate, confirm, write
 
