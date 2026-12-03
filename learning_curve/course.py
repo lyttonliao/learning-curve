@@ -14,14 +14,14 @@ _SESSION_ID = re.compile(r"[\w-]+")
 
 
 def init(root: Path) -> None:
-    """Opt `root` in to capture. Transcripts are gitignored, since they may hold secrets.
+    """Opt `root` in to capture. Transcripts and staged payloads may hold secrets: gitignored.
 
     Safe to re-run.
     """
     course = root / _COURSE_DIR
     (course / "transcripts").mkdir(parents=True, exist_ok=True)
     (course / "staged").mkdir(exist_ok=True)
-    (course / ".gitignore").write_text("transcripts/\nstaged/queue.jsonl\n", encoding="utf-8")
+    (course / ".gitignore").write_text("transcripts/\nstaged/\n", encoding="utf-8")
 
 
 def _queue_path(course: Path) -> Path:
