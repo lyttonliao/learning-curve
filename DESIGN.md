@@ -228,7 +228,8 @@ Built: `Decision` + `validate`, ADR writer, `course` queue + `SessionEnd` hook c
    3. Write, `course done`, then show the learning path: every category, ordered prerequisites first, each with its chapters and one line on why it matters. Code gathers the facts (`course path`); the model orders them.
    - Tradeoff: a wrong but well-cited note is written without the user seeing it. The CLI still checks schema and citations, and a dropped category takes its notes with it. Upgrade trigger: quizzes surface notes the user calls wrong.
    - Quiz customization (picking categories for a quiz) waits for Phase 2; Phase 0 only shows the path.
-   - Steps: `Concept.category`; `course chapter` and `docs/course/chapters.json`; `course path`; `SKILL.md` rewrite; live rerun on the backlog, which also answers open question 17.
+   - Steps (reordered 2026-12-03, notes first): `Concept.category` (done); category drift guard; `SKILL.md` rewrite; live rerun on the backlog, writing real ADRs and notes (meets the Phase 0 exit criteria, and answers open question 17). Then `course chapter` (`docs/course/chapters.json`) and `course path`, only if the written notes show a need.
+   - Why notes first: chapter labels and the learning path are not exit criteria, and Phase 1 detection replaces the labels. Until the rerun, sub-steps 1 and 3 run without them: no chapter label, and no learning path after the write.
 8. **ADR 0001** "From decision log to concept notes", written through the pipeline.
 
 Deferred: chunking the digest. The largest measured digest is 65,627 chars, which fits one pass. Split at exchange boundaries (a user prompt plus its responses), repeating one exchange across the cut, only when a digest passes about 100,000 chars.
