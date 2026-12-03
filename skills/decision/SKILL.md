@@ -13,7 +13,16 @@ Run every command from the project root as:
 
     uv run -q --project "${CLAUDE_PLUGIN_ROOT}" python -m learning_curve.<module> <args>
 
-## 1. Collect fields
+## 1. Source
+
+Settle the source before asking for anything else, so a user with no source does not fill in every field for nothing.
+
+- A pull request the user names: `{"kind": "pr", "ref": "#42"}` or its URL.
+- A commit the user names: `{"kind": "commit", "ref": "4b86f14"}`. Never use `inferred`: it marks a decision reconstructed from history, not one the user stated.
+
+If `$ARGUMENTS` and the conversation name neither, ask for one PR or commit and nothing else. If the user has neither, do not cite this session: its transcript is still growing, so no line ref into it holds. Tell the user to run `/learning-curve` after this session ends, which extracts the decision from the archived transcript. Then stop.
+
+## 2. Collect fields
 
 Print the schema with `validate --schema`. Start from `$ARGUMENTS` and what the user has already said in this conversation. Ask only for what is still missing, in one message:
 
@@ -27,12 +36,6 @@ Print the schema with `validate --schema`. Start from `$ARGUMENTS` and what the 
 Never propose options, tradeoffs or an upgrade trigger the user did not give. If the user asks you to suggest one, label it as your suggestion and use it only once they accept it.
 
 Set `date` to today.
-
-## 2. Source
-
-- A pull request the user names: `{"kind": "pr", "ref": "#42"}` or its URL.
-- A commit the user names: `{"kind": "commit", "ref": "4b86f14"}`. Never use `inferred`: it marks a decision reconstructed from history, not one the user stated.
-If the user names neither, do not cite this session: its transcript is still growing, so no line ref into it holds. Tell the user to run `/learning-curve` after this session ends, which extracts the decision from the archived transcript. Then stop.
 
 ## 3. Validate, confirm, write
 
