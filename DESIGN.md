@@ -26,6 +26,7 @@ A Claude Code skill that turns a project's development history into a course, so
 ### Chapters
 - **Chapter** = a full feature (new user-facing capability or subsystem) **AND** at least one ambiguous decision (alternatives weighed in conversation, or multiple agents disagreed).
 - **Section** = one topic within a chapter. The LLM splits work into chapters, and each chapter into sections by topic.
+- **Phase 0 stopgap (decided 2026-12-03):** until Phase 1 detection exists, the extractor labels each session with one chapter name, reusing an existing name when the session continues that work. The map lives in `docs/course/chapters.json` (session id → chapter). A note's chapters are derived from its `session_ids` through that map, never stored on the note. Phase 1's commit-based detection replaces the labels.
 - **Fixes/enhancements** don't warrant a quiz, unless the change is important.
 - Large diff alone is a weak signal. It must be backed by conversation/decisions.
 - **Revisited decisions:** a refactor that reverses an earlier decision links as `revisited` on the original decision and feeds the next quiz. Rationale: the first solution is often a quick proof of concept (POC); don't add complexity before value is verified.
@@ -70,7 +71,8 @@ Two kinds of record. Both are validated before anything is written, and both cit
 | `sources` | At least one; transcript refs must point into `session_ids` |
 | `alternatives` | Optional |
 | `misconception` | Optional: what the dev got wrong, and the correction. The strongest quiz seed |
-| `tags` | Attach the note to a chapter section |
+| `category` | One plain-language topic (e.g. "Validating LLM output"), shared across sessions and chapters. The unit the user reviews and picks for quizzes; a category within a chapter is a §3 section |
+| `tags` | Optional free-form labels |
 
 - **Importance** only picks which notes get quizzed when notes outnumber question slots. Structure comes from chapters and sections (§3). A "review all" mode lists every note in section order.
 
@@ -190,13 +192,13 @@ In scope:
 - `SessionEnd` hook: preserves context, spends no tokens. It copies the transcript to `.course/transcripts/<session_id>.jsonl` and appends `{session_id, ended_at}` to `.course/staged/queue.jsonl`.
   - The copy matters because deferred extraction must not lose context: Claude Code deletes old transcripts (`cleanupPeriodDays`, default 30).
   - `.course/transcripts/` is gitignored: transcripts may contain secrets.
-- Deferred extraction (`SKILL.md`): the queue is drained in-session, the next time the skill runs or before any chapter is generated, whichever comes first. Claude extracts candidate decisions and concept notes with transcript line refs, `validate.py` checks them, and the user confirms/edits/rejects. Only confirmed ones are written as ADRs.
+- Deferred extraction (`SKILL.md`): the queue is drained in-session, the next time the skill runs or before any chapter is generated, whichever comes first. Claude extracts candidate decisions and concept notes with transcript line refs, and the CLI checks them. The user confirms/edits/rejects each decision; concept notes are reviewed by category (see "Category review" below). Only confirmed ones are written.
 - `/decision` command: manual entry for decisions made outside transcripts.
 - pytest: model validation (good + bad payloads), ADR numbering/rendering, hook copy + queue append, digest.
 
 Tradeoff: defer extraction rather than run `claude -p` in the hook. No hidden token spend at every session end, and several sessions can be extracted in one pass. Cost: candidates aren't ready until the next run, and the user confirms them with a less fresh memory. Upgrade trigger: confirmations become unreliable because too much time passes between session and review.
 
-Out of scope: chapters, backfill, quizzes, grader, gate, scheduler, evals, `.course/config.yaml`, `.course/state.json`.
+Out of scope: chapter detection (Phase 0 uses the §3 stopgap), backfill, quizzes, grader, gate, scheduler, evals, `.course/config.yaml`, `.course/state.json`.
 
 **Exit criteria:** learning-curve's own design decisions exist as ADRs in `docs/decisions/`, and concept notes from its own sessions exist in `docs/concepts/`, written through the skill (staged flow and `/decision` each used at least once).
 
@@ -215,8 +217,19 @@ Built: `Decision` + `validate`, ADR writer, `course` queue + `SessionEnd` hook c
 3. **Schema fixes from the spike.** Check each transcript `L<n>` is an entry marker in the digest; replace `importance` with the three rubric answers plus computed level, and add `signals`; the `updates: <slug>` path for a recurring concept.
 4. **Notes CLI** taking a list of concepts (generic payload loader shared with `validate` and `adr`). Done 2026-12-01: `python -m learning_curve.notes --session <id>` validates refs against that session's digest, rejects concepts lacking the session, and pre-flights every write so a payload writes all notes or none.
 5. **Skills** (guide Step 5), rewritten to extract both kinds. The extraction prompt lives here: the merge rule, the app's purpose, and one rubric example per level (§4). Done 2026-12-02: `skills/learning-curve/SKILL.md` (one session at a time: digest, extract, `validate` / `notes --check`, user review, write, `course done`) and `skills/decision/SKILL.md`; added `notes --check` and a `commit` source kind. Untested until step 6.
-6. **Plugin manifest + live test** (guide Step 6). Measure notes per session here and set the cap (open question 17).
-7. **ADR 0001** "From decision log to concept notes", written through the pipeline.
+6. **Plugin manifest + live test** (guide Step 6). Done 2026-12-03: `.claude-plugin/plugin.json`; `${CLAUDE_PLUGIN_ROOT}` substitutes in skill bodies and the hook; the hook imports the package without `PYTHONPATH`; the local SessionEnd hook is removed. Findings from the first live run (session `986bed3c`, 39 digest entries):
+   - **Volume:** 3 decisions and 9 notes from one session, about 150 to confirm for the 14 queued. Per-note review does not scale, and most notes were implementation detail the user would not pick to study.
+   - **Order:** a backfill queues every session in one go, so `ended_at` says nothing about age. `course queue` now sorts by each transcript's first `timestamp`, and fails on a missing or unreadable one.
+   - **Rubric:** 2 of 9 notes had a `reason` contradicting its `yes`.
+   - **Rule break:** the model `grep`ped raw transcripts to sort sessions itself.
+7. **Category review** (decided 2026-12-03). Extract every note, then let the user steer by category instead of confirming notes one by one:
+   1. For each queued session, in `course queue` order: digest, label its chapter (§3 stopgap), extract every decision and note into `.course/staged/`, check them. Each note carries a `category`, reusing existing category names.
+   2. One review across the whole batch, while everything is still staged: the user sees categories (note count, chapters), never citations or rubrics, and renames, merges or drops them. Edits apply to the staged payloads, so no delete or rewrite CLI is needed. Decisions are still confirmed one by one: there are few, and an ADR asserts a choice the user made.
+   3. Write, `course done`, then show the learning path: every category, ordered prerequisites first, each with its chapters and one line on why it matters. Code gathers the facts (`course path`); the model orders them.
+   - Tradeoff: a wrong but well-cited note is written without the user seeing it. The CLI still checks schema and citations, and a dropped category takes its notes with it. Upgrade trigger: quizzes surface notes the user calls wrong.
+   - Quiz customization (picking categories for a quiz) waits for Phase 2; Phase 0 only shows the path.
+   - Steps: `Concept.category`; `course chapter` and `docs/course/chapters.json`; `course path`; `SKILL.md` rewrite; live rerun on the backlog, which also answers open question 17.
+8. **ADR 0001** "From decision log to concept notes", written through the pipeline.
 
 Deferred: chunking the digest. The largest measured digest is 65,627 chars, which fits one pass. Split at exchange boundaries (a user prompt plus its responses), repeating one exchange across the cut, only when a digest passes about 100,000 chars.
 
