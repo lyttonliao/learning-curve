@@ -7,7 +7,7 @@ allowed-tools: Bash(uv run *)
 
 # Learning curve review
 
-Turn each queued session into candidate decisions (ADRs) and concept notes, have the user confirm each one, then write them.
+Turn every queued session into candidate decisions (ADRs) and concept notes, review them with the user in one pass (decisions one by one, notes by category), then write them.
 
 Run every command from the project root as:
 
@@ -28,16 +28,15 @@ If `.course/` does not exist, run `course init`, then tell the user that from no
 
 ## 2. Gather context
 
-1. Run `course queue`. It prints one session id per line. If it prints nothing, tell the user the queue is empty and stop.
-2. List existing ADR titles (`docs/decisions/*.md`) and concept note slugs (`docs/concepts/*.md`, the filename without `.md`). You need them to avoid duplicates.
-3. Take the queued sessions one at a time, oldest first, and finish steps 3–6 for a session before starting the next. Re-list ADR titles and note slugs before each session, so a concept written from an earlier session becomes an `updates: <slug>`, not a duplicate.
-4. For the current session, run `transcript .course/transcripts/<session_id>.jsonl` to print its digest.
+1. Run `course queue`. It prints one session id per line, oldest first. If it prints nothing, tell the user the queue is empty and stop. Process sessions in exactly this order; never reorder them yourself.
+2. List existing ADR titles (`docs/decisions/*.md`), concept note slugs (`docs/concepts/*.md`, the filename without `.md`) and the `category:` line of each note. You need them to avoid duplicates and to reuse categories.
+3. For each session, run `transcript .course/transcripts/<session_id>.jsonl` to print its digest.
 
-Never read a raw transcript (`*.jsonl`). Work only from the digest: it is the only text whose line markers are valid citations.
+Never open, `grep`, `head` or otherwise read a raw transcript (`*.jsonl`), and never use one to sort or inspect sessions. Work only from the digest: it is the only text whose line markers are valid citations.
 
 ## 3. Extract candidates
 
-Read one session's digest and extract both kinds of candidate. Zero candidates of either kind is a valid result. Never invent options, rationale or mistakes that the digest does not show.
+Take the sessions one at a time, in queue order, and run steps 3 and 4 for each before moving to the next. Read one session's digest and extract both kinds of candidate. Zero candidates of either kind is a valid result. Never invent options, rationale or mistakes that the digest does not show.
 
 ### Citations
 
@@ -55,13 +54,15 @@ Print the schema with `validate --schema`.
 
 ### Concept notes
 
-Payload fields: `title`, `kind`, `explanation` (max 600 chars), `why_it_came_up`, `category` (a plain-language topic; reuse an existing note's category when it fits), `rubric`, `session_ids` (must include this session), `sources`, and optionally `alternatives`, `misconception`, `tags`, `updates`.
+Payload fields: `title`, `kind`, `explanation` (max 600 chars), `why_it_came_up`, `category` (one plain-language topic, such as "Validating LLM output"; reuse an existing category, or one you already used in this batch, when it fits), `rubric`, `session_ids` (must include this session), `sources`, and optionally `alternatives`, `misconception`, `tags`, `updates`.
 
 - **Merge rule:** merge two notes only when one quiz question would test both. Example: a `fullmatch` note merges into the regex dispatch note it serves; three notes about different validators stay apart.
+- **One category per note.** A note is one concept, so it has one home. Put cross-cutting labels in `tags`.
 - **Recurrence:** if a concept matches an existing note slug, set `updates: <slug>` instead of writing a new note. The writer merges `session_ids` and `sources`. Keep the note's `category`: the CLI rejects an update that changes it.
+- **Recurrence within this batch:** if a concept matches one you staged from an earlier session in this batch, give it the same `title` and `category` and no `updates` (the note does not exist yet). Step 6 turns it into an update when it writes.
 - **Misconception:** set it only when the *developer* got something wrong and was corrected. The assistant correcting itself is not a misconception, and "incomplete" is not "wrong".
 
-**Rubric.** Answer three yes/no questions per note. Write each `reason` (one line) before its `yes`. Answer all three even when an earlier one is yes.
+**Rubric.** Answer three yes/no questions per note. Write each `reason` (one line) before its `yes`. Answer all three even when an earlier one is yes. Each `yes` must follow from its `reason`: a reason that argues no, followed by `yes: true`, is a contradiction. Reread each pair before you stage it.
 
 | Key | Question | Example from this project |
 |---|---|---|
@@ -72,7 +73,7 @@ Payload fields: `title`, `kind`, `explanation` (max 600 chars), `why_it_came_up`
 
 Code computes importance from these answers; never state a level yourself.
 
-## 4. Check before showing
+## 4. Check before review
 
 Write each session's payloads to `.course/staged/`:
 
@@ -83,16 +84,26 @@ On errors, fix the payload from the digest and rerun. If a candidate cannot pass
 
 ## 5. Review with the user
 
-Show every candidate that passed, numbered, grouped by session: decisions first, then concepts. For each, show title, kind, the explanation or chosen option, its citations, and any flags (reverses an ADR, updates an existing note).
+Review once, after every queued session is extracted and checked. Show nothing about citations or rubric answers unless the user asks.
 
-The user confirms, edits or rejects each one. Apply edits to the staged payload and rerun the check. Write nothing until the user has decided on every candidate in that session.
+1. **Decisions, one by one**, numbered: title, chosen option, rejected options, and any flag (reverses an ADR). The user confirms, edits or rejects each. Apply edits to the staged payload and rerun `validate`.
+2. **Concept notes, by category.** Show one row per category: name, note count, how many sessions it came from, whether it is new or already has notes, and two or three example note titles. The user can:
+   - **rename** a category: set the new name on every staged concept in it;
+   - **merge** categories: set one name on every staged concept in both;
+   - **drop** a category: remove its concepts from the staged lists;
+   - ask to see a category's notes, and edit or drop single notes.
+   A category that already has notes on disk cannot be renamed or merged away here: its updates must keep it (the CLI rejects a change). Tell the user, and offer to leave it as is.
+3. Rerun `notes --check` on every changed list, and repeat until the user is done. Write nothing before that.
 
 ## 6. Write
 
-1. For each confirmed decision: `adr --session <session_id> <file>`. Print the path.
-2. Remove rejected concepts from the list, then run `notes --session <session_id> <file>` once. It writes all notes or none.
-3. If a write fails, show the error and stop; do not mark the session done.
-4. When a session's writes succeed (or the user rejected everything in it), run `course done <session_id>`.
-5. If a new ADR reverses an old one and the user agreed, set the old ADR's `status` to `superseded-by-NNNN`.
+For each session, in queue order:
 
-End with a summary: per session, the ADRs and notes written and the count rejected.
+1. For each confirmed decision: `adr --session <session_id> <file>`. Print the path.
+2. Run `notes --check --session <session_id> <file>`. For each `already exists` conflict on a note written earlier in this run, set that concept's `updates` to the note's slug and rerun. The update must keep that note's misconception and alternatives.
+3. Run `notes --session <session_id> <file>` once. It writes all notes or none. An empty list writes nothing; skip the call.
+4. If a write fails, show the error and stop; do not mark that session or any later one done.
+5. When the session's writes succeed, run `course done <session_id>`.
+6. If a new ADR reverses an old one and the user agreed, set the old ADR's `status` to `superseded-by-NNNN`.
+
+End with a summary: per session, the ADRs and notes written; per category, the note count; and the categories and decisions the user dropped.
