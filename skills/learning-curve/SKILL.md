@@ -40,7 +40,7 @@ Take the sessions one at a time, in queue order, and run steps 3 and 4 for each 
 
 ### Citations
 
-Each digest entry starts with a marker naming its transcript line, such as `L64 assistant: `. Cite a source as `<session_id>:L<n>` or `<session_id>:L<n>-<m>`, where both `n` and `m` are entry markers in this digest. Never cite a line number you counted inside an entry: the CLI rejects it.
+Each digest entry starts with a marker naming its transcript line, such as `L64 assistant: `. Cite a source as `<session_id>:L<n>` or `<session_id>:L<n>-<m>`, where both `n` and `m` are entry markers in this digest. A range has one `L`: `<session_id>:L135-139`, never `L135-L139`. Never cite a line number you counted inside an entry: the CLI rejects it.
 
 ### Decisions
 
