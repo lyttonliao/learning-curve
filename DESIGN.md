@@ -27,6 +27,7 @@ A Claude Code skill that turns a project's development history into a course, so
 - **Chapter** = a full feature (new user-facing capability or subsystem) **AND** at least one ambiguous decision (alternatives weighed in conversation, or multiple agents disagreed).
 - **Section** = one topic within a chapter. The LLM splits work into chapters, and each chapter into sections by topic.
 - **Phase 0 stopgap (decided 2026-12-03):** until Phase 1 detection exists, the extractor labels each session with one chapter name, reusing an existing name when the session continues that work. The map lives in `docs/course/chapters.json` (session id → chapter). A note's chapters are derived from its `session_ids` through that map, never stored on the note. Phase 1's commit-based detection replaces the labels.
+- **Chapters build on each other** (decided 2026-12-04): a chapter can extend an earlier one when it builds on related concepts, so chapters form an order, not independent units. A later chapter's notes may reuse an earlier chapter's categories. Phase 1 records which chapters a chapter extends, and the learning path follows that order.
 - **Fixes/enhancements** don't warrant a quiz, unless the change is important.
 - Large diff alone is a weak signal. It must be backed by conversation/decisions.
 - **Revisited decisions:** a refactor that reverses an earlier decision links as `revisited` on the original decision and feeds the next quiz. Rationale: the first solution is often a quick proof of concept (POC); don't add complexity before value is verified.
