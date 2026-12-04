@@ -28,7 +28,7 @@ If `.course/` does not exist, run `course init`, then tell the user that from no
 
 ## 2. Gather context
 
-1. Run `course queue`. It prints one session id per line, oldest first. If it prints nothing, tell the user the queue is empty and stop. Process sessions in exactly this order; never reorder them yourself.
+1. Run `course queue`. It prints one session id per line, oldest first. If it prints nothing, tell the user the queue is empty and stop. Process sessions in exactly this order; never reorder them yourself. Take at most the first 5 per run, so the batch fits one context, and tell the user how many remain for the next run.
 2. List existing ADR titles (`docs/decisions/*.md`), concept note slugs (`docs/concepts/*.md`, the filename without `.md`) and the `category:` line of each note. You need them to avoid duplicates and to reuse categories.
 3. For each session, run `transcript .course/transcripts/<session_id>.jsonl` to print its digest.
 
