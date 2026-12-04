@@ -244,6 +244,7 @@ Built: `Decision` + `validate`, ADR writer, `course` queue + `SessionEnd` hook c
      | Notes extracted | 14 | 19 | 18 | 17 |
      | Golden notes matched | 14 | 15 | 14 | 14 |
      | Agreement | 6 (43%) | 8 (53%) | 10 (71%) | 10 (71%) |
+     | Agreement, rubric examples excluded | 4/11 (36%) | 5/11 (45%) | 7/11 (64%) | 7/11 (64%) |
      | Drift between the pair | 3 | | 0 | |
      | Contradictions | 0 | 0 | 0 | 0 |
 
@@ -251,6 +252,7 @@ Built: `Decision` + `validate`, ADR writer, `course` queue + `SessionEnd` hook c
      - Tightened text: the same 4 misses in both runs. Nested `Source` 2 (golden 3) and mypy 1 (golden 2) come from the fix itself; regex dispatch 3 and one validator per rule 3 (golden 2 each) rely on `fullmatch` and first-raise-stops behaviour, so they meet the mechanism question as written.
      - Verdict: kept the rubric despite missing 75% by one note. Drift 0 means the misses are stable boundary disagreements, not noise, and importance only ranks notes when they outnumber quiz slots. The separate grading call is deferred; upgrade trigger: quizzes surface notes ranked too high or too low.
      - The fix was written after seeing the misses on the scored session itself, so 71% flatters it.
+     - Leakage: the `SKILL.md` rubric table uses 4 golden notes as its examples (trust boundary, cross-field validators, `date` shadowing, `requires-python`). The extractor scores them by copying, so the honest figure excludes them: 64% for the tightened text. A blind-rated hold-out session (`601fbf50`) measures the rubric on notes it was never tuned on.
      - Recall is unmeasured: agreement counts only matched notes. Every run missed `.gitignore` hiding committed files, and three of four missed `requires-python` (run 1 read the rubric's all-no example as "not worth a note").
      - Three of four runs first wrote ranges as `L135-L139`; the CLI rejected them and the runs fixed them.
      - The staged runs were deleted. Batch 1 extracts `986bed3c` again with the tightened text, rather than writing run 1's notes, which used the original text.
