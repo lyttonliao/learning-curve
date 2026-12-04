@@ -100,7 +100,7 @@ Level 3 is the supporting-technology layer that devs relying on AI tend to skip;
   - 2: mypy checks annotations; `tmp_path`; regex dispatch table with `fullmatch`; one validator per rule; "required only when" has two directions; reference by name; field `date` shadows the type
   - 1: `uv.lock` vs `pyproject.toml`; `requires-python`; `.gitignore` hiding committed files
 
-  Score the extractor by agreement with these levels; grade one session twice to measure drift. Add the separate grading call only if agreement is poor.
+  Score the extractor by agreement with these levels; grade one session twice to measure drift. Add the separate grading call only if agreement stays below 75% after one prompt fix (§10 step 7).
 - **Attribution:** a correction counts as a signal only for whoever made the mistake. The assistant correcting itself is not "the dev was corrected", and "incomplete" is not "wrong".
 - **Idempotency:** per session through the queue (`course done`). Per note, the writer never overwrites a slug. A concept seen again updates its note (`updates: <slug>`), not adds one: the writer appends the new `session_ids` and `sources` to the note's own, takes prose from the new payload, and refuses an update that would drop a misconception or alternatives section.
 
@@ -229,6 +229,12 @@ Built: `Decision` + `validate`, ADR writer, `course` queue + `SessionEnd` hook c
    - Tradeoff: a wrong but well-cited note is written without the user seeing it. The CLI still checks schema and citations, and a dropped category takes its notes with it. Upgrade trigger: quizzes surface notes the user calls wrong.
    - Quiz customization (picking categories for a quiz) waits for Phase 2; Phase 0 only shows the path.
    - Steps (reordered 2026-12-03, notes first): `Concept.category` (done); category drift guard; `SKILL.md` rewrite; live rerun on the backlog, writing real ADRs and notes (meets the Phase 0 exit criteria, and answers open question 17). Then `course chapter` (`docs/course/chapters.json`) and `course path`, only if the written notes show a need.
+   - Rubric check (decided 2026-12-03), during the live rerun, before any note from `986bed3c` is written:
+     1. Extract `986bed3c` twice, staged only.
+     2. Match each extracted note to a golden-set note (§4) by meaning, not title. Record unmatched notes on both sides.
+     3. Agreement: matched notes whose computed importance equals the golden level. Drift: matched notes whose level differs between the two runs. Contradictions: answers whose `reason` disagrees with `yes`.
+     4. Keep the rubric if agreement is at least 75% of matched notes and drift is at most 2 notes. Otherwise tighten the `SKILL.md` rubric rule and rerun once; add the separate grading call only if it still fails.
+     5. Record the numbers under step 7's findings, then write the first run's notes through the normal review.
    - Why notes first: chapter labels and the learning path are not exit criteria, and Phase 1 detection replaces the labels. Until the rerun, sub-steps 1 and 3 run without them: no chapter label, and no learning path after the write.
 8. **ADR 0001** "From decision log to concept notes", written through the pipeline.
 
