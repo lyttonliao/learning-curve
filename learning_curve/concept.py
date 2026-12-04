@@ -3,8 +3,8 @@
 import json
 from pathlib import Path
 
-from learning_curve.adr import slugify, yaml_str
 from learning_curve.models import Concept, Source
+from learning_curve.text import slugify, yaml_str
 
 
 def render_concept(concept: Concept) -> str:

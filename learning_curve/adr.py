@@ -1,7 +1,6 @@
 """Write validated decisions as numbered ADR files in `docs/decisions/`."""
 
 import argparse
-import json
 import re
 import sys
 from collections.abc import Sequence
@@ -9,11 +8,10 @@ from pathlib import Path
 
 from learning_curve.cli import PayloadError, fail
 from learning_curve.models import Decision
+from learning_curve.text import slugify, yaml_str
 from learning_curve.validate import load_decision
 
 _ADR_NAME = re.compile(r"(\d{4})-.+\.md")  # group 1: the ADR number
-_NON_ALNUM = re.compile(r"[^a-z0-9]+")
-_SLUG_MAX = 60
 
 
 def next_number(directory: Path) -> int:
@@ -26,18 +24,6 @@ def next_number(directory: Path) -> int:
         return 1
     numbers = [int(m[1]) for p in directory.iterdir() if (m := _ADR_NAME.fullmatch(p.name))]
     return max(numbers, default=0) + 1
-
-
-def slugify(title: str) -> str:
-    """Return a lowercase, hyphenated filename slug of at most 60 chars, or "untitled"."""
-    # shortcut: ASCII only, so accented letters are dropped; upgrade if non-English titles matter.
-    slug = _NON_ALNUM.sub("-", title.lower()).strip("-")[:_SLUG_MAX].strip("-")
-    return slug or "untitled"
-
-
-def yaml_str(text: str) -> str:
-    """Quote `text` as a YAML scalar, so `:` or `"` cannot break frontmatter."""
-    return json.dumps(text, ensure_ascii=False)  # a JSON string is valid YAML
 
 
 def render(decision: Decision, number: int) -> str:
