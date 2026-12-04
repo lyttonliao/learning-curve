@@ -64,6 +64,12 @@ Payload fields: `title`, `kind`, `explanation` (max 600 chars), `why_it_came_up`
 
 **Rubric.** Answer three yes/no questions per note. Write each `reason` (one line) before its `yes`. Answer all three even when an earlier one is yes. Each `yes` must follow from its `reason`: a reason that argues no, followed by `yes: true`, is a contradiction. Reread each pair before you stage it.
 
+Keep the three questions apart. Most notes answer no to `core`.
+
+- `core` is yes only when the note *is* the app's purpose or the central technique its design rests on. A rule, check or library feature that serves that technique is not core, even when it lives in the validation code: the cross-field validator below serves validation, so it is `mechanism`, not `core`.
+- `mechanism` is yes only when the app's code relies on how a library or the language behaves (Pydantic, the regex engine). A design choice in this project's own code is not a mechanism: how rules are split across validators, how one field refers to another, which directions a check covers. Answer those under `pitfall`. Project setup and dev tooling (lockfiles, the type checker, test fixtures) is not a mechanism either.
+- `pitfall` is a review lesson: a pattern or mistake a reviewer must recognise to stop a bug.
+
 | Key | Question | Example from this project |
 |---|---|---|
 | `core` | Is it what the app does, or why it is built this way? | Validate LLM output at a trust boundary and return errors as JSON, so the model can retry. |

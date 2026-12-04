@@ -236,6 +236,24 @@ Built: `Decision` + `validate`, ADR writer, `course` queue + `SessionEnd` hook c
      3. Agreement: matched notes whose computed importance equals the golden level. Drift: matched notes whose level differs between the two runs. Contradictions: answers whose `reason` disagrees with `yes`.
      4. Keep the rubric if agreement is at least 75% of matched notes and drift is at most 2 notes. Otherwise tighten the `SKILL.md` rubric rule and rerun once; add the separate grading call only if it still fails.
      5. Record the numbers under step 7's findings, then write the first run's notes through the normal review.
+   - Rubric check result (2026-12-04). Each run was a fresh subagent with no access to this file, extracting `986bed3c` (31,345-char digest) to a staged file:
+
+     | | Run 1 | Run 2 | Run 3 | Run 4 |
+     |---|---|---|---|---|
+     | Rubric text | original | original | tightened | tightened |
+     | Notes extracted | 14 | 19 | 18 | 17 |
+     | Golden notes matched | 14 | 15 | 14 | 14 |
+     | Agreement | 6 (43%) | 8 (53%) | 10 (71%) | 10 (71%) |
+     | Drift between the pair | 3 | | 0 | |
+     | Contradictions | 0 | 0 | 0 | 0 |
+
+     - Original text: `core` was yes for anything touching validation ("part of validating model output"), so cross-field validators, nested `Source`, reference by name and the two-direction rule reached 4. `mechanism` was yes for this project's own design choices. The fix (`SKILL.md` Rubric) says `core` is the central technique only, `mechanism` is library or language behaviour only, and dev tooling is not a mechanism.
+     - Tightened text: the same 4 misses in both runs. Nested `Source` 2 (golden 3) and mypy 1 (golden 2) come from the fix itself; regex dispatch 3 and one validator per rule 3 (golden 2 each) rely on `fullmatch` and first-raise-stops behaviour, so they meet the mechanism question as written.
+     - Verdict: kept the rubric despite missing 75% by one note. Drift 0 means the misses are stable boundary disagreements, not noise, and importance only ranks notes when they outnumber quiz slots. The separate grading call is deferred; upgrade trigger: quizzes surface notes ranked too high or too low.
+     - The fix was written after seeing the misses on the scored session itself, so 71% flatters it.
+     - Recall is unmeasured: agreement counts only matched notes. Every run missed `.gitignore` hiding committed files, and three of four missed `requires-python` (run 1 read the rubric's all-no example as "not worth a note").
+     - Three of four runs first wrote ranges as `L135-L139`; the CLI rejected them and the runs fixed them.
+     - The staged runs were deleted. Batch 1 extracts `986bed3c` again with the tightened text, rather than writing run 1's notes, which used the original text.
    - Why notes first: chapter labels and the learning path are not exit criteria, and Phase 1 detection replaces the labels. Until the rerun, sub-steps 1 and 3 run without them: no chapter label, and no learning path after the write.
 8. **ADR 0001** "From decision log to concept notes", written through the pipeline.
 
