@@ -8,7 +8,8 @@ A Claude Code skill that turns a project's development history into a course, so
 - METR randomized controlled trial (RCT): experienced devs were 19% slower with AI but felt 20% faster.
 - GitClear: code churn and duplication up, refactoring down.
 - Closest existing tool: codebase-to-course (repo snapshot → course).
-- **Differentiator:** learning-curve teaches *how the code got here*: the concepts, tradeoffs and decisions (with their rejected alternatives) met along the way, not a snapshot.
+- **Differentiator:** the project is the textbook, not the subject. learning-curve extracts the most valuable lessons from what the dev built: the fundamentals and tool knowledge the code depends on, taught through the project's own code, tradeoffs and decisions. A snapshot tool explains the repo; learning-curve teaches what the dev needs to keep building without knowledge gaps.
+- **Direction (decided 2026-12-04):** transferable lessons first. A dev building a fitness app should be tested on the frontend and backend concepts that make or break their understanding (why logging a workout needs a transaction), because later work builds on any gap. The project's own decisions (ADRs) are one part of the course, not its spine.
 
 ## 2. Product
 
@@ -31,6 +32,18 @@ A Claude Code skill that turns a project's development history into a course, so
 - **Fixes/enhancements** don't warrant a quiz, unless the change is important.
 - Large diff alone is a weak signal. It must be backed by conversation/decisions.
 - **Revisited decisions:** a refactor that reverses an earlier decision links as `revisited` on the original decision and feeds the next quiz. Rationale: the first solution is often a quick proof of concept (POC); don't add complexity before value is verified.
+
+### Parts (decided 2026-12-04)
+
+The course splits into three parts. Every concept note belongs to exactly one; every ADR belongs to Project decisions.
+
+| Part | Teaches | Example (fitness app) |
+|---|---|---|
+| `fundamentals` | Frontend, backend and language concepts that carry to other projects | Transactions, cache invalidation, React render cycle |
+| `tools` | How the external libraries, APIs and platforms the code uses behave | Pydantic validator order, Stripe webhook retries |
+| `project` | This project's own design choices and their tradeoffs | Why workouts are stored as events, not rows |
+
+Within a part, notes group into categories (§4); a category within a chapter is a section.
 
 ### Section content
 - Teach the fundamentals under the code. Example chain: `SELECT ... FOR UPDATE` → row locks → deadlocks → isolation levels.
@@ -79,13 +92,15 @@ Two kinds of record. Both are validated before anything is written, and both cit
 
 #### Importance rubric (decided 2026-11-27, from the step 2 spike)
 
+**Revised 2026-12-04 (project as textbook):** level 4 now asks whether the note is a fundamental that later learning builds on, not whether it is what this app does. The golden set below was rated under the old level 4 and must be re-rated before the next rubric check; the 2026-12-04 rubric check result (§10 step 7) measured the old question.
+
 Importance measures what the dev needs to know; signals measure where they were weak. Summing the two failed in the spike: `requires-python` scored high on signals alone, and the app's core technique (validated structured output, errors returned for retry) scored lowest because the dev never got it wrong.
 
 The extractor answers three yes/no questions per note, each with a one-line reason written *before* the answer (JSON keys generate in order, so the model reasons first). Code applies them in order, first yes wins:
 
 | Level | Question | Not knowing it means |
 |---|---|---|
-| 4 core | Is it what the app does, or why it is built this way? | You can't explain the app |
+| 4 foundational | Is it a fundamental that other concepts build on and that carries to other projects? | Every later lesson built on it inherits the gap |
 | 3 mechanism | Does the app's code depend on how this works? | You can't change or debug that code |
 | 2 pitfall | Would not knowing it let a bug or bad pattern through review? | AI-written mistakes get past you |
 | 1 context | None of the above | Nothing is blocked |
@@ -93,7 +108,7 @@ The extractor answers three yes/no questions per note, each with a one-line reas
 Level 3 is the supporting-technology layer that devs relying on AI tend to skip; level 2 is the review skill they need most.
 
 - **Why yes/no answers, not a 1–4 grade:** LLM judges agree more on narrow binary checks than on scales, the reasons make each level auditable, and reordering levels or reweighting quiz priority is a code change with no new LLM call. Code-only rules can't tell core from mechanism; a separate grading call costs about 40% more tokens.
-- **Accuracy levers in the prompt:** the app's purpose (§1–2, about 300 tokens; "core" is undefined without it), one real example per level from the spike, reason before answer, enum fields.
+- **Accuracy levers in the prompt:** the app's purpose (§1–2, about 300 tokens; it shows which fundamentals the code leans on), one real example per level from the spike, reason before answer, enum fields.
 - **Quiz priority** = f(importance, signals), computed in code. Example: importance 2 with a misconception ranks above a plain 2.
 - **Golden set:** the spike's 16 hand-rated notes (session `986bed3c`), confirmed by the dev:
   - 4: validate LLM output at a trust boundary and return errors as JSON
@@ -110,6 +125,7 @@ Level 3 is the supporting-technology layer that devs relying on AI tend to skip;
 - **When:** end of each feature chapter.
 - **Format:** open-ended. Covers key concepts, the tradeoffs, reaffirming project decisions, "what breaks if we switched to Y", "what would trigger replacing this".
 - **Principle:** if the dev can't answer, they shouldn't continue — tech debt grows where understanding is missing.
+- **Selection (decided 2026-12-04):** set per part, `manual` or `auto`. `manual`: the user picks the categories to study. `auto`: the AI picks by quiz priority (§4) up to the chapter's question budget. Example: pick Fundamentals by hand, let the AI curate Tools and Project decisions. Auto mode is only as good as the importance ranking, so the level 4 revision (§4) lands first.
 - **Grading:** judged against the concept notes and ADRs + a rubric. Rubric shown *after* answering. Grading runs in a separate headless call (`claude -p` with a fixed rubric), not in the chat.
 
 ### Difficulty (config)
@@ -257,7 +273,8 @@ Built: `Decision` + `validate`, ADR writer, `course` queue + `SessionEnd` hook c
      - Three of four runs first wrote ranges as `L135-L139`; the CLI rejected them and the runs fixed them.
      - The staged runs were deleted. Batch 1 extracts `986bed3c` again with the tightened text, rather than writing run 1's notes, which used the original text.
    - Why notes first: chapter labels and the learning path are not exit criteria, and Phase 1 detection replaces the labels. Until the rerun, sub-steps 1 and 3 run without them: no chapter label, and no learning path after the write.
-8. **ADR 0001** "From decision log to concept notes", written through the pipeline.
+   - Direction change (decided 2026-12-04, §1): before batch 1, (1) add a required `Concept.part` (`fundamentals` | `tools` | `project`), so batch 1's notes carry it and Phase 2 selection needs no re-extraction; (2) rewrite the `SKILL.md` level 4 question and its example; (3) re-rate the golden set with the dev under the new question; (4) rerun the rubric check, scored on notes the rubric examples do not use.
+8. **ADR 0001** "From decision log to concept notes", written through the pipeline. A second ADR records the 2026-12-04 direction change.
 
 Deferred: chunking the digest. The largest measured digest is 65,627 chars, which fits one pass. Split at exchange boundaries (a user prompt plus its responses), repeating one exchange across the cut, only when a digest passes about 100,000 chars.
 
