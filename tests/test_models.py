@@ -158,7 +158,7 @@ CONCEPT_GOOD: dict[str, Any] = {
     "why_it_came_up": "Stripping system-reminder blocks from the digest.",
     "category": "Parsing transcripts",
     "rubric": {
-        "core": {"reason": "The app strips tags but is not about regex.", "yes": False},
+        "foundational": {"reason": "Tag stripping is specific to this parser.", "yes": False},
         "mechanism": {"reason": "No app code depends on lazy matching.", "yes": False},
         "pitfall": {"reason": "Greedy `.*` would swallow text between two blocks.", "yes": True},
     },
@@ -180,8 +180,8 @@ def test_concept_round_trips() -> None:
     [
         ({"importance": 2}, ("importance",)),
         (
-            {"rubric": {**CONCEPT_GOOD["rubric"], "core": {"reason": "", "yes": True}}},
-            ("rubric", "core", "reason"),
+            {"rubric": {**CONCEPT_GOOD["rubric"], "foundational": {"reason": "", "yes": True}}},
+            ("rubric", "foundational", "reason"),
         ),
         ({"kind": "idea"}, ("kind",)),
         ({"category": "  "}, ("category",)),
@@ -208,7 +208,7 @@ def test_concept_rejects(patch: dict[str, Any], loc: tuple[str, ...]) -> None:
     ],
 )
 def test_concept_importance_first_yes_wins(yes: tuple[bool, bool, bool], level: int) -> None:
-    questions = ("core", "mechanism", "pitfall")
+    questions = ("foundational", "mechanism", "pitfall")
     rubric = {q: {"reason": "r", "yes": y} for q, y in zip(questions, yes, strict=True)}
     assert Concept.model_validate({**CONCEPT_GOOD, "rubric": rubric}).importance == level
 

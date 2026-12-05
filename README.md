@@ -1,6 +1,6 @@
 # learning-curve
 
-A Claude Code plugin that turns a project's development history into a course, so developers who build fast with AI still retain the concepts and tradeoffs. See `DESIGN.md` for the full design and `docs/phase-0-guide.md` for the build guide.
+A Claude Code plugin that uses your project as the textbook: it extracts the fundamentals, tool knowledge and design decisions your code depends on, so developers who build fast with AI keep building without knowledge gaps. See `DESIGN.md` for the full design and `docs/phase-0-guide.md` for the build guide.
 
 ## Status: Phase 0 (decision log and concept notes)
 

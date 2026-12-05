@@ -20,7 +20,7 @@ learning-curve turns a project's development history into a course, so a develop
 - **Decisions (ADRs):** a choice between alternatives, with the rejected options and why.
 - **Concept notes:** what the developer needed to understand along the way: a `concept`, a `tradeoff`, or a `debug` lesson. Each note must hold enough to write one quiz question from.
 
-The course teaches *how the code got here*, not a snapshot of it. A note is worth writing when not knowing it would stop the developer from explaining, changing, debugging or reviewing this code.
+The project is the textbook, not the subject. Extract the most valuable lessons the code teaches: the fundamentals it rests on, how the libraries and tools it uses behave, and this project's own design choices. A note is worth writing when a gap in it would stop the developer from building on it later, or from changing, debugging or reviewing this code.
 
 ## 1. Init
 
@@ -64,15 +64,15 @@ Payload fields: `title`, `kind`, `explanation` (max 600 chars), `why_it_came_up`
 
 **Rubric.** Answer three yes/no questions per note. Write each `reason` (one line) before its `yes`. Answer all three even when an earlier one is yes. Each `yes` must follow from its `reason`: a reason that argues no, followed by `yes: true`, is a contradiction. Reread each pair before you stage it.
 
-Keep the three questions apart. Most notes answer no to `core`.
+Keep the three questions apart. Most notes answer no to `foundational`.
 
-- `core` is yes only when the note *is* the app's purpose or the central technique its design rests on. A rule, check or library feature that serves that technique is not core, even when it lives in the validation code: the cross-field validator below serves validation, so it is `mechanism`, not `core`.
+- `foundational` is yes only when the note is a fundamental that later concepts build on and that would carry to a different kind of project (trust boundaries, transactions, HTTP caching, the event loop). A library's API is not foundational: the cross-field validator below is Pydantic behaviour, so it is `mechanism`. This project's own design choices are not foundational either, however central they are to the app.
 - `mechanism` is yes only when the app's code relies on how a library or the language behaves (Pydantic, the regex engine). A design choice in this project's own code is not a mechanism: how rules are split across validators, how one field refers to another, which directions a check covers. Answer those under `pitfall`. Project setup and dev tooling (lockfiles, the type checker, test fixtures) is not a mechanism either.
 - `pitfall` is a review lesson: a pattern or mistake a reviewer must recognise to stop a bug.
 
 | Key | Question | Example from this project |
 |---|---|---|
-| `core` | Is it what the app does, or why it is built this way? | Validate LLM output at a trust boundary and return errors as JSON, so the model can retry. |
+| `foundational` | Is it a fundamental that other concepts build on and that carries to other projects? | Validate untrusted input at a trust boundary: here, LLM output is checked before it is written. |
 | `mechanism` | Does the app's code depend on how this works? | Pydantic cross-field model validators: `Decision` relies on them to check `chosen` names an option. |
 | `pitfall` | Would not knowing it let a bug or bad pattern through review? | A field named `date` shadows the `date` type inside the model. |
 | (none) | All three no | `requires-python` in `pyproject.toml`. |

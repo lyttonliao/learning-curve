@@ -119,7 +119,7 @@ class Answer(Strict):
 class Rubric(Strict):
     """Importance questions in level order; see DESIGN.md §4."""
 
-    core: Answer
+    foundational: Answer
     mechanism: Answer
     pitfall: Answer
 
@@ -142,8 +142,8 @@ class Concept(Strict):
 
     @property
     def importance(self) -> int:
-        """4 core, 3 mechanism, 2 pitfall, 1 none: the first yes wins."""
-        answers = (self.rubric.core, self.rubric.mechanism, self.rubric.pitfall)
+        """4 foundational, 3 mechanism, 2 pitfall, 1 none: the first yes wins."""
+        answers = (self.rubric.foundational, self.rubric.mechanism, self.rubric.pitfall)
         return next((4 - i for i, a in enumerate(answers) if a.yes), 1)
 
     @property
