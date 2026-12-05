@@ -54,9 +54,14 @@ Print the schema with `validate --schema`.
 
 ### Concept notes
 
-Payload fields: `title`, `kind`, `explanation` (max 600 chars), `why_it_came_up`, `category` (one plain-language topic, such as "Validating LLM output"; reuse an existing category, or one you already used in this batch, when it fits), `rubric`, `session_ids` (must include this session), `sources`, and optionally `alternatives`, `misconception`, `tags`, `updates`.
+Payload fields: `title`, `kind`, `explanation` (max 600 chars), `why_it_came_up`, `category` (one plain-language topic, such as "Validating LLM output"; reuse an existing category, or one you already used in this batch, when it fits), `part`, `rubric`, `session_ids` (must include this session), `sources`, and optionally `alternatives`, `misconception`, `tags`, `updates`.
 
 - **Merge rule:** merge two notes only when one quiz question would test both. Example: a `fullmatch` note merges into the regex dispatch note it serves; three notes about different validators stay apart.
+- **Part:** pick the one `part` the lesson transfers to. Ask: would it still matter in another project?
+  - `fundamentals`: a frontend, backend or language concept that carries to other projects. Example: validating input at a trust boundary.
+  - `tools`: how a library, API or platform the code uses behaves. Example: Pydantic runs `mode="after"` validators only once field validation passes.
+  - `project`: this project's own design choice and its tradeoff. Example: why chapters are a derived join and not a field on the note.
+  When a note mixes two, pick the part its quiz question would test.
 - **One category per note.** A note is one concept, so it has one home. Put cross-cutting labels in `tags`.
 - **Recurrence:** if a concept matches an existing note slug, set `updates: <slug>` instead of writing a new note. The writer merges `session_ids` and `sources`. Keep the note's `category`: the CLI rejects an update that changes it.
 - **Recurrence within this batch:** if a concept matches one you staged from an earlier session in this batch, give it the same `title` and `category` and no `updates` (the note does not exist yet). Step 6 turns it into an update when it writes.

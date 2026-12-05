@@ -157,6 +157,7 @@ CONCEPT_GOOD: dict[str, Any] = {
     "explanation": "`.*?` stops at the first closing tag; `.*` runs to the last one.",
     "why_it_came_up": "Stripping system-reminder blocks from the digest.",
     "category": "Parsing transcripts",
+    "part": "fundamentals",
     "rubric": {
         "foundational": {"reason": "Tag stripping is specific to this parser.", "yes": False},
         "mechanism": {"reason": "No app code depends on lazy matching.", "yes": False},
@@ -185,6 +186,7 @@ def test_concept_round_trips() -> None:
         ),
         ({"kind": "idea"}, ("kind",)),
         ({"category": "  "}, ("category",)),
+        ({"part": "misc"}, ("part",)),
         ({"sources": []}, ("sources",)),
         ({"session_ids": []}, ("session_ids",)),
         ({"explanation": "x" * 601}, ("explanation",)),

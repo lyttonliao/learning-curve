@@ -132,6 +132,7 @@ class Concept(Strict):
     explanation: Annotated[str, Field(min_length=1, max_length=600)]
     why_it_came_up: NonEmpty
     category: NonEmpty  # plain-language topic the user reviews and picks; shared across sessions
+    part: Literal["fundamentals", "tools", "project"]  # what the lesson transfers to
     rubric: Rubric
     session_ids: Annotated[list[NonEmpty], Field(min_length=1)]  # a concept can recur
     sources: Annotated[list[Source], Field(min_length=1)]
