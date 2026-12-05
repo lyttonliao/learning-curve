@@ -42,12 +42,18 @@ def render_concept(concept: Concept) -> str:
     return "\n".join([*front, "", *body])
 
 
-def read_front(note: str) -> tuple[list[str], list[Source], str]:
-    """Return `session_ids`, `sources` and `category` from a note rendered by `render_concept`."""
+def read_front(note: str) -> tuple[list[str], list[Source], str, str]:
+    """Return `session_ids`, `sources`, `category`, and `part` from a note rendered by
+    `render_concept`."""
     lines = note.split("---\n")[1].splitlines()
     front = {key: value for key, _, value in (line.partition(": ") for line in lines)}
     sources = [Source.model_validate(s) for s in json.loads(front["sources"])]
-    return json.loads(front["session_ids"]), sources, json.loads(front["category"])
+    return (
+        json.loads(front["session_ids"]),
+        sources,
+        json.loads(front["category"]),
+        json.loads(front["part"]),
+    )
 
 
 def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
@@ -57,7 +63,7 @@ def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
         FileExistsError: a new concept's slug is taken.
         FileNotFoundError: `updates` names no note.
         ValueError: the update would drop the note's misconception or alternatives, or change
-            its category.
+            its category or part.
     """
     directory = root / "docs" / "concepts"
     if concept.updates is None:
@@ -67,10 +73,14 @@ def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
         return path, render_concept(concept)
     path = directory / f"{concept.updates}.md"
     old = path.read_text(encoding="utf-8")
-    sessions, sources, category = read_front(old)
-    if concept.category != category:
-        msg = f"update to {concept.updates!r} would move its category {category!r} to "
-        raise ValueError(f"{msg}{concept.category!r}; reuse {category!r}")
+    sessions, sources, category, part = read_front(old)
+    for field, new, stored in (
+        ("category", concept.category, category),
+        ("part", concept.part, part),
+    ):
+        if new != stored:
+            msg = f"update to {concept.updates!r} would move its {field} {stored!r} to "
+            raise ValueError(f"{msg}{new!r}; reuse {stored!r}")
     for section, kept in (
         ("## Misconception", concept.misconception),
         ("## Alternatives", concept.alternatives),

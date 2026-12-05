@@ -63,8 +63,8 @@ Payload fields: `title`, `kind`, `explanation` (max 600 chars), `why_it_came_up`
   - `project`: this project's own design choice and its tradeoff. Example: why chapters are a derived join and not a field on the note.
   When a note mixes two, pick the part its quiz question would test.
 - **One category per note.** A note is one concept, so it has one home. Put cross-cutting labels in `tags`.
-- **Recurrence:** if a concept matches an existing note slug, set `updates: <slug>` instead of writing a new note. The writer merges `session_ids` and `sources`. Keep the note's `category`: the CLI rejects an update that changes it.
-- **Recurrence within this batch:** if a concept matches one you staged from an earlier session in this batch, give it the same `title` and `category` and no `updates` (the note does not exist yet). Step 6 turns it into an update when it writes.
+- **Recurrence:** if a concept matches an existing note slug, set `updates: <slug>` instead of writing a new note. The writer merges `session_ids` and `sources`. Keep the note's `category` and `part`: the CLI rejects an update that changes either.
+- **Recurrence within this batch:** if a concept matches one you staged from an earlier session in this batch, give it the same `title`, `category` and `part` and no `updates` (the note does not exist yet). Step 6 turns it into an update when it writes.
 - **Misconception:** set it only when the *developer* got something wrong and was corrected. The assistant correcting itself is not a misconception, and "incomplete" is not "wrong".
 
 **Rubric.** Answer three yes/no questions per note. Write each `reason` (one line) before its `yes`. Answer all three even when an earlier one is yes. Each `yes` must follow from its `reason`: a reason that argues no, followed by `yes: true`, is a contradiction. Reread each pair before you stage it.
