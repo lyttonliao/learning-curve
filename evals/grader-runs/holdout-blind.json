@@ -1,0 +1,149 @@
+[
+ {
+  "id": 0,
+  "title": "Cross-field rules need a model validator",
+  "kind": "concept",
+  "explanation": "A per-field constraint (pattern, min_length) sees only its own value. Rules whose validity depends on a sibling field need a Pydantic model_validator(mode=\"after\"): `chosen` must name an entry in `options_considered`, `provisional` status requires `upgrade_trigger`, and a source `ref` must fit its `kind`. That is why rules 5-7 of the Decision spec need custom code and the others do not.",
+  "why_it_came_up": "Pre-check quiz on Step 1: what rules 5-7 have in common."
+ },
+ {
+  "id": 1,
+  "title": "Source as a nested model instead of one string",
+  "kind": "tradeoff",
+  "explanation": "`source` is a nested model with `kind` (enum) and `ref` (string), not one string like `transcript:abc-123:L12`. A single string needs custom splitting, and `:` already appears inside the ref, so the split is ambiguous. The nested model shows `kind` as an enum in the JSON Schema Claude reads, points errors at `source.ref` or `source.kind`, and keeps the kind/ref check in one small model tested alone.",
+  "why_it_came_up": "Step 1 pre-check quiz: should `source` be one string or a nested model."
+ },
+ {
+  "id": 2,
+  "title": "Assert the specific validation failure, not just that one occurred",
+  "kind": "concept",
+  "explanation": "`pytest.raises(ValidationError)` accepts any validation error, so a case can pass for the wrong reason: if the shared GOOD payload broke on another field, every failing case would still pass. Assert the field or message instead, e.g. `exc.value.errors()[0][\"loc\"]` or `match=`. For the good payload, assert a full round-trip, `Decision.model_validate(GOOD).model_dump(mode=\"json\") == GOOD`, not one attribute.",
+  "why_it_came_up": "Review of tests/test_models.py against the Step 1 acceptance criteria."
+ },
+ {
+  "id": 3,
+  "title": "Test that valid values pass, not only that invalid ones fail",
+  "kind": "concept",
+  "explanation": "Rule 3 (status) had only negative tests, so `superseded-by-0012` was never shown to pass. A regex typo that rejected every `superseded-by-NNNN` value would go unnoticed. Likewise rule 6 requires `upgrade_trigger` only for `provisional`; testing `accepted` without a trigger but not `superseded-by-0012` leaves a branch unproven. Each constraint needs at least one positive case.",
+  "why_it_came_up": "Findings 3 and 4 of the test_models.py review."
+ },
+ {
+  "id": 4,
+  "title": "Whitespace stripping runs before length checks",
+  "kind": "concept",
+  "explanation": "With whitespace stripping on in the model config, Pydantic strips strings before applying constraints, so `\"  \"` becomes `\"\"` and then fails `NonEmpty` (min_length=1). A blank `upgrade_trigger` on a provisional decision therefore fails rule 2 (non-empty), an interaction with rule 6 that had no test. Blank values must be tested on every string field, not just `title`.",
+  "why_it_came_up": "Finding 2 of the test_models.py review: rule 2 was tested on `title` only."
+ },
+ {
+  "id": 5,
+  "title": "main(argv) returns an exit code instead of calling sys.exit",
+  "kind": "concept",
+  "explanation": "`main` takes `argv` as a parameter and returns an int. Only the `if __name__ == \"__main__\":` block calls `sys.exit(main(sys.argv[1:]))`, which sets the process exit status. A test then writes `assert main([...]) == 1`; if `main` called `sys.exit(1)` itself it would raise `SystemExit` and every test would need `pytest.raises(SystemExit)` and `exc.value.code`. The `__main__` guard also keeps importing `main` free of side effects.",
+  "why_it_came_up": "Designing the validate CLI so its exit codes are testable without a subprocess."
+ },
+ {
+  "id": 6,
+  "title": "Return from --schema before reading stdin",
+  "kind": "concept",
+  "explanation": "`sys.stdin.read()` blocks until stdin reaches end-of-file. In a terminal with nothing piped, stdin is the keyboard, so the call waits for Ctrl-D. `--schema` needs no input, so `main` checks it and returns 0 before the `try` block that reads input. Otherwise `validate --schema > schemas/decision.schema.json` would hang.",
+  "why_it_came_up": "Quiz on why `--schema` returns before reading stdin, then a follow-up on what `main([\"--schema\"])` does with a fake stdin."
+ },
+ {
+  "id": 7,
+  "title": "Printing Pydantic errors as JSON needs include_context=False",
+  "kind": "debug",
+  "explanation": "`ValidationError.errors()` returns dicts with `type`, `loc`, `msg`, `input` and sometimes `ctx`. For a `ValueError` raised in a `model_validator`, `ctx` holds the live exception object, which `json.dumps` cannot serialize, so the error path would crash with `TypeError`. `e.errors(include_url=False, include_context=False)` drops `ctx` and the docs link.",
+  "why_it_came_up": "Writing the validate CLI's invalid-payload branch."
+ },
+ {
+  "id": 8,
+  "title": "model_dump_json serializes dates; json.dumps on model_dump does not",
+  "kind": "concept",
+  "explanation": "`decision.model_dump_json(indent=2)` prints the normalized model, with whitespace stripped, defaults filled (`upgrade_trigger: null`) and the date as `\"2026-11-18\"`. Plain `json.dumps(model.model_dump())` fails on the `date` object, because `model_dump()` keeps Python types. `model_dump(mode=\"json\")` also converts them.",
+  "why_it_came_up": "Printing the valid payload in the validate CLI."
+ },
+ {
+  "id": 9,
+  "title": "UnicodeDecodeError is not an OSError",
+  "kind": "debug",
+  "explanation": "The draft CLI caught `OSError` (covering `FileNotFoundError`, `PermissionError`, `IsADirectoryError`), `json.JSONDecodeError` and `ValidationError`. Invalid UTF-8, e.g. `validate /bin/ls`, raises `UnicodeDecodeError`, a `ValueError` subclass, so it escaped every clause and printed a traceback. Also `read_text()` without an encoding uses the platform default. Fix: `read_text(encoding=\"utf-8\")` plus an except clause that covers file and stdin.",
+  "why_it_came_up": "Line-by-line walk-through of validate.py, where the assistant found a bug in its own draft."
+ },
+ {
+  "id": 10,
+  "title": "Exit code conventions: 0, 1 and argparse's 2",
+  "kind": "concept",
+  "explanation": "Zero means success and nonzero failure; shells (`&&`), hooks and Claude's Bash tool branch on it. By convention 1 is a generic error and 2 a usage error. argparse already prints usage to stderr and raises `SystemExit(2)` for an unknown flag like `--bogus`, the one place `main` still exits itself, so that test needs `pytest.raises(SystemExit)`. The validate CLI uses 1 for every failure because the JSON body's `type` (json_invalid, io_error, value_error) tells the caller which.",
+  "why_it_came_up": "The developer asked whether returning 0 or 1 is best practice."
+ },
+ {
+  "id": 11,
+  "title": "Errors as a JSON object on stdout",
+  "kind": "tradeoff",
+  "explanation": "`_fail` prints `{\"errors\": [...]}` to stdout and returns 1. The wrapping object gives the caller a stable top-level shape that can grow keys; a bare list cannot. Convention puts error text on stderr, but the spec says to print errors as JSON and the consumer reads one stream, so stdout was chosen. Sending `_fail` to `sys.stderr` is the alternative if stdout must hold only results.",
+  "why_it_came_up": "Explaining the `_fail` helper and where CLI errors should go."
+ },
+ {
+  "id": 12,
+  "title": "argparse optional positional and store_true flag",
+  "kind": "concept",
+  "explanation": "`argparse` turns the `sys.argv` list of strings into a `Namespace`. `add_argument(\"file\", nargs=\"?\")` is a positional taking zero or one value; when absent it is `None`, so `if args.file` falls back to `sys.stdin.read()`. `--schema` with `action=\"store_true\"` takes no value: present means True, absent False. `argv` holds what you'd type after the command, e.g. a path to a JSON file, not the decision itself.",
+  "why_it_came_up": "Line-by-line walk-through of validate.py and the tests that call main with an argv list."
+ },
+ {
+  "id": 13,
+  "title": "Flag versus subcommand",
+  "kind": "tradeoff",
+  "explanation": "A flag configures one job (`uvicorn app:app --port 8000`); a subcommand picks a different job (`git commit` vs `git push`). `--schema` is a flag acting like a subcommand: it replaces the whole job. That causes a quirk: `validate --schema payload.json` returns 0 and silently ignores the file. `main` is the entry point that parses arguments and dispatches. Subcommands via `add_subparsers` would make invalid combinations untypeable; the flag was kept as the smallest thing that works.",
+  "why_it_came_up": "The developer asked why validating and printing the schema share one main function."
+ },
+ {
+  "id": 14,
+  "title": "argparse versus click or typer",
+  "kind": "tradeoff",
+  "explanation": "argparse is stdlib with zero dependencies, verbose but fine for two arguments. click is decorator-based; typer builds on click and is driven by type hints. Hand-parsing `sys.argv` means rebuilding `--help` and error handling. Stdlib wins at validate's size; `course.py` will need subcommands (`init`, `queue`, `done`, `session-end`), where `add_subparsers` works and typer would be nicer, so pick then.",
+  "why_it_came_up": "The developer asked whether other libraries could replace argparse."
+ },
+ {
+  "id": 15,
+  "title": "Context manager, read mode and Path.read_text",
+  "kind": "concept",
+  "explanation": "`with open(path) as f:` is a context manager that closes the file even if an error occurs. `\"r\"` is the read mode and the default, so `open(path)` equals `open(path, \"r\")`. `Path(path).read_text()` opens, reads and closes in one call. `sys.stdin` is already open, so `sys.stdin.read()` is not wrapped in `with`.",
+  "why_it_came_up": "The developer asked whether reading a file uses 'with read' or 'with r' syntax."
+ },
+ {
+  "id": 16,
+  "title": "Commit a generated schema and test it for drift",
+  "kind": "concept",
+  "explanation": "`validate --schema > schemas/decision.schema.json` generates the JSON Schema from `Decision.model_json_schema()`, so it is never hand-written. A drift test compares the committed file, after `json.loads`, to `model_json_schema()`; if `models.py` changes without regenerating, the test fails. The Python model stays the single source of truth, and a skill can run `--schema` so Claude sees the exact fields before writing a decision.",
+  "why_it_came_up": "Step 1 acceptance items and the developer's question about what `--schema` is for."
+ },
+ {
+  "id": 17,
+  "title": "Testing a CLI in-process with capsys and monkeypatch",
+  "kind": "concept",
+  "explanation": "pytest injects fixtures by parameter name. `capsys` swaps `sys.stdout`/`sys.stderr` for buffers; `capsys.readouterr().out` returns what `print` wrote. It does not touch stdin: `monkeypatch.setattr(\"sys.stdin\", io.StringIO(text))` fakes it and is undone after the test. The stdin test must call `main([])`; passing a path would read the file, leave the fake unused, and pass without testing the stdin branch. `tmp_path` gives a per-test directory.",
+  "why_it_came_up": "Writing tests/test_validate.py chunk by chunk."
+ },
+ {
+  "id": 18,
+  "title": "TypedDict is not assignable to dict[str, object]",
+  "kind": "debug",
+  "explanation": "`ValidationError.errors()` returns `list[ErrorDetails]`, a `TypedDict`. mypy rejects passing it where `list[dict[str, object]]` is expected, because a TypedDict is not a `dict[str, object]`. The draft silenced this with `# type: ignore[arg-type]`; typing `_fail`'s parameter as `Sequence[Mapping[str, object]]` accepts it and removes the ignore.",
+  "why_it_came_up": "Typing the `_fail` helper in validate.py so mypy passes."
+ },
+ {
+  "id": 19,
+  "title": "Decide spec gaps deliberately",
+  "kind": "concept",
+  "explanation": "The spec did not forbid a reversed range like `abc:L30-12`, which the ref regex accepted, or duplicate option names like `[uv, uv]`, which make `chosen` match ambiguously. The review asked to decide each deliberately: add a validator and a test, or leave it and say so. Both were left open in this session because neither was in the spec.",
+  "why_it_came_up": "Findings 6 and 7 of the test_models.py review."
+ },
+ {
+  "id": 20,
+  "title": "Docstrings say what, not how",
+  "kind": "concept",
+  "explanation": "Docstrings on every class and function in models.py and validate.py say what each does and returns, hiding the implementation; inline comments are kept for non-obvious whys, such as the `--schema` ordering and `include_context=False`. This follows A Philosophy of Software Design by John Ousterhout: deep modules with simple interfaces, and comments that describe the interface.",
+  "why_it_came_up": "The developer asked for docstrings in the spirit of a programming book whose title they forgot."
+ }
+]
