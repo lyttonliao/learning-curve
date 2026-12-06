@@ -79,8 +79,8 @@ Two kinds of record. Both are validated before anything is written, and both cit
 | `title`, `kind` | `concept` \| `tradeoff` \| `debug` |
 | `explanation` | Just enough detail to write a quiz from (max 600 chars, to tune) |
 | `why_it_came_up` | The situation that surfaced it |
-| `importance` | `1`–`4`, computed in code from the extractor's rubric answers (see Importance rubric below), never graded by the LLM directly. The rubric answers are stored in the note's frontmatter, so levels can be recomputed without an LLM call |
-| `signals` | Learning signals, kept apart from importance and derived in code, not extracted: `corrected` (`misconception` is set), `alternative` (`alternatives` is non-empty), `recurred` (more than one `session_ids`). Derived so they can't disagree with those fields. They feed quiz priority |
+| `importance` | Computed in code from three graded dimensions (see Importance grades below), never stated by the LLM as one number. The grades are stored in the note's frontmatter, so the formula can change without an LLM call |
+| `signals` | Learning signals, kept apart from importance and derived in code, not extracted: `corrected` (`misconception` is set), `alternative` (`alternatives` is non-empty), `recurred` (more than one `session_ids`). Derived so they can't disagree with those fields. They are the learner's gap evidence and feed quiz priority |
 | `session_ids` | Sessions it came up in (a list: concepts recur) |
 | `sources` | At least one; transcript refs must point into `session_ids` |
 | `alternatives` | Optional |
@@ -90,7 +90,31 @@ Two kinds of record. Both are validated before anything is written, and both cit
 
 - **Importance** only picks which notes get quizzed when notes outnumber question slots. Structure comes from chapters and sections (§3). A "review all" mode lists every note in section order.
 
-#### Importance rubric (decided 2026-11-27, from the step 2 spike)
+#### Importance grades (decided 2026-12-06)
+
+The importance of a concept to a learner is not one property. Three questions describe the concept in this project; a fourth describes the person. They are graded apart and combined in code.
+
+| Dimension | Question | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|---|
+| `usage` | How much of this project's code relies on it? | None: context only | One place | One subsystem | Most features |
+| `gap_cost` | What breaks if the dev does not know it? | Nothing | Style or readability | Performance or maintainability | Correctness, data loss or security |
+| `leverage` | How many later concepts build on it? | None | One | A few, in one area | A family across areas |
+
+Example grades:
+
+| Concept | `usage` | `gap_cost` | `leverage` |
+|---|---|---|---|
+| React reconciliation, in a React frontend | 3: every render, list and state update | 3: index-as-key leaves stale input state in reordered lists | 3: keys, `memo`, effect dependencies, render profiling |
+| B-trees, in a Postgres backend | 2: every indexed query, though the code never names it | 2: a composite index in the wrong column order gets a sequential scan | 3: column order, range scans, `LIKE 'x%'` vs `'%x'`, reading `EXPLAIN` |
+
+- **importance** = f(`usage`, `gap_cost`, `leverage`): concept × project, stored on the note. **need** = importance × the learner's gap evidence (`signals`, and AI-written code nobody discussed, open question 21): what quiz priority ranks. A B-tree note matters little to a dev who already knows indexes.
+- **Reach belongs to `part`** (§1), not importance. Ranking compares notes within a part.
+- **Depth follows usage.** Grade, and explain, the concept at the shallowest depth that explains behaviour the project hits: the leftmost-prefix rule when the project has a composite index, not how B-tree pages split.
+- **Reliability:** each grade is anchored by the table's columns, and a one-line `reason` is written before each grade. Anchors keep most of the agreement yes/no answers gave; the formula lives in code (open question 23).
+- **Golden set:** the dev ranks pairs of notes ("which should I learn first?") instead of assigning levels. Score the formula by pairwise agreement with the dev's order; grade one session twice to measure drift per dimension.
+- **Why not the ladder below:** first-yes-wins put three different measures (reach, dependency, review risk) on one scale. `uv.lock` vs `pyproject.toml` (foundational, pitfall) outranked cross-field validators (mechanism, pitfall), though each had two yes answers, only because reach sat at the top. Reach was also counted twice once `part` existed.
+
+#### Importance rubric (decided 2026-11-27, from the step 2 spike; superseded 2026-12-06 by Importance grades)
 
 **Revised 2026-12-04 (project as textbook):** level 4 now asks whether the note is a fundamental that later learning builds on, not whether it is what this app does. The golden set below was rated under the old level 4 and must be re-rated before the next rubric check; the 2026-12-04 rubric check result (§10 step 7) measured the old question.
 
@@ -122,12 +146,12 @@ Level 3 is the supporting-technology layer that devs relying on AI tend to skip;
 
 ## 5. Quizzes
 
-- **When (decided 2026-12-04):** once enough material has built up, not per session or per chapter. Code decides from written notes: a category is quiz-ready when it holds at least N notes not yet quizzed at importance 3 or higher (N to tune; start at 4). Notes at importance 1–2 never count, so small details don't trigger a quiz. Example: session 1 adds 0 such notes, session 2 adds 2, session 3 adds 3; the category reaches 5 and is ready.
+- **When (decided 2026-12-04):** once enough material has built up, not per session or per chapter. Code decides from written notes: a category is quiz-ready when it holds at least N notes not yet quizzed at or above an importance threshold (N and the threshold to restate on the new grades, open question 22; was importance 3+, N = 4). Low-importance notes never count, so small details don't trigger a quiz. Example: session 1 adds 0 such notes, session 2 adds 2, session 3 adds 3; the category reaches 5 and is ready.
 - **Prompt:** a `SessionStart` hook prints one line, e.g. "5 new notes on *Database transactions*: quiz ready, run /learning-curve". Not `SessionEnd`: it runs as the user exits and can show nothing. Readiness counts written notes only, so it waits on the user running the extract-and-review step; upgrade trigger: queues sit unreviewed, then extract in the background at `SessionEnd`.
 - **Session boundaries:** `/clear` ends a session (`SessionEnd` fires); `/compact` does not. A user who only ever compacts is never queued; if that shows up, queue the transcript on `SessionStart` with source `compact` too.
 - **Format:** open-ended. Covers key concepts, the tradeoffs, reaffirming project decisions, "what breaks if we switched to Y", "what would trigger replacing this".
 - **Principle:** if the dev can't answer, they shouldn't continue — tech debt grows where understanding is missing.
-- **Selection (decided 2026-12-04):** set per part, `manual` or `auto`. `manual`: the user picks the categories to study. `auto`: the AI picks by quiz priority (§4) up to the chapter's question budget. Example: pick Fundamentals by hand, let the AI curate Tools and Project decisions. Auto mode is only as good as the importance ranking, so the level 4 revision (§4) lands first.
+- **Selection (decided 2026-12-04):** set per part, `manual` or `auto`. `manual`: the user picks the categories to study. `auto`: the AI picks by quiz priority (§4) up to the chapter's question budget. Example: pick Fundamentals by hand, let the AI curate Tools and Project decisions. Auto mode is only as good as the importance ranking, so the importance grades (§4) land first.
 - **Grading:** judged against the concept notes and ADRs + a rubric. Rubric shown *after* answering. Grading runs in a separate headless call (`claude -p` with a fixed rubric), not in the chat.
 
 ### Difficulty (config)
@@ -275,7 +299,8 @@ Built: `Decision` + `validate`, ADR writer, `course` queue + `SessionEnd` hook c
      - Three of four runs first wrote ranges as `L135-L139`; the CLI rejected them and the runs fixed them.
      - The staged runs were deleted. Batch 1 extracts `986bed3c` again with the tightened text, rather than writing run 1's notes, which used the original text.
    - Why notes first: chapter labels and the learning path are not exit criteria, and Phase 1 detection replaces the labels. Until the rerun, sub-steps 1 and 3 run without them: no chapter label, and no learning path after the write.
-   - Direction change (decided 2026-12-04, §1): before batch 1, (1) add a required `Concept.part` (`fundamentals` | `tools` | `project`), so batch 1's notes carry it and Phase 2 selection needs no re-extraction; (2) rewrite the `SKILL.md` level 4 question and its example; (3) re-rate the golden set with the dev under the new question; (4) rerun the rubric check, scored on notes the rubric examples do not use.
+   - Direction change (decided 2026-12-04, §1): before batch 1, (1) add a required `Concept.part` (`fundamentals` | `tools` | `project`), so batch 1's notes carry it and Phase 2 selection needs no re-extraction; (2) rewrite the `SKILL.md` level 4 question and its example; (3) re-rate the golden set with the dev under the new question; (4) rerun the rubric check, scored on notes the rubric examples do not use. (1) done 2026-12-05.
+   - Revised 2026-12-06: (2)–(4) replaced, since the ladder itself was wrong (§4 Importance grades). New order: (a) replace `Rubric` with three graded dimensions (`usage`, `gap_cost`, `leverage`, each a `reason` plus a 0–3 grade) in the model, note frontmatter, `SKILL.md` and tests; (b) the dev ranks pairs from the 16 golden notes; (c) pick a first formula that reproduces that order; (d) rerun the rubric check on the hold-out session `601fbf50`, scoring pairwise agreement and per-dimension drift.
 8. **ADR 0001** "From decision log to concept notes", written through the pipeline. A second ADR records the 2026-12-04 direction change.
 
 Deferred: chunking the digest. The largest measured digest is 65,627 chars, which fits one pass. Split at exchange boundaries (a user prompt plus its responses), repeating one exchange across the cut, only when a digest passes about 100,000 chars.
@@ -310,8 +335,9 @@ Gaps noticed while writing this. Not decided.
 15. **`/decision` citations.** Decided: `/decision` cites only a PR or commit the user names. The live session's transcript is still growing and is not archived until SessionEnd, so no line ref into it can be checked against digest entry markers; a decision made in the session is extracted by `/learning-curve` after the session ends. `${CLAUDE_SESSION_ID}` is no longer used in skills.
 16. **Concept merging.** How does the extractor match a new concept to an existing note: by title, by tags, or by showing it the list of note titles?
 17. **Notes per session.** What cap? 15 was already exceeded by one 31k-char session, but that session built the schema itself and is one sample, not a target. Note count follows a session's content, not its length (a long debug session can hold 4 concepts, a short design session 20), so a cap that scales with digest size would pad one and cut the other. Plan: step 4 ships with no cap; in step 6, run unrestrained extraction on 4–5 sessions of different kinds (design, debug, small fixes) and record notes, digest chars, and notes cut by hand; then set a fixed cap at about twice the highest legitimate count, as a runaway guard. Scale it with digest size only if counts track length. The 600-char `explanation` held every spike note.
-18. **Quiz selection.** When notes outnumber questions: the quiz priority function (§4) is decided in shape, not in weights. Is the rubric stable across runs? Measure against the golden set.
+18. **Quiz selection.** When notes outnumber questions: quiz priority ranks need = importance × gap evidence (§4), decided in shape, not in weights. Are the grades stable across runs? Measure per-dimension drift and pairwise agreement against the golden set.
 19. **Quiz config.** Question count, and pass thresholds per concept, chapter and quiz. Deferred until the note schema settles.
 20. **Review log.** Each confirm, edit or reject in the `learning-curve` review is a human label on one extractor output: rejects give precision, edits (before and after) show where the prompt failed. Store them (e.g. `.course/reviews.jsonl`) as eval data for the prompt and later the quiz generator. Build after the step 6 live run shows which fields matter.
 21. **Code-only courses.** (Moved to the start of Phase 1, 2026-12-04: transcripts only hold what was discussed, so code the AI wrote unprompted yields no notes.) A repo with no transcripts (finished, or started before the plugin) still needs a course. Needs a `code` source kind (`path:L<n>`), `session_ids` optional when every source is code or commit, and the file tree plus key files as input instead of a digest. Weaker than transcripts: no `misconception` (code never shows the dev's mistake), `corrected` and `recurred` never fire, and rationale exists only where commit messages give it, so notes are `inferred` and the review guards against invented rationale. Phase 1, beside git-history backfill.
-22. **Quiz readiness breakpoint.** §5 counts notes at importance 3 or higher per category, starting at N = 4. What N gives enough material for a quiz without waiting too long? Measure after batches 1–3: per category, how many 3+ notes accumulate per session, and at what count the dev judges a category worth a quiz.
+22. **Quiz readiness breakpoint.** §5 counts notes at or above an importance threshold per category (was 3+, N = 4; to restate on the new grades). What N gives enough material for a quiz without waiting too long? Measure after batches 1–3: per category, how many 3+ notes accumulate per session, and at what count the dev judges a category worth a quiz.
+23. **Importance formula.** How do `usage`, `gap_cost` and `leverage` combine? A sum treats them as interchangeable; a product makes any 0 decisive (a context-only concept with `usage` 0 scores 0, which may be right). Pick the first formula from the dev's pairwise ranking of the golden notes, and keep it in code so it can change without re-extraction.
