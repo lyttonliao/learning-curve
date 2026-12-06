@@ -71,23 +71,24 @@ Payload fields: `title`, `kind`, `explanation` (max 600 chars), `why_it_came_up`
 
 | Key | Question | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|---|
-| `usage` | How many of this project's code paths depend on it? | None: context only | One code path | One subsystem | Most features |
+| `usage` | What share of the project's entry points run through it? | None: context only | One entry point | More than one, under half | Half or more |
 | `gap_cost` | What does it cost to recover once the gap shows? | Nothing to fix | A local fix, found at once | A module reworked, or a bug that reaches users but can be undone | Redesign, migration or damage that cannot be undone |
-| `leverage` | How many later concepts build on it? | None | One | A few, in one area | A family across areas |
+| `leverage` | Which concepts build on it, and in how many areas? | None | One concept | Several concepts, one area | Two or more areas |
 
 - Grade the concept at the depth the project hits, not the deepest version of the topic. A project with a composite index needs the leftmost-prefix rule (`usage` 2), not how B-tree pages split (`usage` 0).
 - `gap_cost` is about this project's code: what would go wrong here, not in general.
-- `usage` counts code paths that run through the concept, not lines that mention it: one `yaml_str` helper that every note and ADR frontmatter goes through is `usage` 3.
+- `usage` counts **entry points**: each command a user, a hook or this skill can invoke, subcommands included. Here there are 8: `transcript`, `validate`, `adr`, `notes`, `course init`, `course session-end` (the hook), `course queue`, `course done`. Count those whose execution passes through the concept, not lines that mention it. `yaml_str` runs in `adr` and `notes`: 2 of 8, so `usage` 2.
 - `gap_cost` is one scale, recovery cost. Harm types are examples, not a second scale: style, readability, or a crash or hang seen on first run is usually 1; performance, maintainability, or a wrong result a test or rerun catches is usually 2; a model shape or architecture that cannot meet its requirements, silent wrong data, data loss or a security hole is usually 3. A correctness bug fixed in one line the first time it runs is 1, not 3. A design gap that never throws an error can still be 3.
-- `leverage` counts concepts that build on this one, in any project. Reach (does it carry to other projects) is `part`, not a grade.
+- Write the `gap_cost` reason as the concrete scenario first (what the dev would get wrong, and how it would surface), then the grade. Two graders who disagree then differ visibly in scenario.
+- `leverage` lists concepts that build on this one, in any project, including ones this project has not met yet, then counts **areas** from this fixed list: language, data and storage, APIs and networking, UI and rendering, concurrency, performance, testing, build and tooling, security, architecture. Finer-grained items in one area do not raise the grade. Example: context managers support file locks and transactions (data and storage) and temp directories in tests (testing): two areas, `leverage` 3. Reach (does it carry to other projects) is `part`, not a grade.
 
 Examples from this project:
 
 | Note | `usage` | `gap_cost` | `leverage` |
 |---|---|---|---|
-| Re-check the disk before writing, since it can change after `notes --check` (TOCTOU) | 1: the write step only | 3: a second session could overwrite a note | 2: file locking, optimistic concurrency |
-| `_clip` keeps a message's head and tail | 1: the digest only | 2: a clipped conclusion weakens extraction | 0 |
-| `course queue` sorts by each transcript's first timestamp | 1: the queue command | 2: sessions extracted out of order | 0 |
+| Re-check the disk before writing, since it can change after `notes --check` (TOCTOU) | 1: `notes` only | 3: a second session silently overwrites a note | 3: file locking (concurrency), optimistic concurrency control (data and storage) |
+| `yaml_str` quotes every frontmatter value | 2: `adr` and `notes` | 2: a title with a colon breaks one note's frontmatter, caught when it is read back | 2: YAML and JSON escaping, injection into structured text (both data and storage) |
+| `course queue` sorts by each transcript's first timestamp | 1: `course queue` | 2: sessions extracted out of order, fixed by a rerun | 0 |
 
 Code computes importance from these grades; never state a total yourself.
 
