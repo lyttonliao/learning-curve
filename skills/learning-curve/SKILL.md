@@ -71,12 +71,14 @@ Payload fields: `title`, `kind`, `explanation` (max 600 chars), `why_it_came_up`
 
 | Key | Question | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|---|
-| `usage` | How much of this project's code relies on it? | None: context only | One place | One subsystem | Most features |
-| `gap_cost` | What breaks if the dev does not know it? | Nothing | Style or readability | Performance or maintainability | Correctness, data loss or security |
+| `usage` | How many of this project's code paths depend on it? | None: context only | One code path | One subsystem | Most features |
+| `gap_cost` | What does it cost to recover once the gap shows? | Nothing to fix | A local fix, found at once | A module reworked, or a bug that reaches users but can be undone | Redesign, migration or damage that cannot be undone |
 | `leverage` | How many later concepts build on it? | None | One | A few, in one area | A family across areas |
 
 - Grade the concept at the depth the project hits, not the deepest version of the topic. A project with a composite index needs the leftmost-prefix rule (`usage` 2), not how B-tree pages split (`usage` 0).
 - `gap_cost` is about this project's code: what would go wrong here, not in general.
+- `usage` counts code paths that run through the concept, not lines that mention it: one `yaml_str` helper that every note and ADR frontmatter goes through is `usage` 3.
+- `gap_cost` is one scale, recovery cost. Harm types are examples, not a second scale: style, readability, or a crash or hang seen on first run is usually 1; performance, maintainability, or a wrong result a test or rerun catches is usually 2; a model shape or architecture that cannot meet its requirements, silent wrong data, data loss or a security hole is usually 3. A correctness bug fixed in one line the first time it runs is 1, not 3. A design gap that never throws an error can still be 3.
 - `leverage` counts concepts that build on this one, in any project. Reach (does it carry to other projects) is `part`, not a grade.
 
 Examples from this project:
