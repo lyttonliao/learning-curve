@@ -67,22 +67,27 @@ Payload fields: `title`, `kind`, `explanation` (max 600 chars), `why_it_came_up`
 - **Recurrence within this batch:** if a concept matches one you staged from an earlier session in this batch, give it the same `title`, `category` and `part` and no `updates` (the note does not exist yet). Step 6 turns it into an update when it writes.
 - **Misconception:** set it only when the *developer* got something wrong and was corrected. The assistant correcting itself is not a misconception, and "incomplete" is not "wrong".
 
-**Rubric.** Answer three yes/no questions per note. Write each `reason` (one line) before its `yes`. Answer all three even when an earlier one is yes. Each `yes` must follow from its `reason`: a reason that argues no, followed by `yes: true`, is a contradiction. Reread each pair before you stage it.
+**Rubric.** Grade three dimensions per note, each 0 to 3. Write each `reason` (one line) before its `grade`. Grade all three: they measure different things, so a high grade on one says nothing about the others. Each `grade` must match its `reason` and the anchors below; reread each pair before you stage it.
 
-Keep the three questions apart. Most notes answer no to `foundational`.
+| Key | Question | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|---|
+| `usage` | How much of this project's code relies on it? | None: context only | One place | One subsystem | Most features |
+| `gap_cost` | What breaks if the dev does not know it? | Nothing | Style or readability | Performance or maintainability | Correctness, data loss or security |
+| `leverage` | How many later concepts build on it? | None | One | A few, in one area | A family across areas |
 
-- `foundational` is yes only when the note is a fundamental that later concepts build on and that would carry to a different kind of project (trust boundaries, transactions, HTTP caching, the event loop). A library's API is not foundational: the cross-field validator below is Pydantic behaviour, so it is `mechanism`. This project's own design choices are not foundational either, however central they are to the app.
-- `mechanism` is yes only when the app's code relies on how a library or the language behaves (Pydantic, the regex engine). A design choice in this project's own code is not a mechanism: how rules are split across validators, how one field refers to another, which directions a check covers. Answer those under `pitfall`. Project setup and dev tooling (lockfiles, the type checker, test fixtures) is not a mechanism either.
-- `pitfall` is a review lesson: a pattern or mistake a reviewer must recognise to stop a bug.
+- Grade the concept at the depth the project hits, not the deepest version of the topic. A project with a composite index needs the leftmost-prefix rule (`usage` 2), not how B-tree pages split (`usage` 0).
+- `gap_cost` is about this project's code: what would go wrong here, not in general.
+- `leverage` counts concepts that build on this one, in any project. Reach (does it carry to other projects) is `part`, not a grade.
 
-| Key | Question | Example from this project |
-|---|---|---|
-| `foundational` | Is it a fundamental that other concepts build on and that carries to other projects? | Validate untrusted input at a trust boundary: here, LLM output is checked before it is written. |
-| `mechanism` | Does the app's code depend on how this works? | Pydantic cross-field model validators: `Decision` relies on them to check `chosen` names an option. |
-| `pitfall` | Would not knowing it let a bug or bad pattern through review? | A field named `date` shadows the `date` type inside the model. |
-| (none) | All three no | `requires-python` in `pyproject.toml`. |
+Examples from this project:
 
-Code computes importance from these answers; never state a level yourself.
+| Note | `usage` | `gap_cost` | `leverage` |
+|---|---|---|---|
+| Re-check the disk before writing, since it can change after `notes --check` (TOCTOU) | 1: the write step only | 3: a second session could overwrite a note | 2: file locking, optimistic concurrency |
+| `_clip` keeps a message's head and tail | 1: the digest only | 2: a clipped conclusion weakens extraction | 0 |
+| `course queue` sorts by each transcript's first timestamp | 1: the queue command | 2: sessions extracted out of order | 0 |
+
+Code computes importance from these grades; never state a total yourself.
 
 ## 4. Check before review
 

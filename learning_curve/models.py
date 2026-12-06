@@ -109,19 +109,19 @@ class Decision(Strict):
         return self
 
 
-class Answer(Strict):
-    """One rubric question: the reason comes first so the model reasons before it answers."""
+class Grade(Strict):
+    """One importance dimension: the reason comes first so the model reasons before it grades."""
 
     reason: NonEmpty
-    yes: bool
+    grade: Annotated[int, Field(ge=0, le=3, strict=True)]  # strict: true and "2" are not grades
 
 
 class Rubric(Strict):
-    """Importance questions in level order; see DESIGN.md §4."""
+    """Importance dimensions, each graded 0-3 against the anchors in DESIGN.md §4."""
 
-    foundational: Answer
-    mechanism: Answer
-    pitfall: Answer
+    usage: Grade
+    gap_cost: Grade
+    leverage: Grade
 
 
 class Concept(Strict):
@@ -143,9 +143,9 @@ class Concept(Strict):
 
     @property
     def importance(self) -> int:
-        """4 foundational, 3 mechanism, 2 pitfall, 1 none: the first yes wins."""
-        answers = (self.rubric.foundational, self.rubric.mechanism, self.rubric.pitfall)
-        return next((4 - i for i, a in enumerate(answers) if a.yes), 1)
+        """Sum of the three grades, 0-9; see DESIGN.md §4 and open question 23."""
+        r = self.rubric
+        return r.usage.grade + r.gap_cost.grade + r.leverage.grade
 
     @property
     def signals(self) -> set[str]:

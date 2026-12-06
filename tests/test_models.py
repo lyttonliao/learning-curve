@@ -159,9 +159,9 @@ CONCEPT_GOOD: dict[str, Any] = {
     "category": "Parsing transcripts",
     "part": "fundamentals",
     "rubric": {
-        "foundational": {"reason": "Tag stripping is specific to this parser.", "yes": False},
-        "mechanism": {"reason": "No app code depends on lazy matching.", "yes": False},
-        "pitfall": {"reason": "Greedy `.*` would swallow text between two blocks.", "yes": True},
+        "usage": {"reason": "Only the digest's tag stripping uses it.", "grade": 1},
+        "gap_cost": {"reason": "Greedy `.*` would drop the text between two blocks.", "grade": 3},
+        "leverage": {"reason": "Backtracking and possessive matching build on it.", "grade": 1},
     },
     "session_ids": ["abc-123"],
     "sources": [{"kind": "transcript", "ref": "abc-123:L40-48"}],
@@ -181,8 +181,16 @@ def test_concept_round_trips() -> None:
     [
         ({"importance": 2}, ("importance",)),
         (
-            {"rubric": {**CONCEPT_GOOD["rubric"], "foundational": {"reason": "", "yes": True}}},
-            ("rubric", "foundational", "reason"),
+            {"rubric": {**CONCEPT_GOOD["rubric"], "usage": {"reason": "", "grade": 1}}},
+            ("rubric", "usage", "reason"),
+        ),
+        (
+            {"rubric": {**CONCEPT_GOOD["rubric"], "leverage": {"reason": "r", "grade": 4}}},
+            ("rubric", "leverage", "grade"),
+        ),
+        (
+            {"rubric": {**CONCEPT_GOOD["rubric"], "gap_cost": {"reason": "r", "grade": True}}},
+            ("rubric", "gap_cost", "grade"),
         ),
         ({"kind": "idea"}, ("kind",)),
         ({"category": "  "}, ("category",)),
@@ -201,18 +209,18 @@ def test_concept_rejects(patch: dict[str, Any], loc: tuple[str, ...]) -> None:
 
 
 @pytest.mark.parametrize(
-    ("yes", "level"),
+    ("grades", "importance"),
     [
-        ((True, True, True), 4),
-        ((False, True, True), 3),
-        ((False, False, True), 2),
-        ((False, False, False), 1),
+        ((3, 3, 3), 9),
+        ((2, 2, 3), 7),
+        ((0, 3, 0), 3),
+        ((0, 0, 0), 0),
     ],
 )
-def test_concept_importance_first_yes_wins(yes: tuple[bool, bool, bool], level: int) -> None:
-    questions = ("foundational", "mechanism", "pitfall")
-    rubric = {q: {"reason": "r", "yes": y} for q, y in zip(questions, yes, strict=True)}
-    assert Concept.model_validate({**CONCEPT_GOOD, "rubric": rubric}).importance == level
+def test_concept_importance_sums_grades(grades: tuple[int, int, int], importance: int) -> None:
+    dimensions = ("usage", "gap_cost", "leverage")
+    rubric = {d: {"reason": "r", "grade": g} for d, g in zip(dimensions, grades, strict=True)}
+    assert Concept.model_validate({**CONCEPT_GOOD, "rubric": rubric}).importance == importance
 
 
 @pytest.mark.parametrize(

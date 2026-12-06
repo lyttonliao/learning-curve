@@ -19,7 +19,7 @@ def test_render_concept() -> None:
     out = render_concept(Concept.model_validate(CONCEPT_GOOD))
     assert out.startswith(
         '---\ntitle: "Lazy versus greedy regex"\nkind: "concept"\n'
-        'category: "Parsing transcripts"\npart: "fundamentals"\nimportance: 2\n'
+        'category: "Parsing transcripts"\npart: "fundamentals"\nimportance: 5\n'
     )
     assert 'session_ids: ["abc-123"]\n' in out
     assert 'sources: [{"kind": "transcript", "ref": "abc-123:L40-48"}]' in out
