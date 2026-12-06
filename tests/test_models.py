@@ -211,13 +211,15 @@ def test_concept_rejects(patch: dict[str, Any], loc: tuple[str, ...]) -> None:
 @pytest.mark.parametrize(
     ("grades", "importance"),
     [
-        ((3, 3, 3), 9),
-        ((2, 2, 3), 7),
-        ((0, 3, 0), 3),
-        ((0, 0, 0), 0),
+        ((3, 3, 3), 18),
+        ((2, 2, 3), 10),
+        ((1, 3, 0), 3),
+        ((3, 0, 3), 0),
     ],
 )
-def test_concept_importance_sums_grades(grades: tuple[int, int, int], importance: int) -> None:
+def test_concept_importance_is_exposure_times_severity(
+    grades: tuple[int, int, int], importance: int
+) -> None:
     dimensions = ("usage", "gap_cost", "leverage")
     rubric = {d: {"reason": "r", "grade": g} for d, g in zip(dimensions, grades, strict=True)}
     assert Concept.model_validate({**CONCEPT_GOOD, "rubric": rubric}).importance == importance

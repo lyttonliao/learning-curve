@@ -143,9 +143,9 @@ class Concept(Strict):
 
     @property
     def importance(self) -> int:
-        """Sum of the three grades, 0-9; see DESIGN.md §4 and open question 23."""
+        """Exposure times severity, 0-18: (usage + leverage) * gap_cost; see DESIGN.md §4."""
         r = self.rubric
-        return r.usage.grade + r.gap_cost.grade + r.leverage.grade
+        return (r.usage.grade + r.leverage.grade) * r.gap_cost.grade
 
     @property
     def signals(self) -> set[str]:
