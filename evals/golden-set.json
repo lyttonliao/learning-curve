@@ -1,0 +1,208 @@
+{
+ "fundamentals": [
+  {
+   "session": "4c397b59",
+   "title": "Circular imports fail on a partially initialized module",
+   "explanation": "Python registers a module in sys.modules before running its body. If concept.py imports adr.py and adr.py imports back from concept.py mid-load, adr gets the half-run concept module, where names below the import line do not exist yet: ImportError: cannot import name 'plan_concept' from partially initialized module. Module lookup through the path is not the problem; both files are found. A leaf module that imports nothing from the package cannot be part of a cycle.",
+   "grades": {
+    "usage": 2,
+    "gap_cost": 3,
+    "leverage": 2
+   }
+  },
+  {
+   "session": "f7710491",
+   "title": "Raise an exception carrying errors instead of returning a success-or-errors union",
+   "explanation": "The old `load_decision` returned `Decision | Errors` and callers split them with `isinstance(result, Decision)`. That breaks for `list[Concept]`: `Errors` is also a list, so `isinstance(result, list)` is true on success and failure, and `isinstance(x, list[Concept])` raises `TypeError` (no isinstance on parameterized generics). Raising `PayloadError` with an `.errors` attribute moves failure out of the return value, so the return is only ever the validated object and callers handle failure in `except`.",
+   "grades": {
+    "usage": 2,
+    "gap_cost": 3,
+    "leverage": 2
+   }
+  },
+  {
+   "session": "c683d3df",
+   "title": "re.fullmatch, not re.match, to validate a whole string",
+   "explanation": "`re.match` anchors only at the start of the string; `re.fullmatch` requires the pattern to cover all of it. With the transcript pattern `[\\w-]+:L(\\d+)(?:-(\\d+))?`, `match` accepts `abc:L12-20 see above` by matching the prefix, and the PR pattern accepts `#12 and #13`. A garbage ref would then be saved into ADR frontmatter as a valid citation. A check protects only the part of the input it covers.",
+   "grades": {
+    "usage": 2,
+    "gap_cost": 3,
+    "leverage": 2
+   }
+  },
+  {
+   "session": "f7710491",
+   "title": "Pre-flight predicts all-or-nothing; a transaction guarantees it by rolling back",
+   "explanation": "The difference is the guarantee, not the order. A database transaction can undo writes it already made, so a batch lands fully or not at all, and it needs no separate pre-flight. Pre-flight cannot undo anything: if the disk fills on the second write in `notes`, the first note stays. Real atomicity needs an undo mechanism, e.g. writing to a temp directory and `os.replace` into place, or staging in git; judged excessive for notes per session.",
+   "grades": {
+    "usage": 1,
+    "gap_cost": 2,
+    "leverage": 3
+   }
+  },
+  {
+   "session": "c683d3df",
+   "title": "Rewriting a file in place is not atomic",
+   "explanation": "`done` rewrites `queue.jsonl` with `write_text`. A crash mid-write loses the queue. It is marked as a shortcut: acceptable while transcripts stay on disk; upgrade to write-to-temp-then-rename, which replaces the file in one step, if that changes.",
+   "grades": {
+    "usage": 1,
+    "gap_cost": 3,
+    "leverage": 2
+   }
+  },
+  {
+   "session": "c683d3df",
+   "title": "A hook fails open; commands the user runs fail loudly",
+   "explanation": "In `main`, only `session-end` is wrapped in `except Exception`: it prints to stderr and returns, because a broken hook must never block session exit. Missing one capture is cheaper than breaking the workflow. `init`, `queue` and `done` are run by the user or Claude, so they raise. Sonar flags the broad catch; it stays, with a comment, since narrowing it would let an unexpected error break exit.",
+   "grades": {
+    "usage": 1,
+    "gap_cost": 3,
+    "leverage": 2
+   }
+  },
+  {
+   "session": "4c397b59",
+   "title": "The definition of done sets the order of work",
+   "explanation": "Phase 0's exit criterion is real ADRs and notes written through the skill, yet about 65 commits had written zero. course chapter and course path are Phase 1-2 work and not needed for that exit, so they moved after the live rerun, built only if written notes show a need. Related: do not build a stopgap (chapters.json, until Phase 1 detection replaces it) before the thing it stands in for exists.",
+   "grades": {
+    "usage": 0,
+    "gap_cost": 2,
+    "leverage": 2
+   }
+  },
+  {
+   "session": "c683d3df",
+   "title": "zsh does not word-split unquoted variables",
+   "explanation": "Storing a command with arguments in `$P` and running `$P ...` works in bash, which splits the value on spaces, but zsh passes it as one word. Use a shell function instead of a variable holding a command.",
+   "grades": {
+    "usage": 0,
+    "gap_cost": 1,
+    "leverage": 1
+   }
+  }
+ ],
+ "tools": [
+  {
+   "session": "4c397b59",
+   "title": "extra=\"forbid\" turns a hallucinated key into an error",
+   "explanation": "Strict, the base of every model, sets extra=\"forbid\", so an unexpected key the model invents raises a validation error instead of being dropped silently. It also trims strings. A typo like 'misconceptoin' fails loudly rather than losing the field.",
+   "grades": {
+    "usage": 3,
+    "gap_cost": 3,
+    "leverage": 1
+   }
+  },
+  {
+   "session": "c683d3df",
+   "title": "uv run --project does not install a package without a build system",
+   "explanation": "`python -m learning_curve.validate` failed with `ModuleNotFoundError` under `uv run --project <plugin-root>` from another directory. `pyproject.toml` had no `[build-system]`, so the package was not installed, and `pythonpath = [\".\"]` only helps pytest. The fix chosen was a `PYTHONPATH=\"${CLAUDE_PLUGIN_ROOT}\"` prefix: one line, no install step, but every hook and skill command must repeat it.",
+   "grades": {
+    "usage": 3,
+    "gap_cost": 3,
+    "leverage": 2
+   }
+  },
+  {
+   "session": "c683d3df",
+   "title": "The SessionEnd hook receives session details as JSON on stdin",
+   "explanation": "On `SessionEnd`, Claude Code runs the hook command and pipes JSON to stdin, e.g. `{\"session_id\": \"c683d3df\", \"transcript_path\": \"~/.claude/projects/.../c683d3df.jsonl\", \"cwd\": \"/Users/you/work/learning-curve\"}`. The hook takes the project from `cwd` in that JSON, not the shell's working directory, which the manual run proved by running from a third folder. `json.load(sys.stdin)` reads it; tests fake it with `monkeypatch.setattr(\"sys.stdin\", io.StringIO(...))`.",
+   "grades": {
+    "usage": 1,
+    "gap_cost": 3,
+    "leverage": 1
+   }
+  },
+  {
+   "session": "f7710491",
+   "title": "Validation context reaches validators as info.context, and a missing context silently skips the check",
+   "explanation": "`validate_python(data, context=...)` hands the context to field and model validators as `info.context` on `ValidationInfo`. If no context is passed it is `None`, and a validator written as `if not info.context: return` skips its check instead of failing. So the risk is a silently weaker check, not a crash: `notes` must pass the session's markers or `check_refs_are_entry_markers` lets bad refs through, while `validate`/`adr` pass none because no Decision validator reads it.",
+   "grades": {
+    "usage": 2,
+    "gap_cost": 3,
+    "leverage": 1
+   }
+  },
+  {
+   "session": "c683d3df",
+   "title": "Without @pytest.mark.parametrize, pytest treats the argument as a fixture",
+   "explanation": "After the parametrize line above `test_bad_session_id_is_rejected_before_any_write` was deleted in the editor, pytest reported 76 passed and 1 error: `fixture 'session_id' not found`. Pytest resolves every test argument as a fixture unless parametrize supplies it.",
+   "grades": {
+    "usage": 1,
+    "gap_cost": 2,
+    "leverage": 1
+   }
+  },
+  {
+   "session": "4c397b59",
+   "title": "allowed-tools pre-approves commands; it is not a sandbox",
+   "explanation": "Skills are prompts plus uv run calls. allowed-tools: Bash(uv run *) in SKILL.md frontmatter only skips the permission prompt for matching commands. It does not stop the model from running other tools, which still go through normal permission checks.",
+   "grades": {
+    "usage": 1,
+    "gap_cost": 2,
+    "leverage": 0
+   }
+  }
+ ],
+ "project": [
+  {
+   "session": "c683d3df",
+   "title": "Deterministic work is code; only judgment goes to the model",
+   "explanation": "Copying a file, numbering ADRs and validating payloads are scripts that cost no tokens and can be tested. Deciding whether a chat passage is a real decision is judgment, left to the skill. Claude's JSON is untrusted until `validate` passes, which makes the model's output cross a trust boundary into code.",
+   "grades": {
+    "usage": 3,
+    "gap_cost": 2,
+    "leverage": 2
+   }
+  },
+  {
+   "session": "c683d3df",
+   "title": "Queue sessions at session end and extract later",
+   "explanation": "Running `claude -p` in the hook would spend tokens silently on every session end. Instead the hook only copies and appends `{session_id, ended_at}` to `queue.jsonl`, and the user runs the review when they choose, handling several sessions in one pass. Cost: the review happens later, when memory is fainter. A session resumed after `done` gets re-queued and re-extracted; accepted, with dedupe by `source.ref` deferred.",
+   "grades": {
+    "usage": 3,
+    "gap_cost": 2,
+    "leverage": 2
+   }
+  },
+  {
+   "session": "4c397b59",
+   "title": "A note has exactly one category; cross-cutting labels go in tags",
+   "explanation": "A note is one concept (merge only when one quiz question tests both), so its topic should not change. Category is a partition: every note lands in exactly one, which note counts per category, 'drop category X' and course sections all need. Two categories would count a note twice, make drops ambiguous, and duplicate prose and quiz questions across sections. Cross-cutting links use tags, e.g. a regex dispatch note in 'Validating LLM output' with tags: [regex]. The course becomes cohesive by ordering and linking categories, not duplicating notes.",
+   "grades": {
+    "usage": 2,
+    "gap_cost": 2,
+    "leverage": 2
+   }
+  },
+  {
+   "session": "c683d3df",
+   "title": "Copy the transcript, do not store its path",
+   "explanation": "Claude Code deletes old transcripts (`cleanupPeriodDays`, default 30) and extraction is deferred, so a stored path could dangle by review time. The hook copies to `.course/transcripts/<session_id>.jsonl`. It re-copies on every session end because a resumed session's transcript grows, while the queue keeps one entry. Resume explains the re-copy, not the copy.",
+   "grades": {
+    "usage": 1,
+    "gap_cost": 3,
+    "leverage": 0
+   }
+  },
+  {
+   "session": "f7710491",
+   "title": "Each except names only the failures possible at that phase",
+   "explanation": "Pre-flight catches `(OSError, ValueError)`: a taken slug (`FileExistsError`) and a missing `updates` note (`FileNotFoundError`) are both `OSError` subclasses, and an update dropping a section raises `ValueError`. The write loop catches only `OSError` (disk, permissions). A `ValueError` there would mean the note changed after pre-flight, a race, and is deliberately left to crash rather than hidden. Swapping the two made a dropped section crash with a traceback instead of returning `note_conflict`.",
+   "grades": {
+    "usage": 1,
+    "gap_cost": 2,
+    "leverage": 1
+   }
+  },
+  {
+   "session": "4c397b59",
+   "title": "Staged JSON on disk is the unit of review",
+   "explanation": "Every candidate is written to .course/staged/ and checked before review. Review edits (rename, merge, drop a category) apply to those JSON files, so a review can span many sessions, survive context compaction, and needs no delete or rewrite command on written notes. Nothing reaches docs/ until the user is done.",
+   "grades": {
+    "usage": 2,
+    "gap_cost": 2,
+    "leverage": 1
+   }
+  }
+ ]
+}

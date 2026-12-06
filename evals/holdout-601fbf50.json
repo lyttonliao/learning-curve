@@ -1,0 +1,405 @@
+{
+ "session": "601fbf50-9f56-497a-9cce-540b484246a6",
+ "graded_by": "assistant, 2026-12-06, under DESIGN \u00a74 importance grades; dev to confirm",
+ "notes": [
+  {
+   "title": "Cross-field rules need a model validator",
+   "part": "tools",
+   "rubric": {
+    "usage": {
+     "reason": "Decision and Source rules both rely on it.",
+     "grade": 2
+    },
+    "gap_cost": {
+     "reason": "An unchecked cross-field rule writes an invalid ADR.",
+     "grade": 3
+    },
+    "leverage": {
+     "reason": "Validation context, after vs before modes.",
+     "grade": 2
+    }
+   },
+   "importance": 12
+  },
+  {
+   "title": "Source as a nested model instead of one string",
+   "part": "fundamentals",
+   "rubric": {
+    "usage": {
+     "reason": "Every source and citation goes through it.",
+     "grade": 2
+    },
+    "gap_cost": {
+     "reason": "Splitting an encoded string on ':' is ambiguous and brittle.",
+     "grade": 2
+    },
+    "leverage": {
+     "reason": "Schema design, API payload shapes.",
+     "grade": 2
+    }
+   },
+   "importance": 8
+  },
+  {
+   "title": "Assert the specific validation failure, not just that one occurred",
+   "part": "fundamentals",
+   "rubric": {
+    "usage": {
+     "reason": "Every rejection test in the suite.",
+     "grade": 2
+    },
+    "gap_cost": {
+     "reason": "A test passing for the wrong reason hides a broken validator.",
+     "grade": 3
+    },
+    "leverage": {
+     "reason": "Mutation testing.",
+     "grade": 1
+    }
+   },
+   "importance": 9
+  },
+  {
+   "title": "Test that valid values pass, not only that invalid ones fail",
+   "part": "fundamentals",
+   "rubric": {
+    "usage": {
+     "reason": "Every rule with an allowed-value set.",
+     "grade": 2
+    },
+    "gap_cost": {
+     "reason": "A rule rejecting every valid value goes unnoticed.",
+     "grade": 3
+    },
+    "leverage": {
+     "reason": "Boundary-value testing.",
+     "grade": 1
+    }
+   },
+   "importance": 9
+  },
+  {
+   "title": "Whitespace stripping runs before length checks",
+   "part": "tools",
+   "rubric": {
+    "usage": {
+     "reason": "The Strict base applies it to every model.",
+     "grade": 2
+    },
+    "gap_cost": {
+     "reason": "Misreads which rule a blank string fails.",
+     "grade": 2
+    },
+    "leverage": {
+     "reason": "Nothing builds on the ordering.",
+     "grade": 0
+    }
+   },
+   "importance": 4
+  },
+  {
+   "title": "main(argv) returns an exit code instead of calling sys.exit",
+   "part": "fundamentals",
+   "rubric": {
+    "usage": {
+     "reason": "Every CLI entry point.",
+     "grade": 2
+    },
+    "gap_cost": {
+     "reason": "sys.exit inside main makes it untestable in-process.",
+     "grade": 2
+    },
+    "leverage": {
+     "reason": "Dependency injection of argv.",
+     "grade": 1
+    }
+   },
+   "importance": 6
+  },
+  {
+   "title": "Return from --schema before reading stdin",
+   "part": "fundamentals",
+   "rubric": {
+    "usage": {
+     "reason": "One branch of one CLI.",
+     "grade": 1
+    },
+    "gap_cost": {
+     "reason": "The command hangs waiting for stdin.",
+     "grade": 2
+    },
+    "leverage": {
+     "reason": "Blocking I/O.",
+     "grade": 1
+    }
+   },
+   "importance": 4
+  },
+  {
+   "title": "Printing Pydantic errors as JSON needs include_context=False",
+   "part": "tools",
+   "rubric": {
+    "usage": {
+     "reason": "Every CLI error path prints Pydantic errors.",
+     "grade": 2
+    },
+    "gap_cost": {
+     "reason": "The error path crashes, so the model gets no errors to retry on.",
+     "grade": 3
+    },
+    "leverage": {
+     "reason": "Specific to Pydantic's error dicts.",
+     "grade": 0
+    }
+   },
+   "importance": 6
+  },
+  {
+   "title": "model_dump_json serializes dates; json.dumps on model_dump does not",
+   "part": "tools",
+   "rubric": {
+    "usage": {
+     "reason": "Every normalized payload print.",
+     "grade": 2
+    },
+    "gap_cost": {
+     "reason": "Printing a model with a date crashes.",
+     "grade": 3
+    },
+    "leverage": {
+     "reason": "JSON vs Python mode serialization.",
+     "grade": 1
+    }
+   },
+   "importance": 9
+  },
+  {
+   "title": "UnicodeDecodeError is not an OSError",
+   "part": "fundamentals",
+   "rubric": {
+    "usage": {
+     "reason": "Every file read guards its errors.",
+     "grade": 2
+    },
+    "gap_cost": {
+     "reason": "Bad UTF-8 escapes as a traceback instead of a JSON error.",
+     "grade": 2
+    },
+    "leverage": {
+     "reason": "Designing except clauses from the exception hierarchy.",
+     "grade": 2
+    }
+   },
+   "importance": 8
+  },
+  {
+   "title": "Exit code conventions: 0, 1 and argparse's 2",
+   "part": "fundamentals",
+   "rubric": {
+    "usage": {
+     "reason": "The hook, every CLI and the skill branch on it.",
+     "grade": 3
+    },
+    "gap_cost": {
+     "reason": "A caller treats a failed check as success and writes bad data.",
+     "grade": 3
+    },
+    "leverage": {
+     "reason": "Shell &&, CI steps, process supervisors.",
+     "grade": 2
+    }
+   },
+   "importance": 15
+  },
+  {
+   "title": "Errors as a JSON object on stdout",
+   "part": "project",
+   "rubric": {
+    "usage": {
+     "reason": "Every CLI the skill calls returns errors this way.",
+     "grade": 3
+    },
+    "gap_cost": {
+     "reason": "The skill cannot parse errors for retry.",
+     "grade": 2
+    },
+    "leverage": {
+     "reason": "Machine-readable error contracts.",
+     "grade": 1
+    }
+   },
+   "importance": 8
+  },
+  {
+   "title": "argparse optional positional and store_true flag",
+   "part": "tools",
+   "rubric": {
+    "usage": {
+     "reason": "validate and course parse arguments with it.",
+     "grade": 2
+    },
+    "gap_cost": {
+     "reason": "Confusing usage or help text.",
+     "grade": 1
+    },
+    "leverage": {
+     "reason": "Nothing builds on it.",
+     "grade": 0
+    }
+   },
+   "importance": 2
+  },
+  {
+   "title": "Flag versus subcommand",
+   "part": "fundamentals",
+   "rubric": {
+    "usage": {
+     "reason": "course uses subcommands, validate uses flags.",
+     "grade": 2
+    },
+    "gap_cost": {
+     "reason": "Quirky interfaces like --schema ignoring a file.",
+     "grade": 1
+    },
+    "leverage": {
+     "reason": "CLI design.",
+     "grade": 1
+    }
+   },
+   "importance": 3
+  },
+  {
+   "title": "argparse versus click or typer",
+   "part": "tools",
+   "rubric": {
+    "usage": {
+     "reason": "Every CLI is argparse.",
+     "grade": 2
+    },
+    "gap_cost": {
+     "reason": "A heavier dependency than needed.",
+     "grade": 1
+    },
+    "leverage": {
+     "reason": "A one-off library choice.",
+     "grade": 0
+    }
+   },
+   "importance": 2
+  },
+  {
+   "title": "Context manager, read mode and Path.read_text",
+   "part": "fundamentals",
+   "rubric": {
+    "usage": {
+     "reason": "Every file read.",
+     "grade": 2
+    },
+    "gap_cost": {
+     "reason": "Leaked file handles.",
+     "grade": 1
+    },
+    "leverage": {
+     "reason": "Context managers: locks, transactions, temp dirs.",
+     "grade": 2
+    }
+   },
+   "importance": 4
+  },
+  {
+   "title": "Commit a generated schema and test it for drift",
+   "part": "fundamentals",
+   "rubric": {
+    "usage": {
+     "reason": "One schema file and one test.",
+     "grade": 1
+    },
+    "gap_cost": {
+     "reason": "A stale schema misleads its consumers.",
+     "grade": 2
+    },
+    "leverage": {
+     "reason": "Generated artifacts kept in sync by tests.",
+     "grade": 1
+    }
+   },
+   "importance": 4
+  },
+  {
+   "title": "Testing a CLI in-process with capsys and monkeypatch",
+   "part": "tools",
+   "rubric": {
+    "usage": {
+     "reason": "Every CLI test.",
+     "grade": 2
+    },
+    "gap_cost": {
+     "reason": "Slower subprocess tests or untested stdin paths.",
+     "grade": 1
+    },
+    "leverage": {
+     "reason": "pytest fixtures in general.",
+     "grade": 1
+    }
+   },
+   "importance": 3
+  },
+  {
+   "title": "TypedDict is not assignable to dict[str, object]",
+   "part": "tools",
+   "rubric": {
+    "usage": {
+     "reason": "One error helper's signature.",
+     "grade": 1
+    },
+    "gap_cost": {
+     "reason": "A type: ignore hides a real mismatch.",
+     "grade": 1
+    },
+    "leverage": {
+     "reason": "Structural vs nominal typing.",
+     "grade": 1
+    }
+   },
+   "importance": 2
+  },
+  {
+   "title": "Decide spec gaps deliberately",
+   "part": "project",
+   "rubric": {
+    "usage": {
+     "reason": "The Decision validation rules.",
+     "grade": 1
+    },
+    "gap_cost": {
+     "reason": "Duplicate option names make `chosen` match ambiguously.",
+     "grade": 3
+    },
+    "leverage": {
+     "reason": "Specifying edge cases.",
+     "grade": 1
+    }
+   },
+   "importance": 6
+  },
+  {
+   "title": "Docstrings say what, not how",
+   "part": "fundamentals",
+   "rubric": {
+    "usage": {
+     "reason": "Every class and function.",
+     "grade": 3
+    },
+    "gap_cost": {
+     "reason": "Docstrings drift as implementation changes.",
+     "grade": 1
+    },
+    "leverage": {
+     "reason": "Interface vs implementation.",
+     "grade": 1
+    }
+   },
+   "importance": 4
+  }
+ ]
+}
