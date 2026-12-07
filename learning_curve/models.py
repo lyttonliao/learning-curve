@@ -116,25 +116,12 @@ class Grade(Strict):
     grade: Annotated[int, Field(ge=0, le=3, strict=True)]  # strict: true and "2" are not grades
 
 
-class Leverage(Strict):
-    """Concepts that need this one; code turns the count into a 0-3 grade."""
-
-    idea: NonEmpty  # the concept named without its tool, e.g. "reject coercion at a trust boundary"
-    dependents: list[NonEmpty]  # only concepts that cannot be learned without the idea
-
-    @property
-    def grade(self) -> int:
-        # shortcut: provisional cutpoints 0 / 1 / 2-3 / 4+, refit on live batch 1's real counts
-        n = len(set(self.dependents))
-        return 0 if n == 0 else 1 if n == 1 else 2 if n <= 3 else 3
-
-
 class Rubric(Strict):
     """Importance dimensions, each graded 0-3 against the anchors in DESIGN.md §4."""
 
     usage: Grade
     gap_cost: Grade
-    leverage: Leverage
+    centrality: Grade  # graded per category, side by side; at most two 3s per category
 
 
 class Concept(Strict):
@@ -156,9 +143,9 @@ class Concept(Strict):
 
     @property
     def importance(self) -> int:
-        """Exposure times severity, 0-18: (usage + leverage) * gap_cost; see DESIGN.md §4."""
+        """Exposure times severity, 0-18: (usage + centrality) * gap_cost; see DESIGN.md §4."""
         r = self.rubric
-        return (r.usage.grade + r.leverage.grade) * r.gap_cost.grade
+        return (r.usage.grade + r.centrality.grade) * r.gap_cost.grade
 
     @property
     def signals(self) -> set[str]:
