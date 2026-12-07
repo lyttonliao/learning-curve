@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from learning_curve.models import Concept, Decision, Source
+from learning_curve.models import Concept, Decision, Leverage, Source
 
 GOOD: dict[str, Any] = {
     "title": "Use uv",
@@ -161,7 +161,7 @@ CONCEPT_GOOD: dict[str, Any] = {
     "rubric": {
         "usage": {"reason": "Only the digest's tag stripping uses it.", "grade": 1},
         "gap_cost": {"reason": "Greedy `.*` would drop the text between two blocks.", "grade": 3},
-        "leverage": {"reason": "Backtracking and possessive matching build on it.", "grade": 1},
+        "leverage": {"idea": "Lazy versus greedy quantifiers", "dependents": ["Backtracking"]},
     },
     "session_ids": ["abc-123"],
     "sources": [{"kind": "transcript", "ref": "abc-123:L40-48"}],
@@ -185,8 +185,8 @@ def test_concept_round_trips() -> None:
             ("rubric", "usage", "reason"),
         ),
         (
-            {"rubric": {**CONCEPT_GOOD["rubric"], "leverage": {"reason": "r", "grade": 4}}},
-            ("rubric", "leverage", "grade"),
+            {"rubric": {**CONCEPT_GOOD["rubric"], "leverage": {"idea": "i", "dependents": [""]}}},
+            ("rubric", "leverage", "dependents", 0),
         ),
         (
             {"rubric": {**CONCEPT_GOOD["rubric"], "gap_cost": {"reason": "r", "grade": True}}},
@@ -211,18 +211,37 @@ def test_concept_rejects(patch: dict[str, Any], loc: tuple[str, ...]) -> None:
 @pytest.mark.parametrize(
     ("grades", "importance"),
     [
-        ((3, 3, 3), 18),
-        ((2, 2, 3), 10),
+        ((3, 3, 4), 18),
+        ((2, 2, 4), 10),
         ((1, 3, 0), 3),
-        ((3, 0, 3), 0),
+        ((3, 0, 4), 0),
     ],
 )
 def test_concept_importance_is_exposure_times_severity(
     grades: tuple[int, int, int], importance: int
 ) -> None:
-    dimensions = ("usage", "gap_cost", "leverage")
-    rubric = {d: {"reason": "r", "grade": g} for d, g in zip(dimensions, grades, strict=True)}
+    usage, gap_cost, dependents = grades
+    rubric = {
+        "usage": {"reason": "r", "grade": usage},
+        "gap_cost": {"reason": "r", "grade": gap_cost},
+        "leverage": {"idea": "i", "dependents": [f"d{n}" for n in range(dependents)]},
+    }
     assert Concept.model_validate({**CONCEPT_GOOD, "rubric": rubric}).importance == importance
+
+
+@pytest.mark.parametrize(
+    ("dependents", "grade"),
+    [
+        ([], 0),
+        (["a"], 1),
+        (["a", "b"], 2),
+        (["a", "b", "c"], 2),
+        (["a", "b", "c", "d"], 3),
+        (["a", "a"], 1),
+    ],
+)
+def test_leverage_grade_buckets_distinct_dependents(dependents: list[str], grade: int) -> None:
+    assert Leverage(idea="i", dependents=dependents).grade == grade
 
 
 @pytest.mark.parametrize(
