@@ -279,35 +279,20 @@ Built: `Decision` + `validate`, ADR writer, `course` queue + `SessionEnd` hook c
    - Tradeoff: a wrong but well-cited note is written without the user seeing it. The CLI still checks schema and citations, and a dropped category takes its notes with it. Upgrade trigger: quizzes surface notes the user calls wrong.
    - Quiz customization (picking categories for a quiz) waits for Phase 2; Phase 0 only shows the path.
    - Steps (reordered 2026-12-03, notes first): `Concept.category` (done); category drift guard; `SKILL.md` rewrite; live rerun on the backlog, writing real ADRs and notes (meets the Phase 0 exit criteria, and answers open question 17). Then `course chapter` (`docs/course/chapters.json`) and `course path`, only if the written notes show a need.
-   - Rubric check (decided 2026-12-03), during the live rerun, before any note from `986bed3c` is written:
-     1. Extract `986bed3c` twice, staged only.
-     2. Match each extracted note to a golden-set note (§4) by meaning, not title. Record unmatched notes on both sides.
-     3. Agreement: matched notes whose computed importance equals the golden level. Drift: matched notes whose level differs between the two runs. Contradictions: answers whose `reason` disagrees with `yes`.
-     4. Keep the rubric if agreement is at least 75% of matched notes and drift is at most 2 notes. Otherwise tighten the `SKILL.md` rubric rule and rerun once; add the separate grading call only if it still fails.
-     5. Record the numbers under step 7's findings, then write the first run's notes through the normal review.
-   - Rubric check result (2026-12-04). Each run was a fresh subagent with no access to this file, extracting `986bed3c` (31,345-char digest) to a staged file:
-
-     | | Run 1 | Run 2 | Run 3 | Run 4 |
-     |---|---|---|---|---|
-     | Rubric text | original | original | tightened | tightened |
-     | Notes extracted | 14 | 19 | 18 | 17 |
-     | Golden notes matched | 14 | 15 | 14 | 14 |
-     | Agreement | 6 (43%) | 8 (53%) | 10 (71%) | 10 (71%) |
-     | Agreement, rubric examples excluded | 4/11 (36%) | 5/11 (45%) | 7/11 (64%) | 7/11 (64%) |
-     | Drift between the pair | 3 | | 0 | |
-     | Contradictions | 0 | 0 | 0 | 0 |
-
-     - Original text: `core` was yes for anything touching validation ("part of validating model output"), so cross-field validators, nested `Source`, reference by name and the two-direction rule reached 4. `mechanism` was yes for this project's own design choices. The fix (`SKILL.md` Rubric) says `core` is the central technique only, `mechanism` is library or language behaviour only, and dev tooling is not a mechanism.
-     - Tightened text: the same 4 misses in both runs. Nested `Source` 2 (golden 3) and mypy 1 (golden 2) come from the fix itself; regex dispatch 3 and one validator per rule 3 (golden 2 each) rely on `fullmatch` and first-raise-stops behaviour, so they meet the mechanism question as written.
-     - Verdict: kept the rubric despite missing 75% by one note. Drift 0 means the misses are stable boundary disagreements, not noise, and importance only ranks notes when they outnumber quiz slots. The separate grading call is deferred; upgrade trigger: quizzes surface notes ranked too high or too low.
-     - The fix was written after seeing the misses on the scored session itself, so 71% flatters it.
-     - Leakage: the `SKILL.md` rubric table uses 4 golden notes as its examples (trust boundary, cross-field validators, `date` shadowing, `requires-python`). The extractor scores them by copying, so the honest figure excludes them: 64% for the tightened text. A blind-rated hold-out session (`601fbf50`) measures the rubric on notes it was never tuned on.
-     - Recall is unmeasured: agreement counts only matched notes. Every run missed `.gitignore` hiding committed files, and three of four missed `requires-python` (run 1 read the rubric's all-no example as "not worth a note").
-     - Three of four runs first wrote ranges as `L135-L139`; the CLI rejected them and the runs fixed them.
-     - The staged runs were deleted. Batch 1 extracts `986bed3c` again with the tightened text, rather than writing run 1's notes, which used the original text.
    - Why notes first: chapter labels and the learning path are not exit criteria, and Phase 1 detection replaces the labels. Until the rerun, sub-steps 1 and 3 run without them: no chapter label, and no learning path after the write.
+   - Rubric check on the old yes/no ladder (2026-12-04, superseded): four fresh extractions of `986bed3c` agreed with the golden level on 43–71% of matched notes (36–64% excluding notes the `SKILL.md` examples copied), drift 0–3, no contradictions. Lessons kept: score on notes the rubric examples do not use, keep a blind hold-out (`601fbf50`), and recall is unmeasured (every run missed `.gitignore` hiding committed files). Full numbers in git history.
    - Direction change (decided 2026-12-04, §1): before batch 1, (1) add a required `Concept.part` (`fundamentals` | `tools` | `project`), so batch 1's notes carry it and Phase 2 selection needs no re-extraction; (2) rewrite the `SKILL.md` level 4 question and its example; (3) re-rate the golden set with the dev under the new question; (4) rerun the rubric check, scored on notes the rubric examples do not use. (1) done 2026-12-05.
-   - Revised 2026-12-06: (2)–(4) replaced, since the ladder itself was wrong (§4 Importance grades). New order: (a) replace `Rubric` with three graded dimensions (`usage`, `gap_cost`, `leverage`, each a `reason` plus a 0–3 grade) in the model, note frontmatter, `SKILL.md` and tests; (b) the dev ranks pairs from the 16 golden notes; (c) pick a first formula that reproduces that order; (a)–(c) done 2026-12-06, with a new 20-note golden set (§4) replacing the 16 notes, which were too narrow; blind grader check on the 21 hold-out notes (2026-12-06; Opus and Sonnet graders, no access to other grades): with harm-type anchors the two agreed on `gap_cost` for 11/21 notes, splitting on whether a crash seen on first run is "correctness"; with recovery-cost anchors, 19/21. Both now put 14 notes at 1, 7 at 2 and none at 3 (an early CLI session holds no redesign-level gaps). Remaining spread is in `usage` (10/21) and `leverage` (9/21), mostly Opus one point higher on the same notes: a consistent offset, which ranking within one extractor's output tolerates, so the extractor's model stays fixed across a batch. Pairwise order agreement 76%; third run, with entry points, scenario-first reasons and fixed areas: same `part` 19/21, `usage` 19, `gap_cost` 15, `leverage` 18, pairwise order 89%, and both graders give identical grade distributions (the offset is gone). New issues: `leverage` uses only 2 and 3 (any concept maps to two areas by analogy), and test-practice notes get `usage` 0 because tests are not entry points, which the `usage` 0 filter would drop. Fixed the same day: `leverage` counts strict prerequisites in code (§4), the test suite is an entry point, and the 4 notes split on `gap_cost` 1 vs 2 go to median-of-3 with no rule change; (d) rerun the rubric check on the hold-out session `601fbf50`, scoring pairwise agreement and per-dimension drift.
+   - Revised 2026-12-06: (2)–(4) replaced, since the ladder itself was wrong (§4). Done: (a) `Rubric` = `usage`, `gap_cost`, `leverage` in model, frontmatter, `SKILL.md` and tests; (b) dev-ranked 20-note golden set (§4); (c) formula importance = (`usage` + `leverage`) × `gap_cost` (open question 23).
+   - Blind grader runs on the 21 hold-out notes (Opus vs Sonnet, no access to other grades; `evals/grader-runs/`), agreement on `part` / `usage` / `gap_cost` / `leverage`, then pairwise order:
+
+     | Run | Change | part | usage | gap_cost | leverage | Pairwise |
+     |---|---|---|---|---|---|---|
+     | 1 | harm-type anchors | 18 | 15 | 11 | 15 | 81% |
+     | 2 | recovery-cost anchors | 20 | 10 | 19 | 9 | 76% |
+     | 3 | entry points, scenario-first reasons, fixed areas | 19 | 19 | 15 | 18 | 89% |
+
+     Run 2 split on whether a first-run crash is "correctness" until recovery cost replaced harm types; its remaining spread was Opus one point higher (fixed offset), gone by run 3, where both graders gave identical distributions. Run 3 issues, fixed 2026-12-06 (§4): `leverage` used only 2 and 3, now strict prerequisites graded in code; test-practice notes got `usage` 0, now the test suite is an entry point; 4 notes split on `gap_cost` 1 vs 2 go to median-of-3.
+   - Next: (d) re-extract the hold-out in the new `leverage` shape and rerun the check, scoring pairwise agreement and per-dimension drift; then build the hold-out reference from grader consensus. Or first run live batch 1 on this project, to see real notes before tuning further.
 8. **ADR 0001** "From decision log to concept notes", written through the pipeline. A second ADR records the 2026-12-04 direction change.
 
 Deferred: chunking the digest. The largest measured digest is 65,627 chars, which fits one pass. Split at exchange boundaries (a user prompt plus its responses), repeating one exchange across the cut, only when a digest passes about 100,000 chars.
