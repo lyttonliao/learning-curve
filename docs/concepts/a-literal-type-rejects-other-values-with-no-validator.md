@@ -1,0 +1,25 @@
+---
+title: "A `Literal` type rejects other values with no validator"
+kind: "concept"
+category: "Validating LLM output"
+part: "tools"
+importance: 3
+rubric: {"usage": {"reason": "`Literal` fields (`kind`, `status`, `part`) validate in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev writes a field validator to restrict the values; extra code and tests, found in review and deleted.", "grade": 1}, "centrality": {"reason": "A detail inside the section on field constraints.", "grade": 1}}
+session_ids: ["4682a595-84cb-4f90-a56b-3b3f76b4ff1c"]
+sources: [{"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L513-523"}]
+tags: ["pydantic"]
+---
+
+# A `Literal` type rejects other values with no validator
+
+## Explanation
+
+`kind: Literal["concept", "tradeoff", "debug"]` is the check itself: Pydantic rejects any other value at the type level with a `literal_error` at `loc == ("kind",)`, and no `@field_validator` is written. Like `Field(max_length=600)`, it checks one field alone; comparing fields needs a `@model_validator`.
+
+## Why it came up
+
+Quiz predicting the error for an out-of-range value.
+
+## Misconception
+
+Thought a field validator rejects the value; the `Literal` annotation does it, with no validator code.

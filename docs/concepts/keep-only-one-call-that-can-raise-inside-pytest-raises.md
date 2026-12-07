@@ -5,8 +5,8 @@ category: "Testing"
 part: "tools"
 importance: 4
 rubric: {"usage": {"reason": "Only `pytest` runs it: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "A setup helper raises the expected error and the test passes without testing the code; a broken check ships unnoticed.", "grade": 2}, "centrality": {"reason": "A detail inside asserting the right failure.", "grade": 1}}
-session_ids: ["c683d3df-d28b-44ba-8e33-93fbc8982722"]
-sources: [{"kind": "transcript", "ref": "c683d3df-d28b-44ba-8e33-93fbc8982722:L308-315"}]
+session_ids: ["c683d3df-d28b-44ba-8e33-93fbc8982722", "ab791f4a-3336-4b30-b1cf-3b5673dfb643"]
+sources: [{"kind": "transcript", "ref": "c683d3df-d28b-44ba-8e33-93fbc8982722:L308-315"}, {"kind": "transcript", "ref": "ab791f4a-3336-4b30-b1cf-3b5673dfb643:L366-391"}]
 tags: ["pytest"]
 ---
 
@@ -14,11 +14,11 @@ tags: ["pytest"]
 
 ## Explanation
 
-SonarQube S5778: the block held `make_session(...)` and `session_end(...)`. If the helper raised a `ValueError` itself, the test would pass without reaching the code under test. Build the payload before the `with`, so only the call under test is inside. Parametrize stays: it is about cases, not about the block.
+SonarQube S5778: if a setup call inside the block raises the expected error, the test passes without reaching the code under test. Pydantic's `ValidationError` subclasses `ValueError`, so a payload that stopped validating would satisfy `pytest.raises(ValueError)`. Arrange the inputs before the `with`, so only the act is inside. Ruff's PT012 flags several statements in the block, not one statement with nested calls.
 
 ## Why it came up
 
-A SonarQube warning on the bad-session-id test.
+Fixing SonarQube warnings on hook tests and the update tests.
 
 ## Misconception
 

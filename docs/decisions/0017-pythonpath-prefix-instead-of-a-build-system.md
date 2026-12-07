@@ -2,7 +2,7 @@
 number: 17
 title: "PYTHONPATH prefix instead of a build system"
 date: 2026-11-24
-status: "accepted"
+status: "superseded-by-0034"
 source: {kind: "transcript", ref: "c683d3df-d28b-44ba-8e33-93fbc8982722:L367"}
 ---
 

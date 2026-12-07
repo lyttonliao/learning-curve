@@ -2,7 +2,7 @@
 number: 23
 title: "Cap each digest entry at 2,000 characters, keeping the head"
 date: 2026-11-25
-status: "provisional"
+status: "superseded-by-0029"
 source: {kind: "transcript", ref: "a58a1084-601e-4cd9-8979-d86f425c460e:L149-159"}
 upgrade_trigger: "Extraction misses decisions stated at the end of a long message (switch to head+tail), or a digest exceeds one context (split into passes)."
 ---

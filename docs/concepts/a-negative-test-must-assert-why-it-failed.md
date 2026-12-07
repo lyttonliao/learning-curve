@@ -5,8 +5,8 @@ category: "Testing"
 part: "fundamentals"
 importance: 8
 rubric: {"usage": {"reason": "Only `pytest` runs it: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "A rule's check breaks but its test still passes on an unrelated error; bad payloads are accepted until someone notices, then the test and rule are both fixed.", "grade": 2}, "centrality": {"reason": "Core of testing: a test can pass for the wrong reason, which reviewers of AI tests must catch.", "grade": 3}}
-session_ids: ["601fbf50-9f56-497a-9cce-540b484246a6"]
-sources: [{"kind": "transcript", "ref": "601fbf50-9f56-497a-9cce-540b484246a6:L90"}]
+session_ids: ["601fbf50-9f56-497a-9cce-540b484246a6", "4682a595-84cb-4f90-a56b-3b3f76b4ff1c", "9d1f23e0-66b4-4381-b83c-1a23d1541030"]
+sources: [{"kind": "transcript", "ref": "601fbf50-9f56-497a-9cce-540b484246a6:L90"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L547"}, {"kind": "transcript", "ref": "9d1f23e0-66b4-4381-b83c-1a23d1541030:L222"}, {"kind": "transcript", "ref": "9d1f23e0-66b4-4381-b83c-1a23d1541030:L227-241"}]
 tags: ["pytest"]
 ---
 
@@ -14,8 +14,8 @@ tags: ["pytest"]
 
 ## Explanation
 
-`pytest.raises(ValidationError)` accepts any validation error, so a case can pass for the wrong reason: if the good payload broke on another field, every negative case would still pass. Assert the failing field, such as `exc.value.errors()[0]["loc"]`, or the message with `match=`. Also show valid edge values pass (`superseded-by-0012`) and check the good payload round-trips.
+`pytest.raises(ValidationError)` accepts any validation error, so a case can pass for the wrong reason. Build each case as `{**GOOD, **patch}`, differing from a passing payload in one field, and assert that field's `loc` or the message with `match=`. Test the accept path too: with only rejection tests, a validator that rejects every ref still passes. An accept test needs no `assert`: it fails if validation raises.
 
 ## Why it came up
 
-Review of `tests/test_models.py` against the Step 1 acceptance criteria.
+Writing the `Decision` and `Concept` rejection tests, then the digest-marker tests.
