@@ -1,0 +1,769 @@
+{
+ "grades": [
+  {
+   "id": 1,
+   "usage": {
+    "reason": "notes only: the single category drives plan_concept and the course layout",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "A dev makes category a list; counts double, sections duplicate prose and quizzes, and every note's frontmatter needs migrating",
+    "grade": 3
+   },
+   "centrality": {
+    "reason": "Opens the section on how notes are organized; ranks below code/judgment split and digest filtering",
+    "grade": 2
+   }
+  },
+  {
+   "id": 2,
+   "usage": {
+    "reason": "notes only, via plan_concept's category guard",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "Without the guard an updates payload merges foreign sources into the wrong note; visible in the review diff and revertable",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "A detail of the update path",
+    "grade": 1
+   }
+  },
+  {
+   "id": 3,
+   "usage": {
+    "reason": "The import graph loads in every entry point; a cycle breaks any module that imports it",
+    "grade": 3
+   },
+   "gap_cost": {
+    "reason": "A dev puts a shared helper in adr and imports it from validate; ImportError at load, fixed by moving helpers into a leaf module",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "The layering rule the whole package is built on",
+    "grade": 3
+   }
+  },
+  {
+   "id": 4,
+   "usage": {
+    "reason": "Every CLI dispatches from main; course uses subparsers for four entry points, validate uses flags",
+    "grade": 3
+   },
+   "gap_cost": {
+    "reason": "A flag acting like a subcommand silently ignores a file argument; fixed by reworking that parser",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "Shapes every CLI's interface; a chapter opens with it",
+    "grade": 3
+   }
+  },
+  {
+   "id": 5,
+   "usage": {
+    "reason": "course session-end only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "A timed-out hook leaves no trace, so the dev cannot tell killed from never-ran; missed sessions go undiagnosed until the log pattern is added",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "Opens the hook-diagnosis section",
+    "grade": 2
+   }
+  },
+  {
+   "id": 6,
+   "usage": {
+    "reason": "pytest only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "A rejection test passes for the wrong field, so a validator bug that lets bad refs into ADRs ships; caught later and fixed",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "One of the two foundations of trustworthy tests here",
+    "grade": 3
+   }
+  },
+  {
+   "id": 7,
+   "usage": {
+    "reason": "course init writes the opt-in and gitignore; session-end checks for .course/",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "Without .course/.gitignore, copied transcripts with secrets get committed and pushed; a leaked secret cannot be undone",
+    "grade": 3
+   },
+   "centrality": {
+    "reason": "Opens the section on project setup and privacy",
+    "grade": 2
+   }
+  },
+  {
+   "id": 8,
+   "usage": {
+    "reason": "load in validate, adr, notes plus pytest: 4 of 9",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "Without a type parameter callers cast or get Any; mypy misses a type error, fixed locally",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "Opens the generics section of Python typing",
+    "grade": 2
+   }
+  },
+  {
+   "id": 9,
+   "usage": {
+    "reason": "Model validation runs in validate, adr, notes and pytest: 4 of 9",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "Dev expects all errors in one round; Claude needs a second retry for the cross-field error, a local surprise",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "Opens the section on validator modes",
+    "grade": 2
+   }
+  },
+  {
+   "id": 10,
+   "usage": {
+    "reason": "Rubric evaluation is not an entry point",
+    "grade": 0
+   },
+   "gap_cost": {
+    "reason": "Dev accepts a rubric on high agreement while levels flip between runs; importance scores are unreliable until a rerun exposes it",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "Opens the reliability section; golden-set notes are more foundational",
+    "grade": 2
+   }
+  },
+  {
+   "id": 11,
+   "usage": {
+    "reason": "Governs the skill-run commands' permissions, not code paths; affects the skill's commands",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "Dev assumes allowed-tools stops a raw cat of a transcript that may hold secrets; it reads freely into context, fixed with a deny rule",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "Opens the permissions part of skill design",
+    "grade": 2
+   }
+  },
+  {
+   "id": 12,
+   "usage": {
+    "reason": "course session-end only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "Hook import fix did nothing and fail-open hid the ModuleNotFoundError; sessions unqueued until the log is checked",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "A detail of hook command syntax",
+    "grade": 1
+   }
+  },
+  {
+   "id": 13,
+   "usage": {
+    "reason": "argparse parses args in every CLI",
+    "grade": 3
+   },
+   "gap_cost": {
+    "reason": "Required positional or missing store_true shows as a usage error on first run; one-line fix",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "A detail inside the argparse section",
+    "grade": 1
+   }
+  },
+  {
+   "id": 14,
+   "usage": {
+    "reason": "notes via the skill's batch run",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "A mid-run compaction loses which categories were used; later notes drift categories, fixed in review or rerun",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "Opens the section on batch sizing",
+    "grade": 2
+   }
+  },
+  {
+   "id": 15,
+   "usage": {
+    "reason": "pytest only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "Swapped except clauses passed 129 tests; an update dropping a section crashed instead of note_conflict, found only later",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "Core practice for proving tests guard code",
+    "grade": 3
+   }
+  },
+  {
+   "id": 16,
+   "usage": {
+    "reason": "notes pre-flight and write loop, adr's write except",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "A broad except in the write loop hides a race and misreports it, or a narrow pre-flight crashes on a dropped section; rework of the except structure",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "Opens the error-handling section of code design",
+    "grade": 2
+   }
+  },
+  {
+   "id": 17,
+   "usage": {
+    "reason": "Chapters are planned, not built; no entry point runs it",
+    "grade": 0
+   },
+   "gap_cost": {
+    "reason": "Dev stores chapter on each note; relabeling rewrites every note, a migration caught early in design",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "A detail of the planned chapter feature",
+    "grade": 1
+   }
+  },
+  {
+   "id": 18,
+   "usage": {
+    "reason": "Docstrings do not execute",
+    "grade": 0
+   },
+   "gap_cost": {
+    "reason": "Docstrings narrate implementation and go stale; readability cost fixed locally",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "A detail of code style",
+    "grade": 1
+   }
+  },
+  {
+   "id": 19,
+   "usage": {
+    "reason": "load and session_markers in validate, adr, notes plus pytest",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "A non-UTF-8 file crashes with a traceback or a corrupt transcript is reported as a bad session id; local fix",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "A detail inside I/O error handling",
+    "grade": 1
+   }
+  },
+  {
+   "id": 20,
+   "usage": {
+    "reason": "The split shapes every command: hook, CLIs and the skill",
+    "grade": 3
+   },
+   "gap_cost": {
+    "reason": "Dev lets the LLM compute importance; every reweight forces re-extraction of all sessions, a redesign",
+    "grade": 3
+   },
+   "centrality": {
+    "reason": "The architecture the plugin is built on",
+    "grade": 3
+   }
+  },
+  {
+   "id": 21,
+   "usage": {
+    "reason": "notes pre-flight targets dict only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "Duplicate-target messages chain instead of naming the first owner; confusing but caught at once",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "A footnote of dict API",
+    "grade": 1
+   }
+  },
+  {
+   "id": 22,
+   "usage": {
+    "reason": "digest runs in transcript and session_markers for validate, adr, notes, plus pytest: 5 of 9",
+    "grade": 3
+   },
+   "gap_cost": {
+    "reason": "Counting after skipping lines makes every citation point at the wrong transcript line, silently stored in ADRs and notes",
+    "grade": 3
+   },
+   "centrality": {
+    "reason": "Opens the citations section",
+    "grade": 2
+   }
+  },
+  {
+   "id": 23,
+   "usage": {
+    "reason": "write_adr and write_concept: adr and notes",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "exists-then-write lets a second session silently overwrite an ADR or note",
+    "grade": 3
+   },
+   "centrality": {
+    "reason": "The core primitive of safe file writing",
+    "grade": 3
+   }
+  },
+  {
+   "id": 24,
+   "usage": {
+    "reason": "Every CLI returns an exit code that shells, hooks and the skill branch on",
+    "grade": 3
+   },
+   "gap_cost": {
+    "reason": "validate returns 0 on failure and the skill proceeds; adr revalidates, so caught at once and fixed locally",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "The CLI contract a chapter is built on",
+    "grade": 3
+   }
+  },
+  {
+   "id": 25,
+   "usage": {
+    "reason": "Strict base model in validate, adr, notes and pytest: 4 of 9",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "Without forbid a misspelled field is silently dropped from ADRs, and the model can set importance itself: silent wrong data",
+    "grade": 3
+   },
+   "centrality": {
+    "reason": "Foundation of strict LLM output validation",
+    "grade": 3
+   }
+  },
+  {
+   "id": 26,
+   "usage": {
+    "reason": "pytest and validate --schema",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "A field is added without regenerating; Claude follows a stale schema and payloads fail, regenerated once noticed",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "A detail of schema maintenance",
+    "grade": 1
+   }
+  },
+  {
+   "id": 27,
+   "usage": {
+    "reason": "init, adr and notes create directories: 3 of 9",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "Re-running init crashes with FileExistsError on first try; one-argument fix",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "A footnote of idempotency",
+    "grade": 1
+   }
+  },
+  {
+   "id": 28,
+   "usage": {
+    "reason": "load error path in validate, adr, notes",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "Any model-validator error crashes the CLI with TypeError on first run; one-line fix",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "A detail of error serialization",
+    "grade": 1
+   }
+  },
+  {
+   "id": 29,
+   "usage": {
+    "reason": "pytest only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "A setup call raises the expected error, so a test passes without reaching the code; bug ships, found later",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "A detail of pytest.raises usage",
+    "grade": 1
+   }
+  },
+  {
+   "id": 30,
+   "usage": {
+    "reason": "main(argv) is the entry function of every CLI",
+    "grade": 3
+   },
+   "gap_cost": {
+    "reason": "main calls sys.exit and reads sys.argv; tests need SystemExit handling, a local refactor",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "Opens the CLI-testing section",
+    "grade": 2
+   }
+  },
+  {
+   "id": 31,
+   "usage": {
+    "reason": "notes pre-flight and the skill's ADR writes before adr",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "Payload [A, B] with B taken writes A and blocks rerun; manual cleanup of partial batch",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "The batch-write safety model the category is built on",
+    "grade": 3
+   }
+  },
+  {
+   "id": 32,
+   "usage": {
+    "reason": "pytest only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "A helper named test_* or an unregistered parameter fails with fixture not found at once",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "A footnote of pytest mechanics",
+    "grade": 1
+   }
+  },
+  {
+   "id": 33,
+   "usage": {
+    "reason": "Every hook and skill command runs via python -m; tests too",
+    "grade": 3
+   },
+   "gap_cost": {
+    "reason": "A hook test passes only from the repo dir, so a broken plugin root ships and the hook fails open silently",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "Opens the module-import section of tooling",
+    "grade": 2
+   }
+  },
+  {
+   "id": 34,
+   "usage": {
+    "reason": "load in validate, adr, notes plus pytest",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "isinstance(result, list) treats a valid list[Concept] as errors; wrong branch caught by a test, loader return reworked",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "Opens the section on error-signalling API design",
+    "grade": 2
+   }
+  },
+  {
+   "id": 35,
+   "usage": {
+    "reason": "course session-end hook command only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "Log says exit 0 when uv is missing; misdiagnosis fixed by one reorder",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "A footnote of shell semantics",
+    "grade": 1
+   }
+  },
+  {
+   "id": 36,
+   "usage": {
+    "reason": "validate, adr, notes and session-end read stdin: 4 of 9",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "validate --schema hangs in a terminal on first run; reorder the branch",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "A detail of stdin handling",
+    "grade": 1
+   }
+  },
+  {
+   "id": 37,
+   "usage": {
+    "reason": "Ref patterns in validate, adr, notes; fullmatch also in transcript_path and next_number",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "re.match lets 'abc:L12-20 see above' be saved as a citation; bad refs in frontmatter, fixed and re-saved",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "A detail of ref format checks",
+    "grade": 1
+   }
+  },
+  {
+   "id": 38,
+   "usage": {
+    "reason": "notes via the skill's batch review",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "Session 7 sets updates on a note only staged, so the write fails or duplicates; skill flow reworked",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "Opens the cross-session conflict section",
+    "grade": 2
+   }
+  },
+  {
+   "id": 39,
+   "usage": {
+    "reason": "Error output of validate, adr, notes",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "str(e) errors leave Claude guessing which field to fix; retries burn tokens until the output module is reworked",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "The LLM retry loop the validation category is built on",
+    "grade": 3
+   }
+  },
+  {
+   "id": 40,
+   "usage": {
+    "reason": "course done only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "A crash mid-write empties queue.jsonl; pending sessions rebuilt from transcripts still on disk",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "Opens the atomic-replace section",
+    "grade": 2
+   }
+  },
+  {
+   "id": 41,
+   "usage": {
+    "reason": "course session-end only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "Hook passes a direct run but fails under sh -c from another dir; fail-open exit 0 hides it and sessions go unqueued",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "The core method for verifying hooks",
+    "grade": 3
+   }
+  },
+  {
+   "id": 42,
+   "usage": {
+    "reason": "course done and pytest",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "done passed root instead of queue and rewrote the queue empty; pending sessions lost but rebuildable from transcripts",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "Opens the section on what types cannot catch",
+    "grade": 2
+   }
+  },
+  {
+   "id": 43,
+   "usage": {
+    "reason": "Rubric evaluation is not an entry point",
+    "grade": 0
+   },
+   "gap_cost": {
+    "reason": "Threshold set after the run argues a 68% rubric into passing; scores unreliable until a rerun",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "A detail of eval protocol",
+    "grade": 1
+   }
+  },
+  {
+   "id": 44,
+   "usage": {
+    "reason": "pytest only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "Tests pass a path and leave fake stdin unread, so the stdin branch is untested; local fix",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "Opens the CLI-testing section of Testing",
+    "grade": 2
+   }
+  },
+  {
+   "id": 45,
+   "usage": {
+    "reason": "Planning is not an entry point",
+    "grade": 0
+   },
+   "gap_cost": {
+    "reason": "Dev builds chapter stopgaps for 65 commits with no notes written; wasted effort reworked into reprioritization",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "The planning principle the category is built on",
+    "grade": 3
+   }
+  },
+  {
+   "id": 46,
+   "usage": {
+    "reason": "digest runs in transcript and session_markers for validate, adr, notes, plus pytest",
+    "grade": 3
+   },
+   "gap_cost": {
+    "reason": "Dev keeps bookkeeping or drops user entries; digest overflows context or loses decisions, caught at first digest review and refiltered",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "The core of turning transcripts into input",
+    "grade": 3
+   }
+  },
+  {
+   "id": 47,
+   "usage": {
+    "reason": "load in validate, adr, notes plus pytest",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "Without TypeAdapter a second loader is written for list[Concept]; duplicated code fixed locally",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "Opens the section on validating non-model types",
+    "grade": 2
+   }
+  },
+  {
+   "id": 48,
+   "usage": {
+    "reason": "Every hook and skill command uses uv run --project from another dir",
+    "grade": 3
+   },
+   "gap_cost": {
+    "reason": "No build-system makes every command fail with ModuleNotFoundError outside the repo; hook fails open silently until the log is read",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "Opens the packaging section of tooling",
+    "grade": 2
+   }
+  },
+  {
+   "id": 49,
+   "usage": {
+    "reason": "transcript_path runs in session-end, queue, and --session for validate, adr, notes: 5 of 9",
+    "grade": 3
+   },
+   "gap_cost": {
+    "reason": "An unvalidated session_id '../evil' writes outside .course/ from untrusted hook stdin: a security hole",
+    "grade": 3
+   },
+   "centrality": {
+    "reason": "Opens the input-to-path section",
+    "grade": 2
+   }
+  },
+  {
+   "id": 50,
+   "usage": {
+    "reason": "--session context in validate, adr, notes",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "notes forgets context=, so ref checks return early and fabricated citations are stored silently",
+    "grade": 3
+   },
+   "centrality": {
+    "reason": "Opens the context-gated validation section",
+    "grade": 2
+   }
+  },
+  {
+   "id": 51,
+   "usage": {
+    "reason": "Shell scripting around the CLIs, not an entry point",
+    "grade": 0
+   },
+   "gap_cost": {
+    "reason": "Stored command string fails in zsh with command not found on first run; switch to a function",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "A footnote of shell behavior",
+    "grade": 1
+   }
+  }
+ ]
+}

@@ -1,0 +1,769 @@
+{
+ "grades": [
+  {
+   "id": 1,
+   "usage": {
+    "reason": "notes only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "dev double-files a note; fixed by moving it",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "opens a section on note model",
+    "grade": 2
+   }
+  },
+  {
+   "id": 2,
+   "usage": {
+    "reason": "notes via plan_concept",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "foreign sources merged into wrong note; caught in review, edit",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "detail of update guard",
+    "grade": 1
+   }
+  },
+  {
+   "id": 3,
+   "usage": {
+    "reason": "imports gate every entry point",
+    "grade": 3
+   },
+   "gap_cost": {
+    "reason": "cycle gives ImportError at load; module rework to untangle",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "core of layering",
+    "grade": 3
+   }
+  },
+  {
+   "id": 4,
+   "usage": {
+    "reason": "argparse dispatch in every CLI",
+    "grade": 3
+   },
+   "gap_cost": {
+    "reason": "flag ignored; found on first run",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "opens CLI design",
+    "grade": 2
+   }
+  },
+  {
+   "id": 5,
+   "usage": {
+    "reason": "session-end hook only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "hook killed silently; add start/finish log lines",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "detail of hook logging",
+    "grade": 1
+   }
+  },
+  {
+   "id": 6,
+   "usage": {
+    "reason": "pytest only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "wrong-reason pass hides a regression until later; rewrite tests",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "core of trustworthy tests",
+    "grade": 3
+   }
+  },
+  {
+   "id": 7,
+   "usage": {
+    "reason": "init and session-end",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "transcripts with secrets committed to git cannot be undone",
+    "grade": 3
+   },
+   "centrality": {
+    "reason": "detail of opt-in",
+    "grade": 1
+   }
+  },
+  {
+   "id": 8,
+   "usage": {
+    "reason": "load used by validate, adr, notes",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "mypy error or casts; local fix",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "detail of generics",
+    "grade": 1
+   }
+  },
+  {
+   "id": 9,
+   "usage": {
+    "reason": "validators in validate, adr, notes, pytest",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "errors come in two rounds; confusing but harmless",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "opens validator ordering",
+    "grade": 2
+   }
+  },
+  {
+   "id": 10,
+   "usage": {
+    "reason": "eval design, no entry point",
+    "grade": 0
+   },
+   "gap_cost": {
+    "reason": "unreliable rubric accepted; rerun and rework",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "core of judging a grader",
+    "grade": 3
+   }
+  },
+  {
+   "id": 11,
+   "usage": {
+    "reason": "skill metadata, no code path",
+    "grade": 0
+   },
+   "gap_cost": {
+    "reason": "user thinks raw transcript read is blocked; secret exposure",
+    "grade": 3
+   },
+   "centrality": {
+    "reason": "opens permissions",
+    "grade": 2
+   }
+  },
+  {
+   "id": 12,
+   "usage": {
+    "reason": "hook command only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "import fails open; found on first test",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "detail of shell env",
+    "grade": 1
+   }
+  },
+  {
+   "id": 13,
+   "usage": {
+    "reason": "argparse in nearly every CLI",
+    "grade": 3
+   },
+   "gap_cost": {
+    "reason": "wrong arg handling seen at once",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "syntax detail AI gets right",
+    "grade": 1
+   }
+  },
+  {
+   "id": 14,
+   "usage": {
+    "reason": "skill process, no code",
+    "grade": 0
+   },
+   "gap_cost": {
+    "reason": "compaction loses categories; rerun batch",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "opens batch design",
+    "grade": 2
+   }
+  },
+  {
+   "id": 15,
+   "usage": {
+    "reason": "pytest only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "tests that guard nothing; the swapped except passed 129 tests",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "core of test trust",
+    "grade": 3
+   }
+  },
+  {
+   "id": 16,
+   "usage": {
+    "reason": "notes only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "race hidden or crash mislabeled; rework error handling",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "opens error scoping",
+    "grade": 2
+   }
+  },
+  {
+   "id": 17,
+   "usage": {
+    "reason": "planned chapters.json, no code",
+    "grade": 0
+   },
+   "gap_cost": {
+    "reason": "chapter labels added later; local",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "detail of planned feature",
+    "grade": 1
+   }
+  },
+  {
+   "id": 18,
+   "usage": {
+    "reason": "comments run nowhere",
+    "grade": 0
+   },
+   "gap_cost": {
+    "reason": "readability only",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "style detail",
+    "grade": 1
+   }
+  },
+  {
+   "id": 19,
+   "usage": {
+    "reason": "load_decision in validate, adr; notes",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "corrupt transcript reported as bad session; wrong result caught by test",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "opens exception hierarchy",
+    "grade": 2
+   }
+  },
+  {
+   "id": 20,
+   "usage": {
+    "reason": "hooks and CLIs vs skill split",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "judgment in the model makes scores unreproducible; redesign",
+    "grade": 3
+   },
+   "centrality": {
+    "reason": "chapter built on it",
+    "grade": 3
+   }
+  },
+  {
+   "id": 21,
+   "usage": {
+    "reason": "notes pre-flight",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "misleading error text; one-line fix",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "detail AI gets right",
+    "grade": 0
+   }
+  },
+  {
+   "id": 22,
+   "usage": {
+    "reason": "transcript digest and notes",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "citations point nowhere; rerun after fix",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "detail of digest",
+    "grade": 1
+   }
+  },
+  {
+   "id": 23,
+   "usage": {
+    "reason": "adr and notes writes",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "silent overwrite of a note; not undoable",
+    "grade": 3
+   },
+   "centrality": {
+    "reason": "core of safe writes",
+    "grade": 3
+   }
+  },
+  {
+   "id": 24,
+   "usage": {
+    "reason": "every CLI returns codes",
+    "grade": 3
+   },
+   "gap_cost": {
+    "reason": "hook or caller misreads failure; module rework",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "core of CLI contract",
+    "grade": 3
+   }
+  },
+  {
+   "id": 25,
+   "usage": {
+    "reason": "validate, adr, notes",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "typo key silently dropped; found by test or rerun",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "core of validating LLM output",
+    "grade": 3
+   }
+  },
+  {
+   "id": 26,
+   "usage": {
+    "reason": "pytest only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "stale schema ships; caught by drift test",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "detail of schema sync",
+    "grade": 1
+   }
+  },
+  {
+   "id": 27,
+   "usage": {
+    "reason": "init and queue dirs",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "crash on rerun; seen at once",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "detail of idempotence",
+    "grade": 1
+   }
+  },
+  {
+   "id": 28,
+   "usage": {
+    "reason": "validate, adr, notes error path",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "TypeError crash first run; one line",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "detail of Pydantic",
+    "grade": 1
+   }
+  },
+  {
+   "id": 29,
+   "usage": {
+    "reason": "pytest only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "test passes for wrong reason; rewrite",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "detail of test style",
+    "grade": 1
+   }
+  },
+  {
+   "id": 30,
+   "usage": {
+    "reason": "main(argv) in every CLI and tests",
+    "grade": 3
+   },
+   "gap_cost": {
+    "reason": "CLI untestable; refactor entry points",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "core of CLI structure",
+    "grade": 3
+   }
+  },
+  {
+   "id": 31,
+   "usage": {
+    "reason": "notes only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "partial batch on disk, unrerunnable; hard to undo",
+    "grade": 3
+   },
+   "centrality": {
+    "reason": "core of all-or-nothing writes",
+    "grade": 3
+   }
+  },
+  {
+   "id": 32,
+   "usage": {
+    "reason": "pytest only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "fixture not found error at once",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "opens test mechanics",
+    "grade": 2
+   }
+  },
+  {
+   "id": 33,
+   "usage": {
+    "reason": "all commands run via python -m",
+    "grade": 3
+   },
+   "gap_cost": {
+    "reason": "ModuleNotFoundError seen at once",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "detail of tooling",
+    "grade": 1
+   }
+  },
+  {
+   "id": 34,
+   "usage": {
+    "reason": "load used by validate, adr, notes",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "wrong branch taken on list result; test catches",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "detail of error design",
+    "grade": 1
+   }
+  },
+  {
+   "id": 35,
+   "usage": {
+    "reason": "hook only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "wrong log code; local fix",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "detail of shell",
+    "grade": 1
+   }
+  },
+  {
+   "id": 36,
+   "usage": {
+    "reason": "validate and notes read stdin",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "hang on first run",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "detail of stdin",
+    "grade": 1
+   }
+  },
+  {
+   "id": 37,
+   "usage": {
+    "reason": "ref checks in validate, adr, notes",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "junk refs saved in ADR frontmatter; cleanup rerun",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "detail of regex use",
+    "grade": 1
+   }
+  },
+  {
+   "id": 38,
+   "usage": {
+    "reason": "notes in skill batch",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "update conflict or dropped misconception; rerun",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "opens batch conflict handling",
+    "grade": 2
+   }
+  },
+  {
+   "id": 39,
+   "usage": {
+    "reason": "validate, adr, notes",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "retry loop fails to fix payload; rework messages",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "opens error feedback",
+    "grade": 2
+   }
+  },
+  {
+   "id": 40,
+   "usage": {
+    "reason": "course done only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "queue wiped on crash; data loss",
+    "grade": 3
+   },
+   "centrality": {
+    "reason": "detail of atomic writes",
+    "grade": 1
+   }
+  },
+  {
+   "id": 41,
+   "usage": {
+    "reason": "session-end hook",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "hook broken but exit 0; found late, fix",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "opens hook testing",
+    "grade": 2
+   }
+  },
+  {
+   "id": 42,
+   "usage": {
+    "reason": "done and pytest",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "queue wiped silently; data loss",
+    "grade": 3
+   },
+   "centrality": {
+    "reason": "opens type-checker limits",
+    "grade": 2
+   }
+  },
+  {
+   "id": 43,
+   "usage": {
+    "reason": "eval process, no entry point",
+    "grade": 0
+   },
+   "gap_cost": {
+    "reason": "threshold argued after; rerun eval",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "opens eval method",
+    "grade": 2
+   }
+  },
+  {
+   "id": 44,
+   "usage": {
+    "reason": "pytest only",
+    "grade": 1
+   },
+   "gap_cost": {
+    "reason": "test fails at once",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "opens CLI testing",
+    "grade": 2
+   }
+  },
+  {
+   "id": 45,
+   "usage": {
+    "reason": "planning, no code",
+    "grade": 0
+   },
+   "gap_cost": {
+    "reason": "wasted work on stopgap; rework",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "opens planning",
+    "grade": 2
+   }
+  },
+  {
+   "id": 46,
+   "usage": {
+    "reason": "transcript digest and notes",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "digest bloated or missing decisions; rework digest",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "chapter built on it",
+    "grade": 3
+   }
+  },
+  {
+   "id": 47,
+   "usage": {
+    "reason": "load in validate, adr, notes",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "AttributeError first run",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "opens validation of lists",
+    "grade": 2
+   }
+  },
+  {
+   "id": 48,
+   "usage": {
+    "reason": "all commands via uv run",
+    "grade": 3
+   },
+   "gap_cost": {
+    "reason": "ModuleNotFoundError at first run",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "detail of packaging",
+    "grade": 1
+   }
+  },
+  {
+   "id": 49,
+   "usage": {
+    "reason": "session-end and notes build paths",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "path traversal writes outside .course; security hole",
+    "grade": 3
+   },
+   "centrality": {
+    "reason": "opens input trust",
+    "grade": 2
+   }
+  },
+  {
+   "id": 50,
+   "usage": {
+    "reason": "notes and pytest",
+    "grade": 2
+   },
+   "gap_cost": {
+    "reason": "bad refs unchecked silently; test catches",
+    "grade": 2
+   },
+   "centrality": {
+    "reason": "opens validator state",
+    "grade": 2
+   }
+  },
+  {
+   "id": 51,
+   "usage": {
+    "reason": "dev shell, no entry point",
+    "grade": 0
+   },
+   "gap_cost": {
+    "reason": "command not found at once",
+    "grade": 1
+   },
+   "centrality": {
+    "reason": "shell footnote",
+    "grade": 0
+   }
+  }
+ ]
+}

@@ -1,0 +1,624 @@
+{
+ "notes": [
+  {
+   "id": 1,
+   "title": "A category is a partition; tags carry cross-links",
+   "kind": "concept",
+   "part": "project",
+   "category": "Pipeline design",
+   "explanation": "Every note lands in exactly one category, because the operations on categories need a partition: a note count per category would double-count, \"drop category X\" would be ambiguous for a note also in Y, and a course section per category would duplicate prose and quiz questions. Cross-cutting labels go in `tags`: the regex dispatch note sits in \"Validating LLM output\" with `tags: [\"regex\"]`. A note that seems to need two categories is two notes.",
+   "why_it_came_up": "The dev asked whether a note built from several sessions should have several categories."
+  },
+  {
+   "id": 2,
+   "title": "A category mismatch on update can mean the wrong note",
+   "kind": "concept",
+   "part": "project",
+   "category": "Pipeline design",
+   "explanation": "`plan_concept` refuses an `updates` payload whose category differs from the note's. Keeping the old category silently would give the same note, but a mismatch often means the model matched a different concept to that slug: `updates: regex-dispatch-table` with category \"Error handling\". Refusing makes it look again instead of merging foreign sources unseen. The slug picks the file; the category only triggers the guard.",
+   "why_it_came_up": "Fixing category drift on `updates`, then quizzes on what refusing buys and what an old category name does."
+  },
+  {
+   "id": 3,
+   "title": "A dependency points from the step that builds to the step it builds on",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Code design",
+   "explanation": "`adr` imports `load_decision` from `validate`, never the reverse: writing an ADR builds on validating a Decision. Shared helpers live in leaf modules (`text.py`, `course`, `transcript`) that import nothing from the package. A cycle fails at load: Python registers `concept` in `sys.modules` before running it, so an `adr` that imports back mid-load gets a partly initialised module and `ImportError: cannot import name 'plan_concept'`.",
+   "why_it_came_up": "Wiring `--session` into `validate` and `adr` through one loader; later, moving `slugify` and `yaml_str` out of `adr.py` and a quiz on what a cycle would do."
+  },
+  {
+   "id": 4,
+   "title": "A flag configures a job; a subcommand selects one",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Building CLIs",
+   "explanation": "`main` is the CLI's entry point: it parses arguments and dispatches to the behavior they select. Server flags like `--port 8000 --reload` configure one job; a subcommand picks a different job, like `git commit` versus `git push`. `--schema` is a flag acting like a subcommand, which is why `validate --schema payload.json` silently ignores the file. Subcommands (`add_subparsers`) give each job its own arguments.",
+   "why_it_came_up": "The dev compared `validate`'s flags to a server's root application class."
+  },
+  {
+   "id": 5,
+   "title": "A killed process cannot log its own death",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Hooks and plugins",
+   "explanation": "A hook killed by its 10 s timeout gets `SIGKILL`, which cannot be trapped, so it cannot write an error. It can log that it started: each run writes `started <session>` and `finished exit=<code>`, so a `started` with no `finished` means it was killed, and no `started` means it never ran. This also tells \"never ran\" from \"not opted in\" from \"crashed\".",
+   "why_it_came_up": "Closing the hook's remaining logging gaps."
+  },
+  {
+   "id": 6,
+   "title": "A negative test must assert why it failed",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Testing",
+   "explanation": "`pytest.raises(ValidationError)` accepts any validation error, so a case can pass for the wrong reason. Build each case as `{**GOOD, **patch}`, differing from a passing payload in one field, and assert that field's `loc` or the message with `match=`. Test the accept path too: with only rejection tests, a validator that rejects every ref still passes. An accept test needs no `assert`: it fails if validation raises.",
+   "why_it_came_up": "Writing the `Decision` and `Concept` rejection tests, then the digest-marker tests."
+  },
+  {
+   "id": 7,
+   "title": "A project opts in by running init; `.course/` ignores its transcripts",
+   "kind": "concept",
+   "part": "project",
+   "category": "Pipeline design",
+   "explanation": "`session_end` returns early unless `<cwd>/.course/` exists, so only projects that ran `course init` are touched. `init` writes `.course/.gitignore` with `transcripts/`, so transcripts, which may hold secrets, never reach git, without editing the project's root `.gitignore`.",
+   "why_it_came_up": "Writing `init` and explaining the module."
+  },
+  {
+   "id": 8,
+   "title": "A type parameter ties a function's return type to its argument",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Python typing",
+   "explanation": "Python 3.12 syntax (PEP 695, Python Enhancement Proposal 695) declares a type variable in brackets: `def load[T](adapter: TypeAdapter[T], ...) -> T`. Passing `TypeAdapter(list[Concept])` makes mypy type the result as `list[Concept]`; a bound such as `[M: Strict]` limits what `T` may be. One loader then serves every model without casts.",
+   "why_it_came_up": "Generalising the payload loader so the concept CLI could reuse it."
+  },
+  {
+   "id": 9,
+   "title": "`after` validators get typed fields; `before` gets raw input",
+   "kind": "concept",
+   "part": "tools",
+   "category": "Validating LLM output",
+   "explanation": "`mode=\"after\"` validators run on the constructed model, so they run only once every field validated. A payload with one option, a reversed ref and an extra key returned those three errors, but not `chosen: \"Memcached\"`: `check_valid_chosen` never ran. Fix the field errors and the cross-field error appears, so errors come in two rounds. `before` and `wrap` see raw input and could report all at once but must tolerate malformed fields.",
+   "why_it_came_up": "Demo of a bad payload and a quiz on the missing `chosen` error. Later, a test passing `CONCEPT_GOOD` to `Decision` got 17 field errors and no marker message."
+  },
+  {
+   "id": 10,
+   "title": "Agreement measures accuracy; drift measures reliability",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Grading with an LLM",
+   "explanation": "Agreement with a golden set asks whether the rubric hits the right level; drift between two runs on the same session asks whether it gives the same answer twice. They fail separately: 13 of 15 agreement with 5 drifting notes fails the check, because a third of the levels flip between runs, so 13 of 15 is one lucky sample. Drift counts levels, not answers: a flipped answer that leaves the level unchanged is not drift.",
+   "why_it_came_up": "Setting the rubric check for the rerun, then a quiz on high agreement with high drift; later, a quiz on what blind graders agreeing on centrality shows and what it cannot."
+  },
+  {
+   "id": 11,
+   "title": "`allowed-tools` pre-approves; it never blocks",
+   "kind": "concept",
+   "part": "tools",
+   "category": "Hooks and plugins",
+   "explanation": "`allowed-tools: Bash(uv run *)` pre-approves only commands starting with `uv run `; `*` matches what follows that prefix, not any command. `cat x.jsonl` does not match, so it falls back to normal permissions: a prompt, or silent if the user's settings allow `cat`. The field only adds permissions. Blocking needs a `permissions.deny` rule, and even that misses file reads inside a subprocess such as the transcript CLI.",
+   "why_it_came_up": "Quiz: does the skill's `allowed-tools` stop a raw transcript `cat`?"
+  },
+  {
+   "id": 12,
+   "title": "An env var prefix only works with the right name and a `$`",
+   "kind": "debug",
+   "part": "tools",
+   "category": "Hooks and plugins",
+   "explanation": "The hook command had `PYTHON=\"{CLAUDE_PLUGIN_ROOT}\" uv run ...`. `PYTHON=` sets a variable nothing reads, and `{CLAUDE_PLUGIN_ROOT}` without `$` is literal text, so the import fix did nothing and fail-open hid the `ModuleNotFoundError`. It must be `PYTHONPATH=\"${CLAUDE_PLUGIN_ROOT}\"`.",
+   "why_it_came_up": "Review of the dev's `hooks.json`."
+  },
+  {
+   "id": 13,
+   "title": "argparse: optional positional and `store_true` flag",
+   "kind": "concept",
+   "part": "tools",
+   "category": "Building CLIs",
+   "explanation": "A name without dashes is a positional argument, required by default; `nargs=\"?\"` makes it zero or one, defaulting to `None`. A `--name` is an optional flag; `action=\"store_true\"` takes no value and is `True` only when passed. `parse_args` returns a `Namespace`; an unknown flag prints usage to stderr and exits 2.",
+   "why_it_came_up": "Line-by-line walkthrough of `validate.py`."
+  },
+  {
+   "id": 14,
+   "title": "Batch size is a context budget; consistency crosses batches through disk",
+   "kind": "concept",
+   "part": "project",
+   "category": "Pipeline design",
+   "explanation": "Five sessions keep every digest and the categories used so far in one context window, with no compaction mid-run. A compaction would keep staged files but lose which categories the model already used. Later batches need no memory of earlier ones: they read `category:` lines back from notes on disk, which carry any rename made in review.",
+   "why_it_came_up": "Choosing how many queued sessions one run takes; later, a handoff and `/clear` before a 186K-character batch so it would not be compacted midway."
+  },
+  {
+   "id": 15,
+   "title": "Break the code on purpose to prove a test guards it",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Testing",
+   "explanation": "A green test proves nothing until you see it fail for the bug it targets. A mutation check reverts the fix (remove `context=`, put back the narrow `except OSError`) and confirms the test turns red, then restores it. In `notes`, swapped `except` clauses passed all 129 tests: no test drove a `ValueError` through the CLI, so an update dropping a section crashed instead of returning `note_conflict`.",
+   "why_it_came_up": "Confirming the context test guards `context=`, then a swapped `except` that the whole suite missed."
+  },
+  {
+   "id": 16,
+   "title": "Catch at each step only the failures that step can raise",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Code design",
+   "explanation": "Pre-flight in `notes` catches `(OSError, ValueError)`: a taken slug (`FileExistsError`), a missing note (`FileNotFoundError`), a dropped section (`ValueError`). The write loop catches only `OSError`, since only disk and permission failures remain once every plan passed. A `ValueError` there would mean the note changed after pre-flight, a race, so it crashes on purpose rather than hiding it.",
+   "why_it_came_up": "The narrow and broad `except` clauses were typed on the wrong lines, then a quiz on why they differ."
+  },
+  {
+   "id": 17,
+   "title": "Chapters are a derived join through `session_ids`, not a field on the note",
+   "kind": "concept",
+   "part": "project",
+   "category": "Pipeline design",
+   "explanation": "The planned `chapters.json` maps session id to chapter once (`{\"986bed3c\": \"Validation pipeline\"}`); a note's chapters come from its `session_ids` through that map. Labelling a session later writes one map entry and touches no note. `course done` only removes the queue entry, so the transcript copy labelling reads stays on disk and labels can be backfilled.",
+   "why_it_came_up": "Quiz on whether sessions marked done can get chapter labels later."
+  },
+  {
+   "id": 18,
+   "title": "Comments say what a function does, not how",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Code design",
+   "explanation": "Docstrings state the contract: what a function returns, raises and guarantees, hiding the implementation. Example: `write_concept` promises it never overwrites a note, not how mode `\"x\"` does it. `Raises:` sections appear only where callers must handle the exception. Inline comments are kept for non-obvious whys. This follows *A Philosophy of Software Design* (John Ousterhout): deep modules with simple interfaces.",
+   "why_it_came_up": "The dev asked to document functions in the spirit of a programming book, and later to tighten docstrings to the significant details."
+  },
+  {
+   "id": 19,
+   "title": "Decoding text is a separate failure from I/O",
+   "kind": "debug",
+   "part": "fundamentals",
+   "category": "Building CLIs",
+   "explanation": "`OSError` is the base for operating-system failures: `FileNotFoundError`, `PermissionError`, `FileExistsError`, a path that is a directory. `UnicodeDecodeError` is a `ValueError`, not one of them, so `load_decision` catches `(OSError, UnicodeDecodeError)` and reports both as `io_error`; `\\xff\\xfe` read as UTF-8 raises it. The reverse trap: `except ValueError` also catches it, so `notes` keeps the bad `--session` check in its own `try`, or a corrupt transcript would be reported as a bad session id.",
+   "why_it_came_up": "Quiz on the non-UTF-8 test case and the dev's question about OSError; later, why `notes` uses two `try` blocks."
+  },
+  {
+   "id": 20,
+   "title": "Deterministic work is code; only judgment goes to the model",
+   "kind": "concept",
+   "part": "project",
+   "category": "Pipeline design",
+   "explanation": "Hooks and scripts cost no tokens; skills are instructions Claude follows. So copying a file, numbering ADRs and validating payloads are code, and deciding whether a passage is a real decision is the skill's job. The same split applies to scores: the LLM answers the rubric questions, and code turns the answers into a number, so reweighting recomputes from stored answers with no new LLM call; only rewording a question forces re-extraction.",
+   "why_it_came_up": "The dev asked for the fundamentals of the module and plugin, and later how to audit and re-tune importance scores."
+  },
+  {
+   "id": 21,
+   "title": "`dict.setdefault` keeps the first writer",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Python language",
+   "explanation": "`d.setdefault(k, v)` stores `v` only if `k` is absent, so the first index that targets a note path stays its owner. For a payload `[A, A, A]`, both `duplicate_target` errors say \"same note as concept 0\". With `d[k] = v`, each write replaces the owner, so the messages chain: 1 points to 0, 2 points to 1.",
+   "why_it_came_up": "Quiz on the pre-flight `targets` dict."
+  },
+  {
+   "id": 22,
+   "title": "Digest entries keep the transcript's own line numbers",
+   "kind": "concept",
+   "part": "project",
+   "category": "Pipeline design",
+   "explanation": "`digest` counts every raw line with `enumerate(f, start=1)` before skipping any, so an entry prints `L5` when it is line 5 of the JSONL, even after about 800 of 901 lines are dropped. Blank, malformed and filtered lines still count: with line 2 malformed, the digest shows `L1` then `L3`, and the gap is the only trace. A citation must point at something a reader can open and check (`sed -n 5p session.jsonl`); the digest is a throwaway view.",
+   "why_it_came_up": "Quiz before chunk 2 of the digest, and quizzes on skipped lines."
+  },
+  {
+   "id": 23,
+   "title": "Exclusive-create mode closes the check-then-write race",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Writing files safely",
+   "explanation": "`path.open(\"x\")` asks the OS to create the file and fail with `FileExistsError` if it exists, in one call. `if not path.exists(): path.write_text(...)` is two steps, so another process can create the file in between, and the write overwrites it: a time-of-check-to-time-of-use (TOCTOU) race. The test forces a collision by patching `next_number` to return 1 and checks the first file is untouched. A pre-flight check does not replace it: `write_concept` keeps `\"x\"` after `plan_concept` found the path free.",
+   "why_it_came_up": "Step 2 pre-check: create a file but fail if it exists, as one operation; later, keeping `\"x\"` after the notes pre-flight."
+  },
+  {
+   "id": 24,
+   "title": "Exit codes are a CLI's contract with its caller",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Building CLIs",
+   "explanation": "Zero means success, nonzero failure; shells (`&&`), hooks and Claude's Bash tool branch on it. By convention 1 is a generic error and 2 a usage error, which `argparse` already uses for bad flags. `validate` returns 1 for every failure because the JSON body's `type` distinguishes `json_invalid`, `io_error` and `value_error`; distinct codes are only worth it when a caller must branch without parsing output.",
+   "why_it_came_up": "The dev asked whether returning 0 or 1 is best practice."
+  },
+  {
+   "id": 25,
+   "title": "`extra=\"forbid\"` turns a hallucinated key into an error",
+   "kind": "concept",
+   "part": "tools",
+   "category": "Validating LLM output",
+   "explanation": "`ConfigDict(extra=\"forbid\")` rejects unknown keys instead of dropping them, and adds `additionalProperties: false` to the JSON Schema, so Claude sees that unknown keys fail. Without it, a misspelled key such as `upgrade_triger` would be silently ignored. It also guards derived values: once `importance` is computed from the rubric, a payload that sets `importance` directly is rejected, so the model cannot grade importance itself.",
+   "why_it_came_up": "Designing the strict base model, and later replacing the stored importance with a rubric."
+  },
+  {
+   "id": 26,
+   "title": "Generate the schema from the model and test for drift",
+   "kind": "concept",
+   "part": "project",
+   "category": "Validating LLM output",
+   "explanation": "A drift test checks two copies of one fact still match: the committed `schemas/decision.schema.json` and `Decision.model_json_schema()`. Add a field and forget to regenerate, and it fails. It compares `json.loads` of both sides, so indentation, line breaks and key order do not matter.",
+   "why_it_came_up": "The dev asked what a drift test is."
+  },
+  {
+   "id": 27,
+   "title": "Idempotent setup with `exist_ok=True`",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Writing files safely",
+   "explanation": "`mkdir(parents=True, exist_ok=True)` creates missing directories and does nothing if they exist, so `init` can be re-run without crashing. An idempotent operation leaves the same state however many times it runs.",
+   "why_it_came_up": "First chunk of `course.py`."
+  },
+  {
+   "id": 28,
+   "title": "`include_context=False` keeps Pydantic errors JSON-serializable",
+   "kind": "debug",
+   "part": "tools",
+   "category": "Validating LLM output",
+   "explanation": "For a `ValueError` raised in a model validator, each error's `ctx` holds the live exception object, which `json.dumps` cannot serialize, so the error path would crash with `TypeError`. `e.errors(include_url=False, include_context=False)` drops `ctx` and the docs link. Each error still carries `input`, which echoes the payload back.",
+   "why_it_came_up": "Printing validation errors as JSON from the `validate` CLI."
+  },
+  {
+   "id": 29,
+   "title": "Keep only one call that can raise inside `pytest.raises`",
+   "kind": "concept",
+   "part": "tools",
+   "category": "Testing",
+   "explanation": "SonarQube S5778: if a setup call inside the block raises the expected error, the test passes without reaching the code under test. Pydantic's `ValidationError` subclasses `ValueError`, so a payload that stopped validating would satisfy `pytest.raises(ValueError)`. Arrange the inputs before the `with`, so only the act is inside. Ruff's PT012 flags several statements in the block, not one statement with nested calls.",
+   "why_it_came_up": "Fixing SonarQube warnings on hook tests and the update tests."
+  },
+  {
+   "id": 30,
+   "title": "`main(argv) -> int` makes a CLI testable in-process",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Building CLIs",
+   "explanation": "`main` takes its arguments as a parameter and returns an exit code; only the `__main__` block calls `sys.exit(main(sys.argv[1:]))`. A test calls `main([...])` and asserts the return value. The guard runs `main` only when the module is the entry point, so `from learning_curve.transcript import digest` has no side effects. If `main` called `sys.exit(1)`, the test would need `pytest.raises(SystemExit)`.",
+   "why_it_came_up": "Designing the `validate` CLI, and a quiz on the transcript CLI's entry point."
+  },
+  {
+   "id": 31,
+   "title": "Pre-flight predicts all-or-nothing; only rollback guarantees it",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Writing files safely",
+   "explanation": "Pre-flight runs every check that could fail a batch before the first write. `notes` splits `write_concept` into `plan_concept` (checks, returns path and text, writes nothing) and the write, then plans all concepts first. A transaction guarantees all-or-nothing because it can roll back; pre-flight only predicts it. A check can go stale before the write (TOCTOU), and a full disk on write 2 leaves write 1 on disk. True atomicity needs undo: temp files plus `os.replace`, or git staging.",
+   "why_it_came_up": "A payload `[A, B]` with B's slug taken wrote A and became impossible to rerun; the dev asked for pre-flight in broader context; later, a quiz on why the write re-checks after `notes --check`; later, moving every check ahead of the ADR writes in SKILL.md step 6."
+  },
+  {
+   "id": 32,
+   "title": "pytest fills test parameters only from parametrize and fixtures",
+   "kind": "concept",
+   "part": "tools",
+   "category": "Testing",
+   "explanation": "pytest collects only functions named `test_*`. It fills their parameters from two sources: `@pytest.mark.parametrize`, and fixtures, functions marked `@pytest.fixture` and injected by argument name, such as `tmp_path`. A parameter with neither fails with `fixture 'x' not found`. Module constants like `CONCEPT_GOOD` are not fixtures, and a helper such as `failing(payload)` must not be named `test_*`.",
+   "why_it_came_up": "The dev asked how tests with module-level data and helper parameters get their values."
+  },
+  {
+   "id": 33,
+   "title": "`python -m` imports from the current directory",
+   "kind": "debug",
+   "part": "tools",
+   "category": "Python tooling",
+   "explanation": "`python -m pkg.mod` puts the current directory on `sys.path`; `python pkg/mod.py` puts the script's own folder there instead. Run as a file, `from learning_curve...` fails unless the module imports nothing from the package. And a \"bad plugin root\" hook test passed only because it ran from the repo directory, so the package imported anyway; rerun such tests from a neutral directory.",
+   "why_it_came_up": "Testing hook failure logging, and the dev asking how to run `course init`."
+  },
+  {
+   "id": 34,
+   "title": "Raise when the success value can look like the error value",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Code design",
+   "explanation": "`load` validates with a `TypeAdapter`, which handles any type, so one function serves `Decision` and `list[Concept]`. It used to return the value or a list of errors, and callers checked `isinstance(result, Decision)`. A `list[Concept]` is a list just like the errors, so `isinstance(result, list)` is true on both, and `isinstance(result, list[Concept])` raises `TypeError`. Raising `PayloadError` carrying the errors keeps the return type one thing.",
+   "why_it_came_up": "Generalising the loader for the notes CLI, then a quiz naming the check that breaks."
+  },
+  {
+   "id": 35,
+   "title": "Read `$?` before running anything else",
+   "kind": "debug",
+   "part": "fundamentals",
+   "category": "Hooks and plugins",
+   "explanation": "`$?` holds the exit status of the last command. The first logging version ran `$(date)` before reading it, so `uv` missing logged `exited 0` instead of `127`. Capture `rc=$?` first, then build the log line.",
+   "why_it_came_up": "Testing the hook's failure logging."
+  },
+  {
+   "id": 36,
+   "title": "Reading stdin blocks until EOF",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Building CLIs",
+   "explanation": "`sys.stdin.read()` waits until stdin reaches end-of-file. In a terminal with nothing piped, stdin is the keyboard, so the call sits until Ctrl-D. `validate --schema > schemas/decision.schema.json` pipes nothing in, so the `--schema` branch returns before any read; otherwise the command would hang.",
+   "why_it_came_up": "Asking why `--schema` returns before reading input."
+  },
+  {
+   "id": 37,
+   "title": "Regex dispatch table with `fullmatch`",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Validating LLM output",
+   "explanation": "`re.match` anchors only at the start, so `abc:L12-20 see above` or `#12 and #13` pass with trailing junk. `re.fullmatch` requires the pattern to cover the whole string, so garbage refs cannot be saved into ADR frontmatter as citations.",
+   "why_it_came_up": "Quiz on why `check_ref_matches_kind` uses `fullmatch`."
+  },
+  {
+   "id": 38,
+   "title": "Resolve a conflict when the information to resolve it exists",
+   "kind": "concept",
+   "part": "project",
+   "category": "Pipeline design",
+   "explanation": "Batch review extracts every session first, then writes per session in queue order. Session 7 cannot set `updates` on a note session 3 only staged. So it reuses the title and category; at write time session 3's note exists, session 7's check returns `already exists`, the skill sets `updates`, and a `would drop its Misconception` error makes it copy session 3's misconception before the write passes.",
+   "why_it_came_up": "Rewriting the skill for batch review, then a quiz on a concept two sessions in one batch both explain."
+  },
+  {
+   "id": 39,
+   "title": "Return validation errors as JSON so Claude can fix the field",
+   "kind": "concept",
+   "part": "project",
+   "category": "Validating LLM output",
+   "explanation": "The CLI prints `e.json(include_url=False)` rather than `str(e)`. Each error carries a `loc` and message, so Claude, retrying a failed payload, can fix the named field. Model-validator errors have `loc` at the model level (`[\"source\"]`), not the field; a `field_validator` reading `info.data` would give `[\"source\", \"ref\"]`. Put the fix in the message: the category guard says `reuse 'Validating LLM output'`, so the first resend is right.",
+   "why_it_came_up": "Designing the `validate` CLI and the `source` model. Later, the category guard's error."
+  },
+  {
+   "id": 40,
+   "title": "Rewriting a file in place is not atomic",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Writing files safely",
+   "explanation": "`done` rewrites `queue.jsonl` with `write_text`, which truncates first: a crash mid-write loses the queue. It is accepted while transcripts stay on disk; the upgrade is write-to-temp-then-rename, since a rename replaces the file in one step.",
+   "why_it_came_up": "Writing `done`."
+  },
+  {
+   "id": 41,
+   "title": "Run a hook command exactly as Claude Code will",
+   "kind": "concept",
+   "part": "tools",
+   "category": "Hooks and plugins",
+   "explanation": "Extract the command string from `hooks.json` and run it with `sh -c` from a different directory, with `CLAUDE_PLUGIN_ROOT` exported and fake JSON (`session_id`, `transcript_path`, `cwd`) on stdin. Then check files: the transcript copied, one queue line, the opted-out directory untouched. A fail-open hook exits 0 even when it fails, so exit 0 proves nothing.",
+   "why_it_came_up": "The Step 3 acceptance run."
+  },
+  {
+   "id": 42,
+   "title": "Same-typed arguments hide bugs from mypy",
+   "kind": "debug",
+   "part": "fundamentals",
+   "category": "Testing",
+   "explanation": "`done` called `_read_queue(root)` instead of `_read_queue(queue)`. Both are `Path`, so mypy passed; `root` is a directory, `is_file()` was false, and `done` rewrote the queue empty, wiping every pending session. A test of `done` on a non-empty queue catches it; putting the bug back and watching the test fail (a mutation check) proves the test works.",
+   "why_it_came_up": "Code review while addressing SonarQube warnings."
+  },
+  {
+   "id": 43,
+   "title": "Set the pass threshold before the run",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Grading with an LLM",
+   "explanation": "The rubric check wrote \"agreement at least 75% of matched notes, drift at most 2\" into DESIGN.md before any extraction. Decided afterwards, a 68% result gets argued into \"close enough\". State it as a share, not a count: \"12 of 16\" may be unreachable when fewer than 16 notes match.",
+   "why_it_came_up": "Defining when the rubric is kept or replaced by a separate grading call."
+  },
+  {
+   "id": 44,
+   "title": "Test a CLI's streams with `capsys` and `monkeypatch`",
+   "kind": "concept",
+   "part": "tools",
+   "category": "Testing",
+   "explanation": "`capsys` swaps `sys.stdout` and `sys.stderr` for in-memory buffers; `capsys.readouterr().out` returns what `print` wrote. It does not touch stdin: `monkeypatch.setattr(\"sys.stdin\", io.StringIO(text))` fakes it and is restored after the test. `argv` holds what you would type after the command, such as a file path, not the payload. An empty `argv` steers `main` into the stdin branch; passing a path would leave the fake stdin unread.",
+   "why_it_came_up": "Writing the `validate` CLI tests chunk by chunk."
+  },
+  {
+   "id": 45,
+   "title": "The definition of done sets the order of work",
+   "kind": "tradeoff",
+   "part": "fundamentals",
+   "category": "Planning and scope",
+   "explanation": "Phase 0's exit criterion is \"notes written through the skill\". `course chapter`, `chapters.json` and `course path` do not move toward it, and `chapters.json` is a stopgap Phase 1 detection replaces. Building a stopgap before the thing it stands in for spends effort that may be thrown away before you know it is needed. So the rerun that writes notes comes first.",
+   "why_it_came_up": "A whole-codebase review found zero notes written after about 65 commits."
+  },
+  {
+   "id": 46,
+   "title": "The digest keeps conversation, not bookkeeping",
+   "kind": "concept",
+   "part": "project",
+   "category": "Pipeline design",
+   "explanation": "A Claude Code transcript is JSONL, one typed entry per line. In a 901-line session, 157 were `assistant` and 109 `user`; the rest (`attachment`, `api-request`, `file-history-snapshot`, `system`) is bookkeeping. Assistant entries hold `thinking`, `tool_use` and `text` blocks. Decisions happen in conversation, so the digest keeps `user` entries minus harness noise and only assistant `text`, shrinking 1.6 MB to about 11 KB.",
+   "why_it_came_up": "The Step 4 pre-check on which entry types the digest keeps."
+  },
+  {
+   "id": 47,
+   "title": "TypeAdapter validates types that are not models",
+   "kind": "concept",
+   "part": "tools",
+   "category": "Validating LLM output",
+   "explanation": "`Model.model_validate` only exists on a `BaseModel`. `TypeAdapter(list[Concept])` wraps any type (a list, a union, a `TypedDict`) and gives it `validate_python`, `validate_json` and `json_schema`, with error locations that include the list index, such as `[1, \"session_ids\"]`. One `load(adapter, ...)` then validates a `Decision` and a `list[Concept]` the same way.",
+   "why_it_came_up": "The notes CLI needed to validate a JSON list of concepts with the loader `validate` and `adr` use."
+  },
+  {
+   "id": 48,
+   "title": "`uv run --project` needs the package importable",
+   "kind": "debug",
+   "part": "tools",
+   "category": "Python tooling",
+   "explanation": "`python -m learning_curve.validate` failed with `ModuleNotFoundError` under `uv run --project <plugin-root>` from another directory: `pyproject.toml` had no build system, so the package was not installed, and `pythonpath = [\".\"]` only helps pytest. Fixes: a `[build-system]` section plus `uv sync`, or `PYTHONPATH` set in each hook and skill command. With `[build-system]` (hatchling), `uv run --project` installs the package as an editable link to the source, so imports resolve from any working directory and the `PYTHONPATH` prefix is redundant.",
+   "why_it_came_up": "Found while running the demo from a scratch directory. Later, dropping the redundant `PYTHONPATH` from the SessionEnd hook."
+  },
+  {
+   "id": 49,
+   "title": "Validate an id before it becomes a filename",
+   "kind": "concept",
+   "part": "fundamentals",
+   "category": "Writing files safely",
+   "explanation": "The hook's stdin is untrusted, and `session_id` becomes `.course/transcripts/<session_id>.jsonl`. `transcript_path` checks `_SESSION_ID.fullmatch(session_id)` (`[\\w-]+`) and raises before any read or write, so `../evil` or `a/b` cannot escape; `session_end` and `notes --session` share it. The LLM's `updates` slug also becomes a path, so `Slug` allows only `^[a-z0-9]+(?:-[a-z0-9]+)*$`: words joined by single hyphens, exactly what `slugify` outputs; `../secrets` fails.",
+   "why_it_came_up": "Validating the hook's input, later the `updates` slug the LLM writes, then `notes --session` building a transcript path."
+  },
+  {
+   "id": 50,
+   "title": "Validation context passes outside state to a validator",
+   "kind": "concept",
+   "part": "tools",
+   "category": "Validating LLM output",
+   "explanation": "`Concept.model_validate(payload, context=ctx)` hands `ctx` to this one run; a validator that declares `info: ValidationInfo` reads `info.context`. The ref's lines arrive in the payload; the set of valid lines only the digest knows, so it comes through context. It reaches nested models, so one check on `Source` covers `Concept.sources[i]` and `Decision.source`. Without `context=`, the check returns early: tests call `model_validate` with no digest in hand. The check is context-gated, not moved: the notes CLI must pass the markers, or refs go unchecked.",
+   "why_it_came_up": "Choosing how to check citations against the digest, then the dev asking how the state is passed, then a quiz on why the check skips. Later, moving the check to `Source` so decisions get it."
+  },
+  {
+   "id": 51,
+   "title": "zsh does not word-split an unquoted variable",
+   "kind": "debug",
+   "part": "tools",
+   "category": "Building CLIs",
+   "explanation": "`R=\"uv run -q --project . python -m learning_curve\"; $R.validate f.json` fails in zsh with `command not found: uv run -q ...`: zsh keeps the expansion as one word (`SH_WORD_SPLIT` is off) and looks for a program with that whole name. Bash splits an unquoted expansion on `IFS`, so it runs there, but it also splits a path with a space, and quotes stored in a string are plain characters. Store the command in a function: `lc() { uv run ... \"$@\"; }`.",
+   "why_it_came_up": "The batch 2 write script failed under zsh, then a quiz on why bash would run it."
+  }
+ ],
+ "category_titles": {
+  "Building CLIs": [
+   "A dry run is the real path with the write cut off",
+   "A flag configures a job; a subcommand selects one",
+   "A pipe hides the exit code of the command before it",
+   "A `>` redirect empties the file before the command runs",
+   "An uncaught exception exits nonzero with a traceback",
+   "argparse: optional positional and `store_true` flag",
+   "Decoding text is a separate failure from I/O",
+   "Exit codes are a CLI's contract with its caller",
+   "`main(argv) -> int` makes a CLI testable in-process",
+   "Reading stdin blocks until EOF",
+   "zsh does not word-split an unquoted variable"
+  ],
+  "Code design": [
+   "A dependency points from the step that builds to the step it builds on",
+   "A derived value cannot disagree with its source",
+   "Catch at each step only the failures that step can raise",
+   "Change a stored field's shape before any data uses it",
+   "Comments say what a function does, not how",
+   "Persist a derived value's inputs, not only its output",
+   "Raise when the success value can look like the error value"
+  ],
+  "Grading with an LLM": [
+   "A 20-item eval cannot tell 70% from 80%",
+   "A constant offset keeps a grader's order; random disagreement reorders",
+   "A golden set turns hand labels into a score for the extractor",
+   "Agreement measures accuracy; drift measures reliability",
+   "Agreement on matched notes does not measure recall",
+   "An operational definition makes two graders agree",
+   "Exposure times severity: a product lets a zero veto, a sum compensates",
+   "Give each graded dimension one scale; harm types become examples",
+   "Graded one at a time, an LLM clusters; grade a category side by side",
+   "Pairwise order agreement compares two rankings and skips ties",
+   "Right-skewed counts need quantile cutpoints, not equal-width ranges",
+   "Score a prompt on a held-out set it was never tuned on",
+   "Set the pass threshold before the run",
+   "Use the median, not the mean, to combine ordinal grades",
+   "What you need to know is not where you were weak",
+   "Write the reason before the verdict"
+  ],
+  "Hooks and plugins": [
+   "A hook that never fires fails silently; check its log",
+   "A killed process cannot log its own death",
+   "A SessionEnd hook cannot show the user anything",
+   "A skill's description is all Claude sees until the skill runs",
+   "A subagent sees only its prompt and shares the filesystem",
+   "`allowed-tools` pre-approves; it never blocks",
+   "An env var prefix only works with the right name and a `$`",
+   "Claude Code deletes transcripts after 30 days",
+   "`/clear` ends a session; `/compact` keeps it",
+   "Read `$?` before running anything else",
+   "Run a hook command exactly as Claude Code will",
+   "Skill placeholders are substituted before Claude reads the body"
+  ],
+  "Pipeline design": [
+   "A category is a partition; tags carry cross-links",
+   "A category mismatch on update can mean the wrong note",
+   "A compaction summary is model text in a user entry",
+   "A copied transcript may end in a half-written line",
+   "A digest entry is one JSONL line with text",
+   "A line citation needs a source that has stopped changing",
+   "A project opts in by running init; `.course/` ignores its transcripts",
+   "A readiness threshold should count only important notes",
+   "A transcript holds what code cannot: the why and the mistakes",
+   "A truncation marker should say how much was cut",
+   "Batch size is a context budget; consistency crosses batches through disk",
+   "Chapters are a derived join through `session_ids`, not a field on the note",
+   "Clip head and tail, since a message ends on its conclusion",
+   "Deterministic work is code; only judgment goes to the model",
+   "Digest entries keep the transcript's own line numbers",
+   "Estimate tokens at about 4 characters each",
+   "Lessons in code nobody discussed never reach a transcript",
+   "Reject what you persist, skip what you only read",
+   "Resolve a conflict when the information to resolve it exists",
+   "Retrieval needs a query; discovery means reading everything",
+   "The digest keeps conversation, not bookkeeping",
+   "Too many fine-grained notes force the rubric to rank minutiae",
+   "Two kinds of duplicate note, two different guards"
+  ],
+  "Planning and scope": [
+   "Supersede an ADR by its status; never edit its text",
+   "The definition of done sets the order of work"
+  ],
+  "Python language": [
+   "A for loop's variable outlives the loop",
+   "A set answers `in` in constant time",
+   "`bool` is a subclass of `int`",
+   "Braces without a colon build a set, not a dict",
+   "Brackets continue a line; adjacent strings join",
+   "Check one byte at the end, not the whole file",
+   "`dict.setdefault` keeps the first writer",
+   "`\\n` versus `\\\\n` in a Python string holding JSON",
+   "`next(generator, default)` finds the first match",
+   "`raise X from e` marks a deliberate translation",
+   "`range` stops before its upper bound",
+   "Streaming keeps memory bounded by one line",
+   "`with` guarantees cleanup on exit"
+  ],
+  "Python tooling": [
+   "A lockfile pins what the manifest only declares",
+   "mypy checks annotations you write; it adds none",
+   "`python -m` imports from the current directory",
+   "`uv run --project` needs the package importable"
+  ],
+  "Python typing": [
+   "A field named `date` shadows the `date` type",
+   "A type parameter ties a function's return type to its argument",
+   "`Annotated` attaches constraints without changing the type"
+  ],
+  "Testing": [
+   "A negative test must assert why it failed",
+   "A test count that drops more than expected means an edit deleted tests",
+   "A test of an ordering rule needs conflicting inputs",
+   "Break the code on purpose to prove a test guards it",
+   "Keep only one call that can raise inside `pytest.raises`",
+   "pytest fills test parameters only from parametrize and fixtures",
+   "`pytest.param` ids label parametrized cases",
+   "`pytest.raises(match=)` searches the message as a regex",
+   "Same-typed arguments hide bugs from mypy",
+   "Test a CLI's streams with `capsys` and `monkeypatch`",
+   "Test a no-side-effect guarantee by asserting the absence",
+   "`tmp_path` isolates tests that write files"
+  ],
+  "Validating LLM output": [
+   "A check that skips without context must fail closed at the CLI",
+   "A citation can be well-formed and still point at nothing",
+   "A computed field is dumped; a property is not",
+   "A `Literal` type rejects other values with no validator",
+   "A model validator's error has no field `loc`",
+   "A source kind records provenance a format check cannot",
+   "`after` validators get typed fields; `before` gets raw input",
+   "Cross-field rules need a model validator",
+   "Each list item validates on its own, and every item's errors are collected",
+   "`extra=\"forbid\"` turns a hallucinated key into an error",
+   "Generate the schema from the model and test for drift",
+   "`include_context=False` keeps Pydantic errors JSON-serializable",
+   "`model_copy(update=...)` skips validation",
+   "`model_dump(mode=\"json\")` converts to JSON types",
+   "Name each LLM answer; a list carries meaning only by position",
+   "Pydantic copies model docstrings into the JSON Schema",
+   "Pydantic's lax mode coerces \"2\" and true to ints",
+   "Pydantic's `pattern` searches, so anchor it",
+   "Regex dispatch table with `fullmatch`",
+   "Return validation errors as JSON so Claude can fix the field",
+   "TypeAdapter validates types that are not models",
+   "Validation context passes outside state to a validator"
+  ],
+  "Writing files safely": [
+   "An append after a torn line corrupts the next record too",
+   "Append only what is missing, and a rerun changes nothing",
+   "Exclusive-create mode closes the check-then-write race",
+   "Idempotent setup with `exist_ok=True`",
+   "Next ADR number is highest + 1, not count + 1",
+   "Normalize a slug again after truncating it",
+   "Pre-flight predicts all-or-nothing; only rollback guarantees it",
+   "Quote YAML frontmatter strings with `json.dumps`",
+   "Rewriting a file in place is not atomic",
+   "Validate an id before it becomes a filename"
+  ]
+ }
+}
