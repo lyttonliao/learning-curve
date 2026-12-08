@@ -1,0 +1,21 @@
+---
+title: "Batch size is a context budget; consistency crosses batches through disk"
+kind: "concept"
+category: "Pipeline design"
+part: "project"
+importance: 2
+rubric: {"usage": {"reason": "Context only: the cap is in the skill, not an entry point.", "grade": 0}, "gap_cost": {"reason": "Dev runs the whole queue at once; a compaction mid-run loses the categories used and later sessions invent near-duplicates, fixed in review.", "grade": 2}, "centrality": {"reason": "A detail inside the section on running the extraction.", "grade": 1}}
+session_ids: ["4c397b59-1599-4c59-a9a0-25bdc88630ac"]
+sources: [{"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L391"}, {"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L435"}]
+tags: ["context-window", "batch"]
+---
+
+# Batch size is a context budget; consistency crosses batches through disk
+
+## Explanation
+
+Five sessions keep every digest and the categories used so far in one context window, with no compaction mid-run. A compaction would keep staged files but lose which categories the model already used. Later batches need no memory of earlier ones: they read `category:` lines back from notes on disk, which carry any rename made in review.
+
+## Why it came up
+
+Choosing how many queued sessions one run takes.

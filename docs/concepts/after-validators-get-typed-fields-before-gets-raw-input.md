@@ -5,8 +5,8 @@ category: "Validating LLM output"
 part: "tools"
 importance: 3
 rubric: {"usage": {"reason": "Every model validator runs in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev expects all errors in one pass and is confused when a cross-field error appears after fixing others; costs one extra retry.", "grade": 1}, "centrality": {"reason": "A Pydantic detail inside validator ordering.", "grade": 1}}
-session_ids: ["986bed3c-0c09-43de-bb13-a65782b0cb7e", "c683d3df-d28b-44ba-8e33-93fbc8982722"]
-sources: [{"kind": "transcript", "ref": "986bed3c-0c09-43de-bb13-a65782b0cb7e:L170-179"}, {"kind": "transcript", "ref": "c683d3df-d28b-44ba-8e33-93fbc8982722:L95"}, {"kind": "transcript", "ref": "c683d3df-d28b-44ba-8e33-93fbc8982722:L100-106"}]
+session_ids: ["986bed3c-0c09-43de-bb13-a65782b0cb7e", "c683d3df-d28b-44ba-8e33-93fbc8982722", "e695e8d2-658f-462a-aa15-2109d7e5a255"]
+sources: [{"kind": "transcript", "ref": "986bed3c-0c09-43de-bb13-a65782b0cb7e:L170-179"}, {"kind": "transcript", "ref": "c683d3df-d28b-44ba-8e33-93fbc8982722:L95"}, {"kind": "transcript", "ref": "c683d3df-d28b-44ba-8e33-93fbc8982722:L100-106"}, {"kind": "transcript", "ref": "e695e8d2-658f-462a-aa15-2109d7e5a255:L121-152"}]
 tags: ["pydantic", "validation"]
 ---
 
@@ -18,4 +18,4 @@ tags: ["pydantic", "validation"]
 
 ## Why it came up
 
-Demo of a bad payload and a quiz on the missing `chosen` error.
+Demo of a bad payload and a quiz on the missing `chosen` error. Later, a test passing `CONCEPT_GOOD` to `Decision` got 17 field errors and no marker message.
