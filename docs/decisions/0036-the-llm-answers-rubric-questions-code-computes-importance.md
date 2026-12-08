@@ -2,7 +2,7 @@
 number: 36
 title: "The LLM answers rubric questions; code computes importance"
 date: 2026-11-27
-status: "accepted"
+status: "superseded-by-0076"
 source: {kind: "transcript", ref: "03bfbabe-f272-4cb9-9092-6cc7411f5dd5:L233-254"}
 ---
 

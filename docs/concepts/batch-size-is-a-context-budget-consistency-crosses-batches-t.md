@@ -5,8 +5,8 @@ category: "Pipeline design"
 part: "project"
 importance: 2
 rubric: {"usage": {"reason": "Context only: the cap is in the skill, not an entry point.", "grade": 0}, "gap_cost": {"reason": "Dev runs the whole queue at once; a compaction mid-run loses the categories used and later sessions invent near-duplicates, fixed in review.", "grade": 2}, "centrality": {"reason": "A detail inside the section on running the extraction.", "grade": 1}}
-session_ids: ["4c397b59-1599-4c59-a9a0-25bdc88630ac"]
-sources: [{"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L391"}, {"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L435"}]
+session_ids: ["4c397b59-1599-4c59-a9a0-25bdc88630ac", "b4f9d23b-05b8-4534-b29d-d5d91eb63f22"]
+sources: [{"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L391"}, {"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L435"}, {"kind": "transcript", "ref": "b4f9d23b-05b8-4534-b29d-d5d91eb63f22:L529-548"}]
 tags: ["context-window", "batch"]
 ---
 
@@ -18,4 +18,4 @@ Five sessions keep every digest and the categories used so far in one context wi
 
 ## Why it came up
 
-Choosing how many queued sessions one run takes.
+Choosing how many queued sessions one run takes; later, a handoff and `/clear` before a 186K-character batch so it would not be compacted midway.

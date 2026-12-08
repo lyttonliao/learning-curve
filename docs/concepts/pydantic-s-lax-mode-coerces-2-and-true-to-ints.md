@@ -1,0 +1,25 @@
+---
+title: "Pydantic's lax mode coerces \"2\" and true to ints"
+kind: "debug"
+category: "Validating LLM output"
+part: "tools"
+importance: 8
+rubric: {"usage": {"reason": "`notes` validates every grade, and pytest covers it: 2 of 9.", "grade": 2}, "gap_cost": {"reason": "An extractor writes `\"grade\": true` by habit; every note silently gets grade 1, and the batch is re-extracted once noticed.", "grade": 2}, "centrality": {"reason": "Opens the section on strict types at the boundary.", "grade": 2}}
+session_ids: ["6a9fdc9c-0206-4024-852f-2d06e022e086"]
+sources: [{"kind": "transcript", "ref": "6a9fdc9c-0206-4024-852f-2d06e022e086:L532-581"}]
+tags: ["pydantic", "coercion"]
+---
+
+# Pydantic's lax mode coerces "2" and true to ints
+
+## Explanation
+
+By default Pydantic validates in lax mode: an `int` field accepts `"2"` as 2 and `true` as 1, with no error. A test expecting `grade: true` to fail reported DID NOT RAISE. For LLM output that hides schema mistakes: an extractor keeping the old `yes: true` habit would give every note grade 1. `Field(strict=True)` makes both an `int_type` error at `("rubric", "gap_cost", "grade")`, which goes back to the model for retry.
+
+## Why it came up
+
+Writing the graded rubric model, then a quiz on what `"2"` and `true` became.
+
+## Misconception
+
+Thought `"2"` and `true` would fail validation, or pass and raise `TypeError` when summed; lax mode silently converted both to valid ints.

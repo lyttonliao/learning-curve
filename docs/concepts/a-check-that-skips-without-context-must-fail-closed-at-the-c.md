@@ -5,8 +5,8 @@ category: "Validating LLM output"
 part: "fundamentals"
 importance: 12
 rubric: {"usage": {"reason": "`validate` and `adr` fail closed, `notes` requires `--session`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev lets the CLI skip like the model does; decisions citing lines that are not entries are written as ADRs, found only when someone follows a citation.", "grade": 3}, "centrality": {"reason": "Opens the section on where a check may skip and where it must refuse.", "grade": 2}}
-session_ids: ["e695e8d2-658f-462a-aa15-2109d7e5a255"]
-sources: [{"kind": "transcript", "ref": "e695e8d2-658f-462a-aa15-2109d7e5a255:L83"}, {"kind": "transcript", "ref": "e695e8d2-658f-462a-aa15-2109d7e5a255:L307"}]
+session_ids: ["e695e8d2-658f-462a-aa15-2109d7e5a255", "b4f9d23b-05b8-4534-b29d-d5d91eb63f22"]
+sources: [{"kind": "transcript", "ref": "e695e8d2-658f-462a-aa15-2109d7e5a255:L83"}, {"kind": "transcript", "ref": "e695e8d2-658f-462a-aa15-2109d7e5a255:L307"}, {"kind": "transcript", "ref": "b4f9d23b-05b8-4534-b29d-d5d91eb63f22:L483-512"}]
 tags: ["validation", "fail-closed"]
 ---
 
@@ -18,4 +18,4 @@ tags: ["validation", "fail-closed"]
 
 ## Why it came up
 
-Closing the gap where `validate` and `adr` never checked a decision's transcript ref.
+Closing the gap where `validate` and `adr` never checked a decision's transcript ref; later, a quiz on why the model validator skips instead of raising: unit tests and `read_front` also validate with no digest, so the rule belongs where the facts are, in the CLI.

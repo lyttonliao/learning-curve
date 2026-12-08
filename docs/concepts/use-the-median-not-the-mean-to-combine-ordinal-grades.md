@@ -1,0 +1,21 @@
+---
+title: "Use the median, not the mean, to combine ordinal grades"
+kind: "concept"
+category: "Grading with an LLM"
+part: "fundamentals"
+importance: 1
+rubric: {"usage": {"reason": "Context only: grader runs happen outside the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "A mean like 2.67 fails the int grade field at once; switch to the median.", "grade": 1}, "centrality": {"reason": "A detail of combining graders.", "grade": 1}}
+session_ids: ["962fc379-f047-46cc-9274-c97f33685019"]
+sources: [{"kind": "transcript", "ref": "962fc379-f047-46cc-9274-c97f33685019:L1338-1343"}, {"kind": "transcript", "ref": "962fc379-f047-46cc-9274-c97f33685019:L1381"}]
+tags: ["statistics", "graders"]
+---
+
+# Use the median, not the mean, to combine ordinal grades
+
+## Explanation
+
+Grades 0-3 are ordered categories, not amounts. A mean can land between grades: (3, 3, 2) gives 2.67, which is no grade. The median always lands on a real grade and ignores one outlier: (1, 3, 2) gives 2. Run 4 took the median of three graders on every note, and 15 notes changed centrality. No grader gets extra weight until it is scored against the dev's own labels; the main session's grades were not blind.
+
+## Why it came up
+
+The dev asked whether the stronger model's or the main session's grades deserve more weight.
