@@ -110,18 +110,19 @@ class Decision(Strict):
 
 
 class Grade(Strict):
-    """One importance dimension: the reason comes first so the model reasons before it grades."""
+    """One graded dimension: the reason comes first so the model reasons before it grades."""
 
     reason: NonEmpty
     grade: Annotated[int, Field(ge=0, le=3, strict=True)]  # strict: true and "2" are not grades
 
 
 class Rubric(Strict):
-    """Importance dimensions, each graded 0-3 against the anchors in DESIGN.md §4."""
+    """Graded dimensions, 0-3 each, anchored in DESIGN.md §4; level is not in importance."""
 
     usage: Grade
     gap_cost: Grade
     centrality: Grade  # graded per category, side by side; at most two 3s per category
+    level: Grade  # who already knows it: 0 beginner, 1 mid, 2 senior, 3 staff+
 
 
 class Concept(Strict):

@@ -162,6 +162,7 @@ CONCEPT_GOOD: dict[str, Any] = {
         "usage": {"reason": "Only the digest's tag stripping uses it.", "grade": 1},
         "gap_cost": {"reason": "Greedy `.*` would drop the text between two blocks.", "grade": 3},
         "centrality": {"reason": "A detail of regex matching, not a chapter's core.", "grade": 1},
+        "level": {"reason": "A non-greedy quantifier is mid-level regex knowledge.", "grade": 1},
     },
     "session_ids": ["abc-123"],
     "sources": [{"kind": "transcript", "ref": "abc-123:L40-48"}],
@@ -225,6 +226,7 @@ def test_concept_importance_is_exposure_times_severity(
         "usage": {"reason": "r", "grade": usage},
         "gap_cost": {"reason": "r", "grade": gap_cost},
         "centrality": {"reason": "r", "grade": centrality},
+        "level": {"reason": "r", "grade": 3},
     }
     assert Concept.model_validate({**CONCEPT_GOOD, "rubric": rubric}).importance == importance
 
