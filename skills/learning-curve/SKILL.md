@@ -67,13 +67,14 @@ Payload fields: `title`, `kind`, `explanation` (max 600 chars), `why_it_came_up`
 - **Recurrence within this batch:** if a concept matches one you staged from an earlier session in this batch, give it the same `title`, `category` and `part` and no `updates` (the note does not exist yet). Step 6 turns it into an update when it writes.
 - **Misconception:** set it only when the *developer* got something wrong and was corrected. The assistant correcting itself is not a misconception, and "incomplete" is not "wrong".
 
-**Rubric.** Grade all three keys 0 to 3, writing each `reason` (one line) before its `grade`. Grade `usage` and `gap_cost` per note as you extract; grade `centrality` last, one category at a time (below). Grade all three: they measure different things, so a high grade on one says nothing about the others. Each `grade` must match its `reason` and the anchors below; reread each pair before you stage it.
+**Rubric.** Grade all four keys 0 to 3, writing each `reason` (one line) before its `grade`. Grade `usage`, `gap_cost` and `level` per note as you extract; grade `centrality` last, one category at a time (below). Grade all four: they measure different things, so a high grade on one says nothing about the others. Each `grade` must match its `reason` and the anchors below; reread each pair before you stage it.
 
 | Key | Question | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|---|
 | `usage` | What share of the project's entry points run through it? | None: context only | One entry point | More than one, under half | Half or more |
 | `gap_cost` | What does it cost to recover once the gap shows? | Nothing to fix | A local fix, found at once | A module reworked, or a bug that reaches users but can be undone | Redesign, migration or damage that cannot be undone |
 | `centrality` | If AI writes the code, how much does an engineer need this to direct, review and debug it? | A footnote: a detail AI gets right unaided | A detail inside a section | Opens a section | A chapter is built on it |
+| `level` | By which level does a typical engineer already know this? | Beginner: taught in a first course or the first months on the job | Mid: learned shipping features for 1-3 years | Senior: learned owning a system (concurrency, failure modes, data safety) | Staff+: learned designing across systems or teams (evaluation methodology, org-wide tradeoffs) |
 
 - Grade the concept at the depth the project hits, not the deepest version of the topic. A project with a composite index needs the leftmost-prefix rule (`usage` 2), not how B-tree pages split (`usage` 0).
 - `gap_cost` is about this project's code: what would go wrong here, not in general.
@@ -81,14 +82,15 @@ Payload fields: `title`, `kind`, `explanation` (max 600 chars), `why_it_came_up`
 - `gap_cost` is one scale, recovery cost. Harm types are examples, not a second scale: style, readability, or a crash or hang seen on first run is usually 1; performance, maintainability, or a wrong result a test or rerun catches is usually 2; a model shape or architecture that cannot meet its requirements, silent wrong data, data loss or a security hole is usually 3. A correctness bug fixed in one line the first time it runs is 1, not 3. A design gap that never throws an error can still be 3.
 - Write the `gap_cost` reason as the concrete scenario first (what the dev would get wrong, and how it would surface), then the grade. Two graders who disagree then differ visibly in scenario.
 - `centrality` asks what a textbook author asks: where does this sit in the course? Grade it after all sessions are extracted, one category at a time, with every note of that category in view, this batch's and the existing ones: rank them side by side, then grade. At most two notes per category get 3, counting existing notes; if a new note should outrank an existing 3, give it 2 and flag it in review. Frequency is `usage`, not centrality: in React, `useEffect` and context vs a global store both earn 3, though only one appears in every component. Reach (does it carry to other projects) is `part`, not a grade.
+- `level` describes the typical engineer at that level, not this user; grade it from the concept itself, not its category. It is independent of `gap_cost`: an obvious concept can still be costly to miss. Examples: the `if __name__ == "__main__"` guard is 0; a negative test must assert why it failed is 1; rating a hold-out set blind to avoid train/test leakage in grader agreement is 3.
 
 Examples from this project:
 
-| Note | `usage` | `gap_cost` | `centrality` |
-|---|---|---|---|
-| Re-check the disk before writing, since it can change after `notes --check` (TOCTOU) | 1: `notes` only | 3: a second session silently overwrites a note | 3: the core of writing files safely |
-| `yaml_str` quotes every frontmatter value | 2: `adr` and `notes` | 2: a title with a colon breaks one note's frontmatter, caught when it is read back | 1: a detail of escaping values in structured text |
-| `course queue` sorts by each transcript's first timestamp | 1: `course queue` | 2: sessions extracted out of order, fixed by a rerun | 1: a detail of queue processing |
+| Note | `usage` | `gap_cost` | `centrality` | `level` |
+|---|---|---|---|---|
+| Re-check the disk before writing, since it can change after `notes --check` (TOCTOU) | 1: `notes` only | 3: a second session silently overwrites a note | 3: the core of writing files safely | 2: a failure mode learned owning a system |
+| `yaml_str` quotes every frontmatter value | 2: `adr` and `notes` | 2: a title with a colon breaks one note's frontmatter, caught when it is read back | 1: a detail of escaping values in structured text | 1: learned on the job |
+| `course queue` sorts by each transcript's first timestamp | 1: `course queue` | 2: sessions extracted out of order, fixed by a rerun | 1: a detail of queue processing | 0: sort by a key |
 
 Code computes importance from these grades; never state a total yourself.
 
