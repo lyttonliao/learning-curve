@@ -4,7 +4,7 @@ kind: "tradeoff"
 category: "Code design"
 part: "fundamentals"
 importance: 6
-rubric: {"usage": {"reason": "`signals` is computed when `notes` writes a note: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev stores signals; a note gains a session but its stored `recurred` stays false, so quiz priority is wrong until the field is backfilled.", "grade": 2}, "centrality": {"reason": "Opens the section on derived versus stored data.", "grade": 2}}
+rubric: {"usage": {"reason": "`signals` is computed when `notes` writes a note: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev stores signals; a note gains a session but its stored `recurred` stays false, so quiz priority is wrong until the field is backfilled.", "grade": 2}, "centrality": {"reason": "Opens the section on derived versus stored data.", "grade": 2}, "level": {"reason": "Computing a derived value instead of caching it avoids staleness; a mid-level design habit.", "grade": 1}}
 session_ids: ["7bd7994f-d30f-4140-af32-3f6b48e1c894", "ab791f4a-3336-4b30-b1cf-3b5673dfb643"]
 sources: [{"kind": "transcript", "ref": "7bd7994f-d30f-4140-af32-3f6b48e1c894:L195-205"}, {"kind": "transcript", "ref": "ab791f4a-3336-4b30-b1cf-3b5673dfb643:L62-96"}, {"kind": "transcript", "ref": "ab791f4a-3336-4b30-b1cf-3b5673dfb643:L295-312"}]
 tags: ["design", "data"]

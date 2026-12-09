@@ -4,7 +4,7 @@ kind: "debug"
 category: "Validating LLM output"
 part: "project"
 importance: 15
-rubric: {"usage": {"reason": "The marker check runs in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Refs pass the regex but cite lines that are not entries; notes link to the wrong text, found only when someone follows a citation, and every note must be re-cited.", "grade": 3}, "centrality": {"reason": "The core of the anti-hallucination check: the LLM's citations must point at real entries.", "grade": 3}}
+rubric: {"usage": {"reason": "The marker check runs in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Refs pass the regex but cite lines that are not entries; notes link to the wrong text, found only when someone follows a citation, and every note must be re-cited.", "grade": 3}, "centrality": {"reason": "The core of the anti-hallucination check: the LLM's citations must point at real entries.", "grade": 3}, "level": {"reason": "Format validation differs from referential validation; a mid engineer learns a valid shape can point at nothing.", "grade": 1}}
 session_ids: ["03bfbabe-f272-4cb9-9092-6cc7411f5dd5"]
 sources: [{"kind": "transcript", "ref": "03bfbabe-f272-4cb9-9092-6cc7411f5dd5:L146"}, {"kind": "transcript", "ref": "03bfbabe-f272-4cb9-9092-6cc7411f5dd5:L163"}]
 tags: ["citations", "llm"]

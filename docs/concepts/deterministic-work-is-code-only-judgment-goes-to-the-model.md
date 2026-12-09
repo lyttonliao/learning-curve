@@ -4,7 +4,7 @@ kind: "concept"
 category: "Pipeline design"
 part: "project"
 importance: 12
-rubric: {"usage": {"reason": "Every entry point is code the skill calls instead of doing the step itself: 8 of 9.", "grade": 3}, "gap_cost": {"reason": "Dev puts numbering or validation in skill instructions; Claude numbers ADRs inconsistently and spends tokens, fixed by moving the step into a script.", "grade": 2}, "centrality": {"reason": "The core of pipeline design: deciding what code does and what the model does.", "grade": 3}}
+rubric: {"usage": {"reason": "Every entry point is code the skill calls instead of doing the step itself: 8 of 9.", "grade": 3}, "gap_cost": {"reason": "Dev puts numbering or validation in skill instructions; Claude numbers ADRs inconsistently and spends tokens, fixed by moving the step into a script.", "grade": 2}, "centrality": {"reason": "The core of pipeline design: deciding what code does and what the model does.", "grade": 3}, "level": {"reason": "Splitting deterministic work into code and judgment to the LLM is a system-design tradeoff.", "grade": 2}}
 session_ids: ["c683d3df-d28b-44ba-8e33-93fbc8982722", "03bfbabe-f272-4cb9-9092-6cc7411f5dd5"]
 sources: [{"kind": "transcript", "ref": "c683d3df-d28b-44ba-8e33-93fbc8982722:L377"}, {"kind": "transcript", "ref": "03bfbabe-f272-4cb9-9092-6cc7411f5dd5:L198"}, {"kind": "transcript", "ref": "03bfbabe-f272-4cb9-9092-6cc7411f5dd5:L251"}, {"kind": "transcript", "ref": "03bfbabe-f272-4cb9-9092-6cc7411f5dd5:L348-355"}]
 tags: ["design", "llm"]

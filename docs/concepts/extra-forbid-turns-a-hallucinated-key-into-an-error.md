@@ -4,7 +4,7 @@ kind: "concept"
 category: "Validating LLM output"
 part: "tools"
 importance: 8
-rubric: {"usage": {"reason": "`Strict` is the base of every model used by `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Without forbid, Claude misspells `upgrade_trigger`, the value is dropped and a provisional ADR is written without it; found on reading the ADR, fixed by rewriting it.", "grade": 2}, "centrality": {"reason": "Strictness against hallucinated keys; a section-level idea for LLM payloads", "grade": 2}}
+rubric: {"usage": {"reason": "`Strict` is the base of every model used by `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Without forbid, Claude misspells `upgrade_trigger`, the value is dropped and a provisional ADR is written without it; found on reading the ADR, fixed by rewriting it.", "grade": 2}, "centrality": {"reason": "Strictness against hallucinated keys; a section-level idea for LLM payloads", "grade": 2}, "level": {"reason": "extra=forbid to reject unknown keys is mid-level Pydantic usage.", "grade": 1}}
 session_ids: ["986bed3c-0c09-43de-bb13-a65782b0cb7e", "7bd7994f-d30f-4140-af32-3f6b48e1c894"]
 sources: [{"kind": "transcript", "ref": "986bed3c-0c09-43de-bb13-a65782b0cb7e:L239"}, {"kind": "transcript", "ref": "7bd7994f-d30f-4140-af32-3f6b48e1c894:L129"}, {"kind": "transcript", "ref": "7bd7994f-d30f-4140-af32-3f6b48e1c894:L158"}]
 tags: ["pydantic", "llm"]

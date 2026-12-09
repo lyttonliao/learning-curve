@@ -4,7 +4,7 @@ kind: "concept"
 category: "Validating LLM output"
 part: "tools"
 importance: 3
-rubric: {"usage": {"reason": "Model validators run in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev asserts a field `loc` for a cross-field error and the test fails on its first run; fixed by matching the message.", "grade": 1}, "centrality": {"reason": "A Pydantic detail inside error reporting.", "grade": 1}}
+rubric: {"usage": {"reason": "Model validators run in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev asserts a field `loc` for a cross-field error and the test fails on its first run; fixed by matching the message.", "grade": 1}, "centrality": {"reason": "A Pydantic detail inside error reporting.", "grade": 1}, "level": {"reason": "Pydantic gotcha: model-level validator errors carry an empty loc.", "grade": 1}}
 session_ids: ["f75bdf11-09f0-4a05-a974-ea9414f29c3e"]
 sources: [{"kind": "transcript", "ref": "f75bdf11-09f0-4a05-a974-ea9414f29c3e:L280-290"}, {"kind": "transcript", "ref": "f75bdf11-09f0-4a05-a974-ea9414f29c3e:L234"}]
 tags: ["pydantic", "testing"]

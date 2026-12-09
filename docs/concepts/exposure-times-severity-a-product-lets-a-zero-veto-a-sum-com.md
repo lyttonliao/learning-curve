@@ -4,7 +4,7 @@ kind: "tradeoff"
 category: "Grading with an LLM"
 part: "fundamentals"
 importance: 8
-rubric: {"usage": {"reason": "`notes` stores importance and pytest checks it: 2 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev sums the grades; a concept that breaks nothing still ranks high and quizzes waste time on it, fixed by one formula and a recompute.", "grade": 2}, "centrality": {"reason": "Opens the section on combining grades.", "grade": 2}}
+rubric: {"usage": {"reason": "`notes` stores importance and pytest checks it: 2 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev sums the grades; a concept that breaks nothing still ranks high and quizzes waste time on it, fixed by one formula and a recompute.", "grade": 2}, "centrality": {"reason": "Opens the section on combining grades.", "grade": 2}, "level": {"reason": "Compensatory sums vs non-compensatory products in a scoring model is scoring methodology.", "grade": 3}}
 session_ids: ["6a9fdc9c-0206-4024-852f-2d06e022e086"]
 sources: [{"kind": "transcript", "ref": "6a9fdc9c-0206-4024-852f-2d06e022e086:L482-506"}, {"kind": "transcript", "ref": "6a9fdc9c-0206-4024-852f-2d06e022e086:L799-840"}, {"kind": "transcript", "ref": "6a9fdc9c-0206-4024-852f-2d06e022e086:L880-932"}]
 tags: ["scoring", "expected-loss"]

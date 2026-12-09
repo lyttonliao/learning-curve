@@ -4,7 +4,7 @@ kind: "concept"
 category: "Grading with an LLM"
 part: "fundamentals"
 importance: 4
-rubric: {"usage": {"reason": "Context only: the check runs by hand outside the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "Dev measures one run's agreement only; an unreliable rubric passes, quiz selection becomes noise, and every grade is re-extracted once noticed.", "grade": 2}, "centrality": {"reason": "Opens the section on measuring a grader.", "grade": 2}}
+rubric: {"usage": {"reason": "Context only: the check runs by hand outside the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "Dev measures one run's agreement only; an unreliable rubric passes, quiz selection becomes noise, and every grade is re-extracted once noticed.", "grade": 2}, "centrality": {"reason": "Opens the section on measuring a grader.", "grade": 2}, "level": {"reason": "Distinguishing accuracy (agreement) from reliability (drift) in grading is evaluation methodology.", "grade": 3}}
 session_ids: ["4c397b59-1599-4c59-a9a0-25bdc88630ac", "0533bd23-2473-4388-a5bd-83fa056cc10c", "962fc379-f047-46cc-9274-c97f33685019"]
 sources: [{"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L271-298"}, {"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L330-338"}, {"kind": "transcript", "ref": "0533bd23-2473-4388-a5bd-83fa056cc10c:L184"}, {"kind": "transcript", "ref": "0533bd23-2473-4388-a5bd-83fa056cc10c:L317"}, {"kind": "transcript", "ref": "962fc379-f047-46cc-9274-c97f33685019:L1253-1261"}]
 tags: ["evals", "reliability"]

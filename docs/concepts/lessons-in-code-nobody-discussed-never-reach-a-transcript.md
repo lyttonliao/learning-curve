@@ -4,7 +4,7 @@ kind: "concept"
 category: "Pipeline design"
 part: "project"
 importance: 6
-rubric: {"usage": {"reason": "Context only: no entry point reads code yet.", "grade": 0}, "gap_cost": {"reason": "The course silently misses every undiscussed AI-written concept; the dev builds on the gap, and fixing it needs a new extraction source.", "grade": 3}, "centrality": {"reason": "Opens the section on where lessons come from.", "grade": 2}}
+rubric: {"usage": {"reason": "Context only: no entry point reads code yet.", "grade": 0}, "gap_cost": {"reason": "The course silently misses every undiscussed AI-written concept; the dev builds on the gap, and fixing it needs a new extraction source.", "grade": 3}, "centrality": {"reason": "Opens the section on where lessons come from.", "grade": 2}, "level": {"reason": "A data source only sees what was said, a coverage bias in the system's inputs; system-level reasoning.", "grade": 2}}
 session_ids: ["562f8231-d95b-4653-aad7-25d755f162a8"]
 sources: [{"kind": "transcript", "ref": "562f8231-d95b-4653-aad7-25d755f162a8:L181"}, {"kind": "transcript", "ref": "562f8231-d95b-4653-aad7-25d755f162a8:L201"}]
 tags: ["extraction", "sources"]

@@ -1,0 +1,1005 @@
+{
+ "grades": [
+  {
+   "id": 1,
+   "level": {
+    "reason": "Sizing an eval set by binomial margin and non-independent pairs is evaluation methodology.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 2,
+   "level": {
+    "reason": "Choosing a partition for categories and tags for cross-links is taxonomy design learned shipping features.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 3,
+   "level": {
+    "reason": "Rejecting an inconsistent update instead of silently coercing it, since it may signal a wrong match.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 4,
+   "level": {
+    "reason": "Fail open in unit code but fail closed at the trust boundary is a failure-mode judgment from owning a system.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 5,
+   "level": {
+    "reason": "Format validation differs from referential validation; a mid engineer learns a valid shape can point at nothing.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 6,
+   "level": {
+    "reason": "Tool gotcha: a harness-injected summary looks like user input; experience does not reliably teach it.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 7,
+   "level": {
+    "reason": "Pydantic gotcha: computed_field is serialized while property is not, breaking round-trips.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 8,
+   "level": {
+    "reason": "Separating grader calibration bias from variance by its effect on ranking is evaluation methodology.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 9,
+   "level": {
+    "reason": "Reading a file another process may still be writing and skipping a torn last line is a failure-mode concern.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 10,
+   "level": {
+    "reason": "Dependency direction and avoiding import cycles via leaf modules is learned structuring real code.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 11,
+   "level": {
+    "reason": "Computing a derived value instead of caching it avoids staleness; a mid-level design habit.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 12,
+   "level": {
+    "reason": "Knowing the unit of a log format (one line per block, not a request/response pair) before processing it.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 13,
+   "level": {
+    "reason": "A dry run should share the real code path so it cannot drift; learned building CLIs.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 14,
+   "level": {
+    "reason": "Name shadowing a type in a class body is a gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 15,
+   "level": {
+    "reason": "Flag vs subcommand is basic CLI vocabulary.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 16,
+   "level": {
+    "reason": "Python's lack of block scope combined with mypy's single-type-per-variable rule is a mid-level gotcha.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 17,
+   "level": {
+    "reason": "Building a golden set to score an automated grader against hand labels is evaluation practice beyond feature work.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 18,
+   "level": {
+    "reason": "A silent non-firing job and checking its log for absence is an operational failure mode.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 19,
+   "level": {
+    "reason": "SIGKILL cannot be trapped, so log start/finish markers to detect kills; a failure-mode concern.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 20,
+   "level": {
+    "reason": "A citation needs an immutable source; referencing mutable data is a data-integrity concern.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 21,
+   "level": {
+    "reason": "Using Literal types for enum validation in Pydantic is mid-level typing practice.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 22,
+   "level": {
+    "reason": "Lockfile vs manifest and reproducible installs are learned shipping on a team.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 23,
+   "level": {
+    "reason": "Pydantic gotcha: model-level validator errors carry an empty loc.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 24,
+   "level": {
+    "reason": "A negative test must assert why it failed (spec anchor).",
+    "grade": 1
+   }
+  },
+  {
+   "id": 25,
+   "level": {
+    "reason": "Pipeline exit status is the last command's; pipefail is a shell gotcha learned in practice.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 26,
+   "level": {
+    "reason": "Opt-in by a marker directory and gitignoring secret-bearing files is ordinary tool design.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 27,
+   "level": {
+    "reason": "A threshold should count only the items that matter, else filler trips it; product logic.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 28,
+   "level": {
+    "reason": "Shell truncates a redirect target before the command runs; a common mid-level gotcha.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 29,
+   "level": {
+    "reason": "Tool gotcha: a SessionEnd hook runs after the user leaves and cannot show output.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 30,
+   "level": {
+    "reason": "Set membership is O(1) vs list O(n); first-course data structures.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 31,
+   "level": {
+    "reason": "Tool gotcha: only a skill's description is loaded until it runs, so it governs triggering.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 32,
+   "level": {
+    "reason": "gitignore anchoring rules for slashes are a tool gotcha.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 33,
+   "level": {
+    "reason": "Recording provenance as a separate field because format cannot carry it is a data-trust design concern.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 34,
+   "level": {
+    "reason": "Subagents start with only their prompt yet share disk; a tool behavior learned in use.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 35,
+   "level": {
+    "reason": "Comparing test counts to catch accidentally deleted tests is a mid-level habit.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 36,
+   "level": {
+    "reason": "Choosing inputs that discriminate between plausible implementations is deliberate test design beyond basics.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 37,
+   "level": {
+    "reason": "Code shows what, not why; rationale lives in discussion and commit messages.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 38,
+   "level": {
+    "reason": "A truncation marker should quantify what was cut so consumers can judge missing data.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 39,
+   "level": {
+    "reason": "Generic type parameters tying return to argument type are mid-level typing.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 40,
+   "level": {
+    "reason": "Pydantic gotcha: after validators run only once all fields pass, hiding later errors.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 41,
+   "level": {
+    "reason": "Distinguishing accuracy (agreement) from reliability (drift) in grading is evaluation methodology.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 42,
+   "level": {
+    "reason": "Scoring only matched items hides recall; denominator bias in evaluation is methodology.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 43,
+   "level": {
+    "reason": "Tool gotcha: allowed-tools pre-approves a prefix and never blocks other commands.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 44,
+   "level": {
+    "reason": "A torn append corrupting the next record and repairing the newline first is a data-safety concern.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 45,
+   "level": {
+    "reason": "Setting the right env var name and expanding with $ is shell basics.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 46,
+   "level": {
+    "reason": "An ignored directory is not committed; basic git.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 47,
+   "level": {
+    "reason": "Operational definitions to raise inter-rater agreement are evaluation methodology.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 48,
+   "level": {
+    "reason": "An uncaught exception crashes with a traceback and nonzero exit; beginner knowledge.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 49,
+   "level": {
+    "reason": "Annotated attaching metadata constraints to a type is mid-level typing.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 50,
+   "level": {
+    "reason": "Idempotent merge so reprocessing changes nothing is a data-safety concern from owning pipelines.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 51,
+   "level": {
+    "reason": "argparse positional, nargs and store_true are basic CLI building.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 52,
+   "level": {
+    "reason": "Sizing batches to a context budget and carrying state across batches via disk is system-level design.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 53,
+   "level": {
+    "reason": "bool subclassing int is a Python gotcha learned in practice.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 54,
+   "level": {
+    "reason": "Set vs dict comprehension syntax is beginner Python.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 55,
+   "level": {
+    "reason": "Implicit line continuation and adjacent string concatenation are beginner Python.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 56,
+   "level": {
+    "reason": "Watching a test fail for the targeted bug (mutation check) is a mid-level testing habit.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 57,
+   "level": {
+    "reason": "Catching only the exceptions a step can raise is mid-level error handling.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 58,
+   "level": {
+    "reason": "Change a stored schema before data depends on it, else a migration is needed; data-safety concern.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 59,
+   "level": {
+    "reason": "Deriving a relation through a lookup map instead of denormalizing it onto records is normalization.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 60,
+   "level": {
+    "reason": "Seek to read one byte instead of reading a growing file is a mid-level efficiency habit.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 61,
+   "level": {
+    "reason": "Tool gotcha: Claude Code deletes transcripts after 30 days.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 62,
+   "level": {
+    "reason": "Tool gotcha: /clear ends a session while /compact keeps it.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 63,
+   "level": {
+    "reason": "Truncating head and tail keeps a message's conclusion; practical text-processing judgment.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 64,
+   "level": {
+    "reason": "Docstrings state the contract, not the implementation; a mid-level code habit.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 65,
+   "level": {
+    "reason": "Cross-field rules need a model validator in Pydantic; mid-level validation.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 66,
+   "level": {
+    "reason": "UnicodeDecodeError is a ValueError, not an OSError; exception-hierarchy gotcha.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 67,
+   "level": {
+    "reason": "Splitting deterministic work into code and judgment to the LLM is a system-design tradeoff.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 68,
+   "level": {
+    "reason": "setdefault keeps the first writer; dict API semantics learned in practice.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 69,
+   "level": {
+    "reason": "Keep original line numbers through filtering so citations stay valid; careful processing detail.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 70,
+   "level": {
+    "reason": "Pydantic validates list items independently and collects errors; tool behavior.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 71,
+   "level": {
+    "reason": "Roughly 4 characters per token is common LLM working knowledge.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 72,
+   "level": {
+    "reason": "Exclusive-create closes a time-of-check-to-time-of-use race; a concurrency concern.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 73,
+   "level": {
+    "reason": "Zero vs nonzero exit codes are beginner CLI knowledge.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 74,
+   "level": {
+    "reason": "Compensatory sums vs non-compensatory products in a scoring model is scoring methodology.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 75,
+   "level": {
+    "reason": "extra=forbid to reject unknown keys is mid-level Pydantic usage.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 76,
+   "level": {
+    "reason": "findall returns only the capture group; regex API gotcha.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 77,
+   "level": {
+    "reason": "Generating an artifact from its source of truth and testing for drift is a system-ownership practice.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 78,
+   "level": {
+    "reason": "Giving each rubric dimension one scale to reduce grader disagreement is evaluation methodology.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 79,
+   "level": {
+    "reason": "LLM grader ceiling effects and central tendency, fixed by side-by-side grading, are evaluation methodology.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 80,
+   "level": {
+    "reason": "Greedy vs lazy quantifiers and DOTALL are mid-level regex.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 81,
+   "level": {
+    "reason": "mkdir exist_ok for idempotent setup is beginner usage.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 82,
+   "level": {
+    "reason": "Pydantic gotcha: error ctx holds a live exception that breaks json.dumps.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 83,
+   "level": {
+    "reason": "Character-class hyphen ranges are a regex gotcha.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 84,
+   "level": {
+    "reason": "Keep one raising call in pytest.raises so setup errors cannot pass the test; mid-level testing.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 85,
+   "level": {
+    "reason": "A data source only sees what was said, a coverage bias in the system's inputs; system-level reasoning.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 86,
+   "level": {
+    "reason": "main(argv) returning an exit code for in-process tests is a mid-level CLI pattern.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 87,
+   "level": {
+    "reason": "model_copy(update=) skips validation; Pydantic gotcha.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 88,
+   "level": {
+    "reason": "model_dump mode=json converts to JSON types; Pydantic API detail.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 89,
+   "level": {
+    "reason": "mypy only checks annotations you write; mid-level tooling knowledge.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 90,
+   "level": {
+    "reason": "Two escape layers, Python then JSON; a mid-level gotcha.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 91,
+   "level": {
+    "reason": "Named fields rather than positional lists so LLM structured output errors are caught; LLM-system design.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 92,
+   "level": {
+    "reason": "Next id from max+1, not count+1, to avoid collisions after gaps.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 93,
+   "level": {
+    "reason": "next(generator, default) for a lazy first match is mid-level Python.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 94,
+   "level": {
+    "reason": "Re-normalize after truncation since a cut can expose a separator; edge-case care.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 95,
+   "level": {
+    "reason": "Pairwise order agreement with ties skipped is a rank-agreement evaluation method.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 96,
+   "level": {
+    "reason": "Persist a derived value's inputs so it can be recomputed without re-extraction; data design from ownership.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 97,
+   "level": {
+    "reason": "Pre-flight checks predict all-or-nothing but only rollback guarantees it; data-safety tradeoff.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 98,
+   "level": {
+    "reason": "Pydantic copies docstrings into the JSON schema; tool gotcha.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 99,
+   "level": {
+    "reason": "Pydantic lax-mode coercion hides type mistakes; tool gotcha.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 100,
+   "level": {
+    "reason": "Anchoring a validation regex (search vs full match) is a mid-level gotcha.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 101,
+   "level": {
+    "reason": "pytest fills parameters from parametrize and fixtures; beginner pytest.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 102,
+   "level": {
+    "reason": "pytest.param ids label cases; mid-level pytest usage.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 103,
+   "level": {
+    "reason": "pytest.raises match uses re.search; tool detail.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 104,
+   "level": {
+    "reason": "python -m vs script path changes sys.path; a Python packaging gotcha.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 105,
+   "level": {
+    "reason": "Unquoted YAML values parse as syntax; quote via JSON strings; gotcha.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 106,
+   "level": {
+    "reason": "Raise rather than return an error value that can look like success; mid-level API design.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 107,
+   "level": {
+    "reason": "raise X from e for explicit exception chaining is mid-level Python.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 108,
+   "level": {
+    "reason": "range excludes its upper bound; beginner Python.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 109,
+   "level": {
+    "reason": "re.MULTILINE changes ^ semantics; regex flag gotcha.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 110,
+   "level": {
+    "reason": "Capture $? before running anything else; shell gotcha.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 111,
+   "level": {
+    "reason": "Reading stdin blocks until EOF when nothing is piped; mid-level CLI knowledge.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 112,
+   "level": {
+    "reason": "fullmatch vs match anchoring for validation is a mid-level regex point.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 113,
+   "level": {
+    "reason": "Regex groups are numbered by opening parenthesis; non-capturing groups; mid-level regex.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 114,
+   "level": {
+    "reason": "Reject bad input that would be persisted, skip it when only read; failure handling by cost.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 115,
+   "level": {
+    "reason": "Defer conflict resolution until the needed state exists in a batch pipeline; system-level ordering.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 116,
+   "level": {
+    "reason": "Retrieval needs a query; open-ended discovery needs full reading (map-reduce); LLM-system design.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 117,
+   "level": {
+    "reason": "Return structured validation errors so a client can fix the named field.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 118,
+   "level": {
+    "reason": "In-place rewrite is not atomic; write-temp-then-rename; data-safety concern.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 119,
+   "level": {
+    "reason": "Quantile cutpoints for skewed distributions in bucketing scores; data-analysis judgment.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 120,
+   "level": {
+    "reason": "Test a hook exactly as the harness invokes it (other cwd, env, stdin); reproducing the real runtime.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 121,
+   "level": {
+    "reason": "Type checkers cannot catch swapped same-typed arguments; tests must.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 122,
+   "level": {
+    "reason": "Score on a held-out set to avoid train/test contamination; evaluation methodology.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 123,
+   "level": {
+    "reason": "Set the pass threshold before the run (pre-registration); evaluation methodology.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 124,
+   "level": {
+    "reason": "Tool gotcha: skill placeholders are substituted before Claude reads the body.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 125,
+   "level": {
+    "reason": "Split on a lookahead to keep delimiter context; mid-level regex.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 126,
+   "level": {
+    "reason": "Streaming line by line bounds memory; mid-level I/O practice.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 127,
+   "level": {
+    "reason": "Append-only ADR log, superseding by status; decision-record practice from owning a system.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 128,
+   "level": {
+    "reason": "capsys and monkeypatch for CLI streams; mid-level pytest.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 129,
+   "level": {
+    "reason": "Assert the absence of side effects, not only the exit code; mid-level testing.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 130,
+   "level": {
+    "reason": "Order work by the definition of done and skip stopgaps; scoping habit.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 131,
+   "level": {
+    "reason": "Strip noise before LLM input, keeping only conversation; practical preprocessing.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 132,
+   "level": {
+    "reason": "tmp_path isolates file-writing tests; mid-level pytest.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 133,
+   "level": {
+    "reason": "Granularity of extracted items: too many fine notes cannot be fixed by ranking; content/system design.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 134,
+   "level": {
+    "reason": "Idempotent re-run guard vs semantic dedupe are separate problems needing separate guards.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 135,
+   "level": {
+    "reason": "TypeAdapter validates non-model types; Pydantic API.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 136,
+   "level": {
+    "reason": "Median for ordinal grades instead of mean; measurement-scale judgment in combining graders.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 137,
+   "level": {
+    "reason": "uv run --project needs a build system to install the package; tooling gotcha.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 138,
+   "level": {
+    "reason": "Validate an untrusted id before using it in a path to block traversal; mid-level security.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 139,
+   "level": {
+    "reason": "Pydantic validation context passes outside state to validators; tool API.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 140,
+   "level": {
+    "reason": "Separating importance from learning signals instead of summing them is metric-construct design.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 141,
+   "level": {
+    "reason": "with guarantees cleanup; beginner Python.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 142,
+   "level": {
+    "reason": "Reason before verdict because autoregressive output conditions on prior tokens; LLM prompting judgment.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 143,
+   "level": {
+    "reason": "zsh does not word-split unquoted variables unlike bash; shell gotcha.",
+    "grade": 1
+   }
+  }
+ ]
+}

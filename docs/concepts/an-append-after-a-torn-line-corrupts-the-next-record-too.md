@@ -4,7 +4,7 @@ kind: "debug"
 category: "Writing files safely"
 part: "fundamentals"
 importance: 12
-rubric: {"usage": {"reason": "`course session-end` appends; `course queue` and `course done` read: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "One killed hook leaves a torn line, the next session's entry merges into it, and that session is never extracted; nothing reports it.", "grade": 3}, "centrality": {"reason": "Opens the section on append-only logs.", "grade": 2}}
+rubric: {"usage": {"reason": "`course session-end` appends; `course queue` and `course done` read: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "One killed hook leaves a torn line, the next session's entry merges into it, and that session is never extracted; nothing reports it.", "grade": 3}, "centrality": {"reason": "Opens the section on append-only logs.", "grade": 2}, "level": {"reason": "A torn append corrupting the next record and repairing the newline first is a data-safety concern.", "grade": 2}}
 session_ids: ["4682a595-84cb-4f90-a56b-3b3f76b4ff1c"]
 sources: [{"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L821"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L1002"}]
 tags: ["jsonl", "files"]

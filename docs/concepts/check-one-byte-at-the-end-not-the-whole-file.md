@@ -4,7 +4,7 @@ kind: "concept"
 category: "Python language"
 part: "fundamentals"
 importance: 4
-rubric: {"usage": {"reason": "`course session-end` runs the check: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "The hook reads a growing queue on every session end; it slows over months until it nears the hook timeout, fixed in one function.", "grade": 2}, "centrality": {"reason": "A detail inside the section on file I/O.", "grade": 1}}
+rubric: {"usage": {"reason": "`course session-end` runs the check: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "The hook reads a growing queue on every session end; it slows over months until it nears the hook timeout, fixed in one function.", "grade": 2}, "centrality": {"reason": "A detail inside the section on file I/O.", "grade": 1}, "level": {"reason": "Seek to read one byte instead of reading a growing file is a mid-level efficiency habit.", "grade": 1}}
 session_ids: ["03bfbabe-f272-4cb9-9092-6cc7411f5dd5"]
 sources: [{"kind": "transcript", "ref": "03bfbabe-f272-4cb9-9092-6cc7411f5dd5:L12-69"}, {"kind": "transcript", "ref": "03bfbabe-f272-4cb9-9092-6cc7411f5dd5:L163"}]
 tags: ["files", "performance"]

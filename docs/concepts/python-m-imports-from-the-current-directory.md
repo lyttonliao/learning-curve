@@ -4,7 +4,7 @@ kind: "debug"
 category: "Python tooling"
 part: "tools"
 importance: 4
-rubric: {"usage": {"reason": "The hook command runs `python -m` from the session's directory: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "A test run from the repo passes while the real hook fails on import; the false pass hides the bug until a real session is lost.", "grade": 2}, "centrality": {"reason": "sys.path detail that makes a test falsely pass", "grade": 1}}
+rubric: {"usage": {"reason": "The hook command runs `python -m` from the session's directory: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "A test run from the repo passes while the real hook fails on import; the false pass hides the bug until a real session is lost.", "grade": 2}, "centrality": {"reason": "sys.path detail that makes a test falsely pass", "grade": 1}, "level": {"reason": "python -m vs script path changes sys.path; a Python packaging gotcha.", "grade": 1}}
 session_ids: ["c683d3df-d28b-44ba-8e33-93fbc8982722", "4682a595-84cb-4f90-a56b-3b3f76b4ff1c"]
 sources: [{"kind": "transcript", "ref": "c683d3df-d28b-44ba-8e33-93fbc8982722:L598"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L1006"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L1131"}]
 tags: ["python", "testing"]

@@ -4,7 +4,7 @@ kind: "concept"
 category: "Python language"
 part: "fundamentals"
 importance: 0
-rubric: {"usage": {"reason": "No entry point uses it now; importance became a formula.", "grade": 0}, "gap_cost": {"reason": "Dev drops the default; an all-no rubric raises `StopIteration` on the first such note, fixed in one line.", "grade": 1}, "centrality": {"reason": "A footnote: idiom AI writes correctly unaided.", "grade": 0}}
+rubric: {"usage": {"reason": "No entry point uses it now; importance became a formula.", "grade": 0}, "gap_cost": {"reason": "Dev drops the default; an all-no rubric raises `StopIteration` on the first such note, fixed in one line.", "grade": 1}, "centrality": {"reason": "A footnote: idiom AI writes correctly unaided.", "grade": 0}, "level": {"reason": "next(generator, default) for a lazy first match is mid-level Python.", "grade": 1}}
 session_ids: ["7bd7994f-d30f-4140-af32-3f6b48e1c894"]
 sources: [{"kind": "transcript", "ref": "7bd7994f-d30f-4140-af32-3f6b48e1c894:L104-109"}]
 tags: ["python", "generators"]

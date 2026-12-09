@@ -4,7 +4,7 @@ kind: "concept"
 category: "Pipeline design"
 part: "project"
 importance: 3
-rubric: {"usage": {"reason": "`transcript` builds entries, and `validate`, `adr` and `notes` check citations against them: 4 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev assumes an entry is a turn and cites a range across a tool call; the CLI rejects the inner line at once and the ref is fixed.", "grade": 1}, "centrality": {"reason": "Defines the unit of a digest entry; a detail of the digest format", "grade": 1}}
+rubric: {"usage": {"reason": "`transcript` builds entries, and `validate`, `adr` and `notes` check citations against them: 4 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev assumes an entry is a turn and cites a range across a tool call; the CLI rejects the inner line at once and the ref is fixed.", "grade": 1}, "centrality": {"reason": "Defines the unit of a digest entry; a detail of the digest format", "grade": 1}, "level": {"reason": "Knowing the unit of a log format (one line per block, not a request/response pair) before processing it.", "grade": 1}}
 session_ids: ["a58a1084-601e-4cd9-8979-d86f425c460e"]
 sources: [{"kind": "transcript", "ref": "a58a1084-601e-4cd9-8979-d86f425c460e:L167-172"}]
 tags: ["transcript"]

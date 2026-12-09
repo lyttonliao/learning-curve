@@ -4,7 +4,7 @@ kind: "concept"
 category: "Python language"
 part: "fundamentals"
 importance: 5
-rubric: {"usage": {"reason": "Files are opened with `with` in `adr`, `notes`, `course init`, `course session-end` and `transcript`: 5 of 9.", "grade": 3}, "gap_cost": {"reason": "Dev opens a file without `with`; an exception leaves it unclosed, rarely visible in a short CLI, fixed when spotted in review.", "grade": 1}, "centrality": {"reason": "Opens the section on resource cleanup.", "grade": 2}}
+rubric: {"usage": {"reason": "Files are opened with `with` in `adr`, `notes`, `course init`, `course session-end` and `transcript`: 5 of 9.", "grade": 3}, "gap_cost": {"reason": "Dev opens a file without `with`; an exception leaves it unclosed, rarely visible in a short CLI, fixed when spotted in review.", "grade": 1}, "centrality": {"reason": "Opens the section on resource cleanup.", "grade": 2}, "level": {"reason": "with guarantees cleanup; beginner Python.", "grade": 0}}
 session_ids: ["f75bdf11-09f0-4a05-a974-ea9414f29c3e"]
 sources: [{"kind": "transcript", "ref": "f75bdf11-09f0-4a05-a974-ea9414f29c3e:L801"}]
 tags: ["python"]

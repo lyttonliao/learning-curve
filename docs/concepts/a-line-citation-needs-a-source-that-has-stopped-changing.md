@@ -4,7 +4,7 @@ kind: "concept"
 category: "Pipeline design"
 part: "project"
 importance: 6
-rubric: {"usage": {"reason": "`validate` and `adr` need the archived copy for transcript refs: 2 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev cites the live session; the decision skill cannot validate any decision until the session ends, a rework of the skill.", "grade": 2}, "centrality": {"reason": "A detail inside the section on citations.", "grade": 1}}
+rubric: {"usage": {"reason": "`validate` and `adr` need the archived copy for transcript refs: 2 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev cites the live session; the decision skill cannot validate any decision until the session ends, a rework of the skill.", "grade": 2}, "centrality": {"reason": "A detail inside the section on citations.", "grade": 1}, "level": {"reason": "A citation needs an immutable source; referencing mutable data is a data-integrity concern.", "grade": 2}}
 session_ids: ["e695e8d2-658f-462a-aa15-2109d7e5a255"]
 sources: [{"kind": "transcript", "ref": "e695e8d2-658f-462a-aa15-2109d7e5a255:L343-358"}]
 tags: ["citations", "transcripts"]

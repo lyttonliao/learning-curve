@@ -4,7 +4,7 @@ kind: "concept"
 category: "Pipeline design"
 part: "project"
 importance: 12
-rubric: {"usage": {"reason": "`transcript` emits the markers and `validate`, `adr` and `notes` check citations against them: 4 of 9.", "grade": 2}, "gap_cost": {"reason": "Digest renumbers its lines; every citation points at the wrong transcript line, a silent error found only when someone follows one, and all notes must be re-cited.", "grade": 3}, "centrality": {"reason": "Opens the provenance section: citations must point at the source.", "grade": 2}}
+rubric: {"usage": {"reason": "`transcript` emits the markers and `validate`, `adr` and `notes` check citations against them: 4 of 9.", "grade": 2}, "gap_cost": {"reason": "Digest renumbers its lines; every citation points at the wrong transcript line, a silent error found only when someone follows one, and all notes must be re-cited.", "grade": 3}, "centrality": {"reason": "Opens the provenance section: citations must point at the source.", "grade": 2}, "level": {"reason": "Keep original line numbers through filtering so citations stay valid; careful processing detail.", "grade": 1}}
 session_ids: ["c683d3df-d28b-44ba-8e33-93fbc8982722", "a58a1084-601e-4cd9-8979-d86f425c460e", "4682a595-84cb-4f90-a56b-3b3f76b4ff1c"]
 sources: [{"kind": "transcript", "ref": "c683d3df-d28b-44ba-8e33-93fbc8982722:L641"}, {"kind": "transcript", "ref": "c683d3df-d28b-44ba-8e33-93fbc8982722:L656"}, {"kind": "transcript", "ref": "a58a1084-601e-4cd9-8979-d86f425c460e:L103-118"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L175-190"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L380-386"}]
 tags: ["transcript", "citations"]

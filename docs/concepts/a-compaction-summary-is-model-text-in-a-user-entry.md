@@ -4,7 +4,7 @@ kind: "concept"
 category: "Pipeline design"
 part: "tools"
 importance: 4
-rubric: {"usage": {"reason": "Only `transcript` filters it: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "The summary stays in the digest; extraction credits the dev with statements and corrections the model wrote, producing wrong notes that are written without anyone noticing.", "grade": 2}, "centrality": {"reason": "A detail of Claude Code's transcript format.", "grade": 1}}
+rubric: {"usage": {"reason": "Only `transcript` filters it: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "The summary stays in the digest; extraction credits the dev with statements and corrections the model wrote, producing wrong notes that are written without anyone noticing.", "grade": 2}, "centrality": {"reason": "A detail of Claude Code's transcript format.", "grade": 1}, "level": {"reason": "Tool gotcha: a harness-injected summary looks like user input; experience does not reliably teach it.", "grade": 1}}
 session_ids: ["a58a1084-601e-4cd9-8979-d86f425c460e", "4682a595-84cb-4f90-a56b-3b3f76b4ff1c"]
 sources: [{"kind": "transcript", "ref": "a58a1084-601e-4cd9-8979-d86f425c460e:L259-286"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L190-257"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L305"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L365-371"}]
 tags: ["transcript"]

@@ -4,7 +4,7 @@ kind: "concept"
 category: "Hooks and plugins"
 part: "tools"
 importance: 4
-rubric: {"usage": {"reason": "Context only: subagents run outside the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "Two blind graders write to one scratch path; one score silently uses the other's output, and the agreement number is wrong until rerun.", "grade": 2}, "centrality": {"reason": "Opens the section on running blind graders.", "grade": 2}}
+rubric: {"usage": {"reason": "Context only: subagents run outside the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "Two blind graders write to one scratch path; one score silently uses the other's output, and the agreement number is wrong until rerun.", "grade": 2}, "centrality": {"reason": "Opens the section on running blind graders.", "grade": 2}, "level": {"reason": "Subagents start with only their prompt yet share disk; a tool behavior learned in use.", "grade": 1}}
 session_ids: ["0533bd23-2473-4388-a5bd-83fa056cc10c", "6a9fdc9c-0206-4024-852f-2d06e022e086"]
 sources: [{"kind": "transcript", "ref": "0533bd23-2473-4388-a5bd-83fa056cc10c:L99"}, {"kind": "transcript", "ref": "0533bd23-2473-4388-a5bd-83fa056cc10c:L223"}, {"kind": "transcript", "ref": "6a9fdc9c-0206-4024-852f-2d06e022e086:L939-972"}]
 tags: ["subagents", "claude-code"]

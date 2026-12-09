@@ -4,7 +4,7 @@ kind: "debug"
 category: "Python language"
 part: "fundamentals"
 importance: 1
-rubric: {"usage": {"reason": "The test seeding helper: `pytest`, 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev writes `range(1, 48)`; tests fail on the next run, fixed in one character.", "grade": 1}, "centrality": {"reason": "A footnote: AI gets it right unaided.", "grade": 0}}
+rubric: {"usage": {"reason": "The test seeding helper: `pytest`, 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev writes `range(1, 48)`; tests fail on the next run, fixed in one character.", "grade": 1}, "centrality": {"reason": "A footnote: AI gets it right unaided.", "grade": 0}, "level": {"reason": "range excludes its upper bound; beginner Python.", "grade": 0}}
 session_ids: ["e695e8d2-658f-462a-aa15-2109d7e5a255"]
 sources: [{"kind": "transcript", "ref": "e695e8d2-658f-462a-aa15-2109d7e5a255:L247-307"}]
 tags: ["python", "off-by-one"]

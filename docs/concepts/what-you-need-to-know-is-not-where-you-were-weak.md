@@ -4,7 +4,7 @@ kind: "tradeoff"
 category: "Grading with an LLM"
 part: "project"
 importance: 6
-rubric: {"usage": {"reason": "Signals are derived and stored when `notes` writes a note: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev sums signals into importance; a core concept the dev happened to know never reaches a quiz, noticed only when quizzes feel off, then re-scored in code.", "grade": 2}, "centrality": {"reason": "Opens the section on what a grade measures.", "grade": 2}}
+rubric: {"usage": {"reason": "Signals are derived and stored when `notes` writes a note: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev sums signals into importance; a core concept the dev happened to know never reaches a quiz, noticed only when quizzes feel off, then re-scored in code.", "grade": 2}, "centrality": {"reason": "Opens the section on what a grade measures.", "grade": 2}, "level": {"reason": "Separating importance from learning signals is metric design", "grade": 2}}
 session_ids: ["03bfbabe-f272-4cb9-9092-6cc7411f5dd5"]
 sources: [{"kind": "transcript", "ref": "03bfbabe-f272-4cb9-9092-6cc7411f5dd5:L198-230"}]
 tags: ["rubric", "quiz"]

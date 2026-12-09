@@ -4,7 +4,7 @@ kind: "concept"
 category: "Python tooling"
 part: "fundamentals"
 importance: 12
-rubric: {"usage": {"reason": "Every entry point runs through `uv run`, which syncs to the lock: 9 of 9.", "grade": 3}, "gap_cost": {"reason": "Dev leaves `uv.lock` out of git; plugin users resolve newer dependencies and hit a bug the dev cannot reproduce, fixed by committing the lock.", "grade": 2}, "centrality": {"reason": "Core of Python tooling: reproducible dependency resolution.", "grade": 3}}
+rubric: {"usage": {"reason": "Every entry point runs through `uv run`, which syncs to the lock: 9 of 9.", "grade": 3}, "gap_cost": {"reason": "Dev leaves `uv.lock` out of git; plugin users resolve newer dependencies and hit a bug the dev cannot reproduce, fixed by committing the lock.", "grade": 2}, "centrality": {"reason": "Core of Python tooling: reproducible dependency resolution.", "grade": 3}, "level": {"reason": "Lockfile vs manifest and reproducible installs are learned shipping on a team.", "grade": 1}}
 session_ids: ["986bed3c-0c09-43de-bb13-a65782b0cb7e"]
 sources: [{"kind": "transcript", "ref": "986bed3c-0c09-43de-bb13-a65782b0cb7e:L132"}, {"kind": "transcript", "ref": "986bed3c-0c09-43de-bb13-a65782b0cb7e:L135-139"}]
 tags: ["uv", "dependencies"]

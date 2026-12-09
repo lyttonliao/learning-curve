@@ -4,7 +4,7 @@ kind: "concept"
 category: "Regular expressions"
 part: "fundamentals"
 importance: 6
-rubric: {"usage": {"reason": "`markers` feeds the citation check in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev adds `MULTILINE`; quoted digest lines become valid markers, and a ref to a line inside a message passes silently.", "grade": 2}, "centrality": {"reason": "A detail inside the section on anchors and flags.", "grade": 1}}
+rubric: {"usage": {"reason": "`markers` feeds the citation check in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev adds `MULTILINE`; quoted digest lines become valid markers, and a ref to a line inside a message passes silently.", "grade": 2}, "centrality": {"reason": "A detail inside the section on anchors and flags.", "grade": 1}, "level": {"reason": "re.MULTILINE changes ^ semantics; regex flag gotcha.", "grade": 1}}
 session_ids: ["9d1f23e0-66b4-4381-b83c-1a23d1541030"]
 sources: [{"kind": "transcript", "ref": "9d1f23e0-66b4-4381-b83c-1a23d1541030:L181-189"}]
 tags: ["regex"]

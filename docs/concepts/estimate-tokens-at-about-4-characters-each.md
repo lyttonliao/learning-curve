@@ -4,7 +4,7 @@ kind: "concept"
 category: "Pipeline design"
 part: "fundamentals"
 importance: 4
-rubric: {"usage": {"reason": "Sizes the `transcript` output the skill reads: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev ignores digest size; a large session overflows one extraction context and must be split and rerun.", "grade": 2}, "centrality": {"reason": "Rule-of-thumb sizing detail; useful but a footnote-level estimate", "grade": 1}}
+rubric: {"usage": {"reason": "Sizes the `transcript` output the skill reads: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev ignores digest size; a large session overflows one extraction context and must be split and rerun.", "grade": 2}, "centrality": {"reason": "Rule-of-thumb sizing detail; useful but a footnote-level estimate", "grade": 1}, "level": {"reason": "Roughly 4 characters per token is common LLM working knowledge.", "grade": 1}}
 session_ids: ["a58a1084-601e-4cd9-8979-d86f425c460e", "4682a595-84cb-4f90-a56b-3b3f76b4ff1c"]
 sources: [{"kind": "transcript", "ref": "a58a1084-601e-4cd9-8979-d86f425c460e:L154-159"}, {"kind": "transcript", "ref": "a58a1084-601e-4cd9-8979-d86f425c460e:L191"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L397-412"}]
 tags: ["llm", "tokens"]

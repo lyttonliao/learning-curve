@@ -4,7 +4,7 @@ kind: "concept"
 category: "Building CLIs"
 part: "tools"
 importance: 3
-rubric: {"usage": {"reason": "Every CLI module parses arguments with argparse: 8 of 9.", "grade": 3}, "gap_cost": {"reason": "Dev writes `action=\"Store_true\"` or forgets `nargs`; argparse fails on the first run, fixed in one line.", "grade": 1}, "centrality": {"reason": "argparse syntax AI writes correctly.", "grade": 0}}
+rubric: {"usage": {"reason": "Every CLI module parses arguments with argparse: 8 of 9.", "grade": 3}, "gap_cost": {"reason": "Dev writes `action=\"Store_true\"` or forgets `nargs`; argparse fails on the first run, fixed in one line.", "grade": 1}, "centrality": {"reason": "argparse syntax AI writes correctly.", "grade": 0}, "level": {"reason": "argparse positional, nargs and store_true are basic CLI building.", "grade": 0}}
 session_ids: ["601fbf50-9f56-497a-9cce-540b484246a6"]
 sources: [{"kind": "transcript", "ref": "601fbf50-9f56-497a-9cce-540b484246a6:L131-135"}]
 tags: ["argparse", "cli"]

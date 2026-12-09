@@ -4,7 +4,7 @@ kind: "concept"
 category: "Validating LLM output"
 part: "tools"
 importance: 3
-rubric: {"usage": {"reason": "`Literal` fields (`kind`, `status`, `part`) validate in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev writes a field validator to restrict the values; extra code and tests, found in review and deleted.", "grade": 1}, "centrality": {"reason": "A detail inside the section on field constraints.", "grade": 1}}
+rubric: {"usage": {"reason": "`Literal` fields (`kind`, `status`, `part`) validate in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev writes a field validator to restrict the values; extra code and tests, found in review and deleted.", "grade": 1}, "centrality": {"reason": "A detail inside the section on field constraints.", "grade": 1}, "level": {"reason": "Using Literal types for enum validation in Pydantic is mid-level typing practice.", "grade": 1}}
 session_ids: ["4682a595-84cb-4f90-a56b-3b3f76b4ff1c", "6a9fdc9c-0206-4024-852f-2d06e022e086"]
 sources: [{"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L513-523"}, {"kind": "transcript", "ref": "6a9fdc9c-0206-4024-852f-2d06e022e086:L261"}, {"kind": "transcript", "ref": "6a9fdc9c-0206-4024-852f-2d06e022e086:L290-325"}]
 tags: ["pydantic"]

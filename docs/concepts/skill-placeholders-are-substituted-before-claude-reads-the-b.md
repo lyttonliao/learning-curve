@@ -4,7 +4,7 @@ kind: "concept"
 category: "Hooks and plugins"
 part: "tools"
 importance: 2
-rubric: {"usage": {"reason": "No entry point's code runs through it; it shapes the payload the skill passes to `validate`.", "grade": 0}, "gap_cost": {"reason": "Substitution fails silently; an ADR cites `CLAUDE_SESSION_ID:L1`, which passes the regex and points at nothing, fixed by hand.", "grade": 2}, "centrality": {"reason": "A detail inside the section on skills.", "grade": 1}}
+rubric: {"usage": {"reason": "No entry point's code runs through it; it shapes the payload the skill passes to `validate`.", "grade": 0}, "gap_cost": {"reason": "Substitution fails silently; an ADR cites `CLAUDE_SESSION_ID:L1`, which passes the regex and points at nothing, fixed by hand.", "grade": 2}, "centrality": {"reason": "A detail inside the section on skills.", "grade": 1}, "level": {"reason": "Tool gotcha: skill placeholders are substituted before Claude reads the body.", "grade": 1}}
 session_ids: ["9b32ddf7-040f-498f-b40c-713ee06a51dd", "b527d9b4-0b65-4f5f-8102-34898b24483c"]
 sources: [{"kind": "transcript", "ref": "9b32ddf7-040f-498f-b40c-713ee06a51dd:L320-339"}, {"kind": "transcript", "ref": "b527d9b4-0b65-4f5f-8102-34898b24483c:L118"}]
 tags: ["claude-code", "skills"]

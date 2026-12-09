@@ -4,7 +4,7 @@ kind: "debug"
 category: "Python language"
 part: "fundamentals"
 importance: 2
-rubric: {"usage": {"reason": "`notes` runs `plan_concept`: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "mypy fails on the first run; one rename fixes it.", "grade": 1}, "centrality": {"reason": "A detail of Python scoping.", "grade": 1}}
+rubric: {"usage": {"reason": "`notes` runs `plan_concept`: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "mypy fails on the first run; one rename fixes it.", "grade": 1}, "centrality": {"reason": "A detail of Python scoping.", "grade": 1}, "level": {"reason": "Python's lack of block scope combined with mypy's single-type-per-variable rule is a mid-level gotcha.", "grade": 1}}
 session_ids: ["6a9fdc9c-0206-4024-852f-2d06e022e086"]
 sources: [{"kind": "transcript", "ref": "6a9fdc9c-0206-4024-852f-2d06e022e086:L266-280"}, {"kind": "transcript", "ref": "6a9fdc9c-0206-4024-852f-2d06e022e086:L328-345"}]
 tags: ["scope", "mypy"]

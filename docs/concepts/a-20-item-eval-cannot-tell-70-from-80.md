@@ -4,7 +4,7 @@ kind: "concept"
 category: "Grading with an LLM"
 part: "fundamentals"
 importance: 2
-rubric: {"usage": {"reason": "Context only: evals run by hand outside the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "Dev reads 75% vs 70% on 20 notes as a real change and tunes the rubric on noise; caught when a larger set disagrees.", "grade": 2}, "centrality": {"reason": "A detail of sizing a golden set.", "grade": 1}}
+rubric: {"usage": {"reason": "Context only: evals run by hand outside the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "Dev reads 75% vs 70% on 20 notes as a real change and tunes the rubric on noise; caught when a larger set disagrees.", "grade": 2}, "centrality": {"reason": "A detail of sizing a golden set.", "grade": 1}, "level": {"reason": "Sizing an eval set by binomial margin and non-independent pairs is evaluation methodology.", "grade": 3}}
 session_ids: ["6a9fdc9c-0206-4024-852f-2d06e022e086"]
 sources: [{"kind": "transcript", "ref": "6a9fdc9c-0206-4024-852f-2d06e022e086:L1167-1172"}]
 tags: ["evals", "statistics"]

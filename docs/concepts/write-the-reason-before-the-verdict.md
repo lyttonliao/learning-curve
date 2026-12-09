@@ -4,7 +4,7 @@ kind: "concept"
 category: "Grading with an LLM"
 part: "fundamentals"
 importance: 8
-rubric: {"usage": {"reason": "`Grade` puts `reason` before `grade` in the payload `notes` validates: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev puts the grade first; grades follow first impressions, and quiz selection ranks the wrong notes until the rubric is re-extracted.", "grade": 2}, "centrality": {"reason": "A chapter on structuring an LLM's judgment is built on it.", "grade": 3}}
+rubric: {"usage": {"reason": "`Grade` puts `reason` before `grade` in the payload `notes` validates: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev puts the grade first; grades follow first impressions, and quiz selection ranks the wrong notes until the rubric is re-extracted.", "grade": 2}, "centrality": {"reason": "A chapter on structuring an LLM's judgment is built on it.", "grade": 3}, "level": {"reason": "Reason before verdict because autoregressive output conditions on prior tokens; LLM prompting judgment.", "grade": 2}}
 session_ids: ["03bfbabe-f272-4cb9-9092-6cc7411f5dd5"]
 sources: [{"kind": "transcript", "ref": "03bfbabe-f272-4cb9-9092-6cc7411f5dd5:L251"}, {"kind": "transcript", "ref": "03bfbabe-f272-4cb9-9092-6cc7411f5dd5:L348-355"}]
 tags: ["llm", "structured-output"]

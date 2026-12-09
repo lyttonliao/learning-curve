@@ -4,7 +4,7 @@ kind: "concept"
 category: "Python language"
 part: "fundamentals"
 importance: 1
-rubric: {"usage": {"reason": "Long fixture strings in the test suite are built this way: `pytest`, 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Ruff flags the long line with E501 on the first check; fixed by splitting the literal.", "grade": 1}, "centrality": {"reason": "A footnote: syntax AI wraps correctly unaided.", "grade": 0}}
+rubric: {"usage": {"reason": "Long fixture strings in the test suite are built this way: `pytest`, 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Ruff flags the long line with E501 on the first check; fixed by splitting the literal.", "grade": 1}, "centrality": {"reason": "A footnote: syntax AI wraps correctly unaided.", "grade": 0}, "level": {"reason": "Implicit line continuation and adjacent string concatenation are beginner Python.", "grade": 0}}
 session_ids: ["4682a595-84cb-4f90-a56b-3b3f76b4ff1c"]
 sources: [{"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L193-198"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L203-228"}]
 tags: ["python", "syntax"]

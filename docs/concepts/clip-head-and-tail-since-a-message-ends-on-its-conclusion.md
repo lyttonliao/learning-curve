@@ -4,7 +4,7 @@ kind: "concept"
 category: "Pipeline design"
 part: "project"
 importance: 4
-rubric: {"usage": {"reason": "`transcript` clips entries: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "The extractor guesses a recommendation the clip removed and stages a wrong decision; caught at review only if the dev remembers the choice, then re-extracted.", "grade": 2}, "centrality": {"reason": "A detail of the digest's cap.", "grade": 1}}
+rubric: {"usage": {"reason": "`transcript` clips entries: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "The extractor guesses a recommendation the clip removed and stages a wrong decision; caught at review only if the dev remembers the choice, then re-extracted.", "grade": 2}, "centrality": {"reason": "A detail of the digest's cap.", "grade": 1}, "level": {"reason": "Truncating head and tail keeps a message's conclusion; practical text-processing judgment.", "grade": 1}}
 session_ids: ["4682a595-84cb-4f90-a56b-3b3f76b4ff1c", "03bfbabe-f272-4cb9-9092-6cc7411f5dd5"]
 sources: [{"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L394"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L397-422"}, {"kind": "transcript", "ref": "03bfbabe-f272-4cb9-9092-6cc7411f5dd5:L12-69"}, {"kind": "transcript", "ref": "03bfbabe-f272-4cb9-9092-6cc7411f5dd5:L163"}]
 tags: ["digest", "truncation"]

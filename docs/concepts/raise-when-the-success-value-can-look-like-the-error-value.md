@@ -4,7 +4,7 @@ kind: "concept"
 category: "Code design"
 part: "fundamentals"
 importance: 3
-rubric: {"usage": {"reason": "`load` serves `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev keeps the union return; the notes CLI writes an errors list as concepts or reports valid concepts as errors, found on the first test.", "grade": 1}, "centrality": {"reason": "A detail inside the section on error handling.", "grade": 1}}
+rubric: {"usage": {"reason": "`load` serves `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev keeps the union return; the notes CLI writes an errors list as concepts or reports valid concepts as errors, found on the first test.", "grade": 1}, "centrality": {"reason": "A detail inside the section on error handling.", "grade": 1}, "level": {"reason": "Raise rather than return an error value that can look like success; mid-level API design.", "grade": 1}}
 session_ids: ["ab791f4a-3336-4b30-b1cf-3b5673dfb643", "f7710491-3143-44c8-b144-6ad569bbbbbd"]
 sources: [{"kind": "transcript", "ref": "ab791f4a-3336-4b30-b1cf-3b5673dfb643:L492"}, {"kind": "transcript", "ref": "f7710491-3143-44c8-b144-6ad569bbbbbd:L78-98"}]
 tags: ["python", "errors", "pydantic"]

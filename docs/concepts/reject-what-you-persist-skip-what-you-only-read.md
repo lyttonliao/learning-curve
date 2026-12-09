@@ -4,7 +4,7 @@ kind: "tradeoff"
 category: "Pipeline design"
 part: "fundamentals"
 importance: 12
-rubric: {"usage": {"reason": "Skipping runs in `transcript`; rejecting runs in `validate`, `adr` and `notes`: 4 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev makes `notes` skip a bad concept the way the digest skips a bad line; wrong or missing notes land on disk with no error, and nothing flags them later.", "grade": 3}, "centrality": {"reason": "Opens the section on where a pipeline fails loudly.", "grade": 2}}
+rubric: {"usage": {"reason": "Skipping runs in `transcript`; rejecting runs in `validate`, `adr` and `notes`: 4 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev makes `notes` skip a bad concept the way the digest skips a bad line; wrong or missing notes land on disk with no error, and nothing flags them later.", "grade": 3}, "centrality": {"reason": "Opens the section on where a pipeline fails loudly.", "grade": 2}, "level": {"reason": "Reject bad input that would be persisted, skip it when only read; failure handling by cost.", "grade": 2}}
 session_ids: ["4682a595-84cb-4f90-a56b-3b3f76b4ff1c"]
 sources: [{"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L175-190"}]
 tags: ["validation", "errors"]

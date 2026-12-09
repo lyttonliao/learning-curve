@@ -4,7 +4,7 @@ kind: "debug"
 category: "Python language"
 part: "fundamentals"
 importance: 4
-rubric: {"usage": {"reason": "JSONL fixtures in the test suite: `pytest`, 1 of 9.", "grade": 1}, "gap_cost": {"reason": "A fixture line turns invalid, the reader skips it, and the test passes without running its case; the bug it should catch ships, until someone rereads the test.", "grade": 2}, "centrality": {"reason": "A detail inside the section on test fixtures.", "grade": 1}}
+rubric: {"usage": {"reason": "JSONL fixtures in the test suite: `pytest`, 1 of 9.", "grade": 1}, "gap_cost": {"reason": "A fixture line turns invalid, the reader skips it, and the test passes without running its case; the bug it should catch ships, until someone rereads the test.", "grade": 2}, "centrality": {"reason": "A detail inside the section on test fixtures.", "grade": 1}, "level": {"reason": "Two escape layers, Python then JSON; a mid-level gotcha.", "grade": 1}}
 session_ids: ["4682a595-84cb-4f90-a56b-3b3f76b4ff1c"]
 sources: [{"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L292"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L294-305"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L363"}]
 tags: ["python", "json", "testing"]

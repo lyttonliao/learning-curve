@@ -4,7 +4,7 @@ kind: "concept"
 category: "Python language"
 part: "fundamentals"
 importance: 8
-rubric: {"usage": {"reason": "`transcript` streams the transcript and `course queue` streams the queue file: 2 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev loads whole transcripts; a several-hundred-MB session exhausts memory and the digest must be rewritten to stream.", "grade": 2}, "centrality": {"reason": "Opens the section on bounded memory for large input.", "grade": 2}}
+rubric: {"usage": {"reason": "`transcript` streams the transcript and `course queue` streams the queue file: 2 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev loads whole transcripts; a several-hundred-MB session exhausts memory and the digest must be rewritten to stream.", "grade": 2}, "centrality": {"reason": "Opens the section on bounded memory for large input.", "grade": 2}, "level": {"reason": "Streaming line by line bounds memory; mid-level I/O practice.", "grade": 1}}
 session_ids: ["a58a1084-601e-4cd9-8979-d86f425c460e"]
 sources: [{"kind": "transcript", "ref": "a58a1084-601e-4cd9-8979-d86f425c460e:L281-286"}]
 tags: ["python", "memory"]

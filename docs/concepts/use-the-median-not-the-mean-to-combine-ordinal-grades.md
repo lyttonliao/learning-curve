@@ -4,7 +4,7 @@ kind: "concept"
 category: "Grading with an LLM"
 part: "fundamentals"
 importance: 1
-rubric: {"usage": {"reason": "Context only: grader runs happen outside the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "A mean like 2.67 fails the int grade field at once; switch to the median.", "grade": 1}, "centrality": {"reason": "A detail of combining graders.", "grade": 1}}
+rubric: {"usage": {"reason": "Context only: grader runs happen outside the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "A mean like 2.67 fails the int grade field at once; switch to the median.", "grade": 1}, "centrality": {"reason": "A detail of combining graders.", "grade": 1}, "level": {"reason": "Median for ordinal grades instead of mean; measurement-scale judgment in combining graders.", "grade": 2}}
 session_ids: ["962fc379-f047-46cc-9274-c97f33685019"]
 sources: [{"kind": "transcript", "ref": "962fc379-f047-46cc-9274-c97f33685019:L1338-1343"}, {"kind": "transcript", "ref": "962fc379-f047-46cc-9274-c97f33685019:L1381"}]
 tags: ["statistics", "graders"]

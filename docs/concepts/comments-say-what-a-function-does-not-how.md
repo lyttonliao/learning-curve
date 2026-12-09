@@ -4,7 +4,7 @@ kind: "concept"
 category: "Code design"
 part: "fundamentals"
 importance: 2
-rubric: {"usage": {"reason": "Comments do not run in any entry point.", "grade": 0}, "gap_cost": {"reason": "Docstrings narrate the implementation and go stale; a reader is misled when changing code, fixed by rewriting the comments.", "grade": 1}, "centrality": {"reason": "Opens the section on writing reviewable code.", "grade": 2}}
+rubric: {"usage": {"reason": "Comments do not run in any entry point.", "grade": 0}, "gap_cost": {"reason": "Docstrings narrate the implementation and go stale; a reader is misled when changing code, fixed by rewriting the comments.", "grade": 1}, "centrality": {"reason": "Opens the section on writing reviewable code.", "grade": 2}, "level": {"reason": "Docstrings state the contract, not the implementation; a mid-level code habit.", "grade": 1}}
 session_ids: ["601fbf50-9f56-497a-9cce-540b484246a6", "4682a595-84cb-4f90-a56b-3b3f76b4ff1c"]
 sources: [{"kind": "transcript", "ref": "601fbf50-9f56-497a-9cce-540b484246a6:L173"}, {"kind": "transcript", "ref": "601fbf50-9f56-497a-9cce-540b484246a6:L241"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L1006"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L1131"}]
 tags: ["docs", "design"]

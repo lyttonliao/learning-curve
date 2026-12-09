@@ -4,7 +4,7 @@ kind: "concept"
 category: "Regular expressions"
 part: "fundamentals"
 importance: 1
-rubric: {"usage": {"reason": "No entry point splits the digest; only ad-hoc analysis does.", "grade": 0}, "gap_cost": {"reason": "A split on `\\n\\nL` cuts entries in half and the size numbers come out wrong, noticed when an entry looks truncated.", "grade": 1}, "centrality": {"reason": "A regex technique inside parsing.", "grade": 1}}
+rubric: {"usage": {"reason": "No entry point splits the digest; only ad-hoc analysis does.", "grade": 0}, "gap_cost": {"reason": "A split on `\\n\\nL` cuts entries in half and the size numbers come out wrong, noticed when an entry looks truncated.", "grade": 1}, "centrality": {"reason": "A regex technique inside parsing.", "grade": 1}, "level": {"reason": "Split on a lookahead to keep delimiter context; mid-level regex.", "grade": 1}}
 session_ids: ["a58a1084-601e-4cd9-8979-d86f425c460e"]
 sources: [{"kind": "transcript", "ref": "a58a1084-601e-4cd9-8979-d86f425c460e:L136-141"}]
 tags: ["regex"]

@@ -4,7 +4,7 @@ kind: "concept"
 category: "Regular expressions"
 part: "fundamentals"
 importance: 3
-rubric: {"usage": {"reason": "The ref patterns run in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev writes `a-F`; the module fails to import with `re.PatternError` on the first run, fixed in one character.", "grade": 1}, "centrality": {"reason": "A detail inside the section on regex syntax.", "grade": 1}}
+rubric: {"usage": {"reason": "The ref patterns run in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev writes `a-F`; the module fails to import with `re.PatternError` on the first run, fixed in one character.", "grade": 1}, "centrality": {"reason": "A detail inside the section on regex syntax.", "grade": 1}, "level": {"reason": "Character-class hyphen ranges are a regex gotcha.", "grade": 1}}
 session_ids: ["9b32ddf7-040f-498f-b40c-713ee06a51dd"]
 sources: [{"kind": "transcript", "ref": "9b32ddf7-040f-498f-b40c-713ee06a51dd:L324-365"}, {"kind": "transcript", "ref": "9b32ddf7-040f-498f-b40c-713ee06a51dd:L412"}]
 tags: ["regex"]

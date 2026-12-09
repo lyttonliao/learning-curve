@@ -4,7 +4,7 @@ kind: "concept"
 category: "Building CLIs"
 part: "fundamentals"
 importance: 4
-rubric: {"usage": {"reason": "Every CLI entry point can raise past its handlers: 8 of 9.", "grade": 3}, "gap_cost": {"reason": "An unexpected error prints a traceback instead of JSON; Claude cannot parse it, seen on the first such failure and fixed by handling that error.", "grade": 1}, "centrality": {"reason": "A detail inside exit codes.", "grade": 1}}
+rubric: {"usage": {"reason": "Every CLI entry point can raise past its handlers: 8 of 9.", "grade": 3}, "gap_cost": {"reason": "An unexpected error prints a traceback instead of JSON; Claude cannot parse it, seen on the first such failure and fixed by handling that error.", "grade": 1}, "centrality": {"reason": "A detail inside exit codes.", "grade": 1}, "level": {"reason": "An uncaught exception crashes with a traceback and nonzero exit; beginner knowledge.", "grade": 0}}
 session_ids: ["f75bdf11-09f0-4a05-a974-ea9414f29c3e"]
 sources: [{"kind": "transcript", "ref": "f75bdf11-09f0-4a05-a974-ea9414f29c3e:L790-801"}]
 tags: ["cli", "errors"]

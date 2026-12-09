@@ -4,7 +4,7 @@ kind: "concept"
 category: "Grading with an LLM"
 part: "fundamentals"
 importance: 2
-rubric: {"usage": {"reason": "Context only: the check runs by hand outside the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "Dev trusts high agreement from an extractor that skips hard notes; the course silently lacks them until someone counts recall and re-extracts.", "grade": 2}, "centrality": {"reason": "A detail of reading a golden-set score.", "grade": 1}}
+rubric: {"usage": {"reason": "Context only: the check runs by hand outside the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "Dev trusts high agreement from an extractor that skips hard notes; the course silently lacks them until someone counts recall and re-extracts.", "grade": 2}, "centrality": {"reason": "A detail of reading a golden-set score.", "grade": 1}, "level": {"reason": "Scoring only matched items hides recall; denominator bias in evaluation is methodology.", "grade": 3}}
 session_ids: ["0533bd23-2473-4388-a5bd-83fa056cc10c"]
 sources: [{"kind": "transcript", "ref": "0533bd23-2473-4388-a5bd-83fa056cc10c:L99"}, {"kind": "transcript", "ref": "0533bd23-2473-4388-a5bd-83fa056cc10c:L184"}]
 tags: ["evals", "recall"]

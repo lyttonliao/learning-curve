@@ -4,7 +4,7 @@ kind: "debug"
 category: "Pipeline design"
 part: "tools"
 importance: 2
-rubric: {"usage": {"reason": "`transcript` parses every line: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "The digest crashes on a session whose last line was cut; that session cannot be extracted until the reader skips bad lines.", "grade": 1}, "centrality": {"reason": "Edge case of input robustness (skip malformed line); a detail under parsing untrusted transcripts", "grade": 1}}
+rubric: {"usage": {"reason": "`transcript` parses every line: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "The digest crashes on a session whose last line was cut; that session cannot be extracted until the reader skips bad lines.", "grade": 1}, "centrality": {"reason": "Edge case of input robustness (skip malformed line); a detail under parsing untrusted transcripts", "grade": 1}, "level": {"reason": "Reading a file another process may still be writing and skipping a torn last line is a failure-mode concern.", "grade": 2}}
 session_ids: ["a58a1084-601e-4cd9-8979-d86f425c460e", "4682a595-84cb-4f90-a56b-3b3f76b4ff1c"]
 sources: [{"kind": "transcript", "ref": "a58a1084-601e-4cd9-8979-d86f425c460e:L276"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L140-155"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L175"}]
 tags: ["transcript", "jsonl"]

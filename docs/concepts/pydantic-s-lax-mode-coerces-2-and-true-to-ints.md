@@ -4,7 +4,7 @@ kind: "debug"
 category: "Validating LLM output"
 part: "tools"
 importance: 8
-rubric: {"usage": {"reason": "`notes` validates every grade, and pytest covers it: 2 of 9.", "grade": 2}, "gap_cost": {"reason": "An extractor writes `\"grade\": true` by habit; every note silently gets grade 1, and the batch is re-extracted once noticed.", "grade": 2}, "centrality": {"reason": "Opens the section on strict types at the boundary.", "grade": 2}}
+rubric: {"usage": {"reason": "`notes` validates every grade, and pytest covers it: 2 of 9.", "grade": 2}, "gap_cost": {"reason": "An extractor writes `\"grade\": true` by habit; every note silently gets grade 1, and the batch is re-extracted once noticed.", "grade": 2}, "centrality": {"reason": "Opens the section on strict types at the boundary.", "grade": 2}, "level": {"reason": "Pydantic lax-mode coercion hides type mistakes; tool gotcha.", "grade": 1}}
 session_ids: ["6a9fdc9c-0206-4024-852f-2d06e022e086"]
 sources: [{"kind": "transcript", "ref": "6a9fdc9c-0206-4024-852f-2d06e022e086:L532-581"}]
 tags: ["pydantic", "coercion"]

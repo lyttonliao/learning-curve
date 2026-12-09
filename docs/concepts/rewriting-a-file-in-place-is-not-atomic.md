@@ -4,7 +4,7 @@ kind: "concept"
 category: "Writing files safely"
 part: "fundamentals"
 importance: 6
-rubric: {"usage": {"reason": "Only `course done` rewrites the queue: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "A crash during `done` empties the queue; pending sessions are forgotten until rebuilt from `.course/transcripts/`.", "grade": 2}, "centrality": {"reason": "Opens the section on atomic writes.", "grade": 2}}
+rubric: {"usage": {"reason": "Only `course done` rewrites the queue: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "A crash during `done` empties the queue; pending sessions are forgotten until rebuilt from `.course/transcripts/`.", "grade": 2}, "centrality": {"reason": "Opens the section on atomic writes.", "grade": 2}, "level": {"reason": "In-place rewrite is not atomic; write-temp-then-rename; data-safety concern.", "grade": 2}}
 session_ids: ["c683d3df-d28b-44ba-8e33-93fbc8982722"]
 sources: [{"kind": "transcript", "ref": "c683d3df-d28b-44ba-8e33-93fbc8982722:L189"}]
 tags: ["files"]

@@ -4,7 +4,7 @@ kind: "concept"
 category: "Python language"
 part: "fundamentals"
 importance: 3
-rubric: {"usage": {"reason": "`load` translates errors this way for `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev raises without `from`; ruff B904 fails at once, or a traceback reads as a handler bug and sends debugging the wrong way.", "grade": 1}, "centrality": {"reason": "A detail inside the section on exceptions.", "grade": 1}}
+rubric: {"usage": {"reason": "`load` translates errors this way for `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev raises without `from`; ruff B904 fails at once, or a traceback reads as a handler bug and sends debugging the wrong way.", "grade": 1}, "centrality": {"reason": "A detail inside the section on exceptions.", "grade": 1}, "level": {"reason": "raise X from e for explicit exception chaining is mid-level Python.", "grade": 1}}
 session_ids: ["ab791f4a-3336-4b30-b1cf-3b5673dfb643"]
 sources: [{"kind": "transcript", "ref": "ab791f4a-3336-4b30-b1cf-3b5673dfb643:L496-530"}]
 tags: ["python", "errors"]

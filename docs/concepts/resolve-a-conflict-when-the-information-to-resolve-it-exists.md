@@ -4,7 +4,7 @@ kind: "concept"
 category: "Pipeline design"
 part: "project"
 importance: 4
-rubric: {"usage": {"reason": "`notes` resolves it at write time: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev sets `updates` at extraction; the check fails on a note that does not exist yet, or a duplicate note is written, merged by hand.", "grade": 2}, "centrality": {"reason": "A detail inside the section on keeping notes unique.", "grade": 1}}
+rubric: {"usage": {"reason": "`notes` resolves it at write time: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev sets `updates` at extraction; the check fails on a note that does not exist yet, or a duplicate note is written, merged by hand.", "grade": 2}, "centrality": {"reason": "A detail inside the section on keeping notes unique.", "grade": 1}, "level": {"reason": "Defer conflict resolution until the needed state exists in a batch pipeline; system-level ordering.", "grade": 2}}
 session_ids: ["4c397b59-1599-4c59-a9a0-25bdc88630ac"]
 sources: [{"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L391"}, {"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L395-401"}]
 tags: ["batch", "dedup"]

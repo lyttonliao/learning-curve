@@ -4,7 +4,7 @@ kind: "concept"
 category: "Python tooling"
 part: "tools"
 importance: 2
-rubric: {"usage": {"reason": "mypy runs in the gate, not inside any of the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "Dev expects mypy to infer missing types, leaves functions unannotated, and strict mode rejects them on the first run; fixed by adding annotations.", "grade": 1}, "centrality": {"reason": "Opens static typing in tooling; what the type checker does and does not guarantee", "grade": 2}}
+rubric: {"usage": {"reason": "mypy runs in the gate, not inside any of the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "Dev expects mypy to infer missing types, leaves functions unannotated, and strict mode rejects them on the first run; fixed by adding annotations.", "grade": 1}, "centrality": {"reason": "Opens static typing in tooling; what the type checker does and does not guarantee", "grade": 2}, "level": {"reason": "Static type checker checks written annotations is beginner", "grade": 0}}
 session_ids: ["986bed3c-0c09-43de-bb13-a65782b0cb7e"]
 sources: [{"kind": "transcript", "ref": "986bed3c-0c09-43de-bb13-a65782b0cb7e:L132"}, {"kind": "transcript", "ref": "986bed3c-0c09-43de-bb13-a65782b0cb7e:L135-139"}]
 tags: ["mypy", "typing"]

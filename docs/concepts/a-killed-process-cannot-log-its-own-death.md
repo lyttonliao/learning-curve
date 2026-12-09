@@ -4,7 +4,7 @@ kind: "concept"
 category: "Hooks and plugins"
 part: "fundamentals"
 importance: 6
-rubric: {"usage": {"reason": "Only the SessionEnd hook (`course session-end`) writes markers: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Without markers a killed hook leaves no trace; lost captures cannot be diagnosed and recur until someone reproduces them by hand.", "grade": 2}, "centrality": {"reason": "Opens the section on observing failures a process cannot report.", "grade": 2}}
+rubric: {"usage": {"reason": "Only the SessionEnd hook (`course session-end`) writes markers: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Without markers a killed hook leaves no trace; lost captures cannot be diagnosed and recur until someone reproduces them by hand.", "grade": 2}, "centrality": {"reason": "Opens the section on observing failures a process cannot report.", "grade": 2}, "level": {"reason": "SIGKILL cannot be trapped, so log start/finish markers to detect kills; a failure-mode concern.", "grade": 2}}
 session_ids: ["c683d3df-d28b-44ba-8e33-93fbc8982722"]
 sources: [{"kind": "transcript", "ref": "c683d3df-d28b-44ba-8e33-93fbc8982722:L608"}, {"kind": "transcript", "ref": "c683d3df-d28b-44ba-8e33-93fbc8982722:L641"}]
 tags: ["hooks", "logging"]

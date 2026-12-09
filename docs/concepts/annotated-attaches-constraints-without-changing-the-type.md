@@ -4,7 +4,7 @@ kind: "concept"
 category: "Python typing"
 part: "tools"
 importance: 4
-rubric: {"usage": {"reason": "`NonEmpty` types fields of every model, used by `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev repeats `Field(min_length=1)` per field and misses one; a blank string passes, caught by a test, fixed in one line.", "grade": 1}, "centrality": {"reason": "Section idea: metadata on types read by tools, reusable constraints", "grade": 2}}
+rubric: {"usage": {"reason": "`NonEmpty` types fields of every model, used by `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev repeats `Field(min_length=1)` per field and misses one; a blank string passes, caught by a test, fixed in one line.", "grade": 1}, "centrality": {"reason": "Section idea: metadata on types read by tools, reusable constraints", "grade": 2}, "level": {"reason": "Annotated attaching metadata constraints to a type is mid-level typing.", "grade": 1}}
 session_ids: ["986bed3c-0c09-43de-bb13-a65782b0cb7e"]
 sources: [{"kind": "transcript", "ref": "986bed3c-0c09-43de-bb13-a65782b0cb7e:L243-247"}]
 tags: ["typing", "pydantic"]

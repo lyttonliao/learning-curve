@@ -4,7 +4,7 @@ kind: "concept"
 category: "Grading with an LLM"
 part: "fundamentals"
 importance: 1
-rubric: {"usage": {"reason": "Context only: grader runs happen outside the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "Dev chases a uniform offset that changes no ranking, or ignores noise that does; seen as soon as two runs are compared.", "grade": 1}, "centrality": {"reason": "A detail of reading grader agreement.", "grade": 1}}
+rubric: {"usage": {"reason": "Context only: grader runs happen outside the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "Dev chases a uniform offset that changes no ranking, or ignores noise that does; seen as soon as two runs are compared.", "grade": 1}, "centrality": {"reason": "A detail of reading grader agreement.", "grade": 1}, "level": {"reason": "Separating grader calibration bias from variance by its effect on ranking is evaluation methodology.", "grade": 3}}
 session_ids: ["6a9fdc9c-0206-4024-852f-2d06e022e086"]
 sources: [{"kind": "transcript", "ref": "6a9fdc9c-0206-4024-852f-2d06e022e086:L1159-1172"}]
 tags: ["bias", "variance"]

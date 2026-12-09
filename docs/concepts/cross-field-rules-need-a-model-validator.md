@@ -4,7 +4,7 @@ kind: "concept"
 category: "Validating LLM output"
 part: "tools"
 importance: 8
-rubric: {"usage": {"reason": "`Decision` and `Source` validators run in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev writes rule 6 one-directional, so a provisional decision without a trigger is accepted; caught by a parametrize case and fixed in the validator.", "grade": 2}, "centrality": {"reason": "Opens the section on rules that span fields.", "grade": 2}}
+rubric: {"usage": {"reason": "`Decision` and `Source` validators run in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev writes rule 6 one-directional, so a provisional decision without a trigger is accepted; caught by a parametrize case and fixed in the validator.", "grade": 2}, "centrality": {"reason": "Opens the section on rules that span fields.", "grade": 2}, "level": {"reason": "Cross-field rules need a model validator in Pydantic; mid-level validation.", "grade": 1}}
 session_ids: ["986bed3c-0c09-43de-bb13-a65782b0cb7e", "e695e8d2-658f-462a-aa15-2109d7e5a255"]
 sources: [{"kind": "transcript", "ref": "986bed3c-0c09-43de-bb13-a65782b0cb7e:L149-159"}, {"kind": "transcript", "ref": "986bed3c-0c09-43de-bb13-a65782b0cb7e:L363"}, {"kind": "transcript", "ref": "e695e8d2-658f-462a-aa15-2109d7e5a255:L155-178"}]
 tags: ["pydantic", "validation"]

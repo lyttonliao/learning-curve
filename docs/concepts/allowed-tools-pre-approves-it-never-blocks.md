@@ -4,7 +4,7 @@ kind: "concept"
 category: "Hooks and plugins"
 part: "tools"
 importance: 1
-rubric: {"usage": {"reason": "No entry point's code runs through it; it governs prompts around the skill's calls.", "grade": 0}, "gap_cost": {"reason": "Dev relies on `allowed-tools` to keep the skill off raw transcripts; it reads them anyway at token cost, noticed in review, fixed with a deny rule.", "grade": 1}, "centrality": {"reason": "A detail inside the section on skills.", "grade": 1}}
+rubric: {"usage": {"reason": "No entry point's code runs through it; it governs prompts around the skill's calls.", "grade": 0}, "gap_cost": {"reason": "Dev relies on `allowed-tools` to keep the skill off raw transcripts; it reads them anyway at token cost, noticed in review, fixed with a deny rule.", "grade": 1}, "centrality": {"reason": "A detail inside the section on skills.", "grade": 1}, "level": {"reason": "Tool gotcha: allowed-tools pre-approves a prefix and never blocks other commands.", "grade": 1}}
 session_ids: ["9b32ddf7-040f-498f-b40c-713ee06a51dd"]
 sources: [{"kind": "transcript", "ref": "9b32ddf7-040f-498f-b40c-713ee06a51dd:L91"}, {"kind": "transcript", "ref": "9b32ddf7-040f-498f-b40c-713ee06a51dd:L116-121"}]
 tags: ["claude-code", "permissions", "least-privilege"]

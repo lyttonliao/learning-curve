@@ -4,7 +4,7 @@ kind: "concept"
 category: "Validating LLM output"
 part: "tools"
 importance: 3
-rubric: {"usage": {"reason": "`load` takes an adapter in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev loops `Concept.model_validate` per item; errors lose their list index and the loader forks per type, a local fix.", "grade": 1}, "centrality": {"reason": "A detail inside the section on Pydantic validation.", "grade": 1}}
+rubric: {"usage": {"reason": "`load` takes an adapter in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev loops `Concept.model_validate` per item; errors lose their list index and the loader forks per type, a local fix.", "grade": 1}, "centrality": {"reason": "A detail inside the section on Pydantic validation.", "grade": 1}, "level": {"reason": "TypeAdapter validates non-model types; Pydantic API.", "grade": 1}}
 session_ids: ["f7710491-3143-44c8-b144-6ad569bbbbbd"]
 sources: [{"kind": "transcript", "ref": "f7710491-3143-44c8-b144-6ad569bbbbbd:L78-81"}]
 tags: ["pydantic"]

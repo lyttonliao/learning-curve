@@ -4,7 +4,7 @@ kind: "tradeoff"
 category: "Pipeline design"
 part: "project"
 importance: 2
-rubric: {"usage": {"reason": "Context only: no entry point computes readiness yet.", "grade": 0}, "gap_cost": {"reason": "Quizzes fire on trivia before real material exists; changing the threshold and rerunning fixes it.", "grade": 2}, "centrality": {"reason": "A detail of the quiz trigger.", "grade": 1}}
+rubric: {"usage": {"reason": "Context only: no entry point computes readiness yet.", "grade": 0}, "gap_cost": {"reason": "Quizzes fire on trivia before real material exists; changing the threshold and rerunning fixes it.", "grade": 2}, "centrality": {"reason": "A detail of the quiz trigger.", "grade": 1}, "level": {"reason": "A threshold should count only the items that matter, else filler trips it; product logic.", "grade": 1}}
 session_ids: ["562f8231-d95b-4653-aad7-25d755f162a8"]
 sources: [{"kind": "transcript", "ref": "562f8231-d95b-4653-aad7-25d755f162a8:L206"}, {"kind": "transcript", "ref": "562f8231-d95b-4653-aad7-25d755f162a8:L226"}, {"kind": "transcript", "ref": "562f8231-d95b-4653-aad7-25d755f162a8:L279-298"}]
 tags: ["quizzes"]

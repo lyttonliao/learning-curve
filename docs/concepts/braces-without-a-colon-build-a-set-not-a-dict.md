@@ -4,7 +4,7 @@ kind: "debug"
 category: "Python language"
 part: "fundamentals"
 importance: 1
-rubric: {"usage": {"reason": "`read_front` runs when `notes` updates a note: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "The reader raises `TypeError` on its first run, fixed in one line.", "grade": 1}, "centrality": {"reason": "A footnote: syntax AI gets right unaided.", "grade": 0}}
+rubric: {"usage": {"reason": "`read_front` runs when `notes` updates a note: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "The reader raises `TypeError` on its first run, fixed in one line.", "grade": 1}, "centrality": {"reason": "A footnote: syntax AI gets right unaided.", "grade": 0}, "level": {"reason": "Set vs dict comprehension syntax is beginner Python.", "grade": 0}}
 session_ids: ["ab791f4a-3336-4b30-b1cf-3b5673dfb643"]
 sources: [{"kind": "transcript", "ref": "ab791f4a-3336-4b30-b1cf-3b5673dfb643:L182-234"}]
 tags: ["python"]

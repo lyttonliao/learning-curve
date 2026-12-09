@@ -4,7 +4,7 @@ kind: "concept"
 category: "Testing"
 part: "tools"
 importance: 2
-rubric: {"usage": {"reason": "Only `pytest` runs it: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev passes `match=` text with `(` or `.`, unescaped; the test fails or matches the wrong message, seen on the first run.", "grade": 1}, "centrality": {"reason": "A detail inside the section on testing errors.", "grade": 1}}
+rubric: {"usage": {"reason": "Only `pytest` runs it: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev passes `match=` text with `(` or `.`, unescaped; the test fails or matches the wrong message, seen on the first run.", "grade": 1}, "centrality": {"reason": "A detail inside the section on testing errors.", "grade": 1}, "level": {"reason": "pytest.raises match uses re.search; tool detail.", "grade": 1}}
 session_ids: ["9d1f23e0-66b4-4381-b83c-1a23d1541030"]
 sources: [{"kind": "transcript", "ref": "9d1f23e0-66b4-4381-b83c-1a23d1541030:L227-241"}]
 tags: ["pytest"]

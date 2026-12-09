@@ -4,7 +4,7 @@ kind: "concept"
 category: "Writing files safely"
 part: "project"
 importance: 2
-rubric: {"usage": {"reason": "`adr` and `notes` build filenames from titles: 2 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev skips the second strip; a long title yields a filename ending in a hyphen, noticed in the file list and fixed in one line.", "grade": 1}, "centrality": {"reason": "A string edge case AI gets right or a glance catches.", "grade": 0}}
+rubric: {"usage": {"reason": "`adr` and `notes` build filenames from titles: 2 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev skips the second strip; a long title yields a filename ending in a hyphen, noticed in the file list and fixed in one line.", "grade": 1}, "centrality": {"reason": "A string edge case AI gets right or a glance catches.", "grade": 0}, "level": {"reason": "Re-normalize after truncation since a cut can expose a separator; edge-case care.", "grade": 1}}
 session_ids: ["f75bdf11-09f0-4a05-a974-ea9414f29c3e"]
 sources: [{"kind": "transcript", "ref": "f75bdf11-09f0-4a05-a974-ea9414f29c3e:L509"}, {"kind": "transcript", "ref": "f75bdf11-09f0-4a05-a974-ea9414f29c3e:L519"}]
 tags: ["adr", "files"]

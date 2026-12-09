@@ -4,7 +4,7 @@ kind: "concept"
 category: "Writing files safely"
 part: "project"
 importance: 2
-rubric: {"usage": {"reason": "Only `adr` numbers files: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev uses count + 1; after a gap the writer picks a taken number and `open(\"x\")` fails on that run, fixed by switching to max.", "grade": 1}, "centrality": {"reason": "A detail of numbering files.", "grade": 1}}
+rubric: {"usage": {"reason": "Only `adr` numbers files: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev uses count + 1; after a gap the writer picks a taken number and `open(\"x\")` fails on that run, fixed by switching to max.", "grade": 1}, "centrality": {"reason": "A detail of numbering files.", "grade": 1}, "level": {"reason": "Next id from max+1, not count+1, to avoid collisions after gaps.", "grade": 1}}
 session_ids: ["f75bdf11-09f0-4a05-a974-ea9414f29c3e"]
 sources: [{"kind": "transcript", "ref": "f75bdf11-09f0-4a05-a974-ea9414f29c3e:L479-489"}]
 tags: ["adr"]

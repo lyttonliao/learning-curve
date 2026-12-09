@@ -4,7 +4,7 @@ kind: "concept"
 category: "Grading with an LLM"
 part: "fundamentals"
 importance: 4
-rubric: {"usage": {"reason": "Context only: the anchors live in the skill prompt.", "grade": 0}, "gap_cost": {"reason": "Graders split on the same note because each picks a different criterion; rankings depend on the model, and notes are regraded once measured.", "grade": 2}, "centrality": {"reason": "Opens the section on writing anchors.", "grade": 2}}
+rubric: {"usage": {"reason": "Context only: the anchors live in the skill prompt.", "grade": 0}, "gap_cost": {"reason": "Graders split on the same note because each picks a different criterion; rankings depend on the model, and notes are regraded once measured.", "grade": 2}, "centrality": {"reason": "Opens the section on writing anchors.", "grade": 2}, "level": {"reason": "Giving each rubric dimension one scale to reduce grader disagreement is evaluation methodology.", "grade": 3}}
 session_ids: ["6a9fdc9c-0206-4024-852f-2d06e022e086"]
 sources: [{"kind": "transcript", "ref": "6a9fdc9c-0206-4024-852f-2d06e022e086:L1020-1038"}, {"kind": "transcript", "ref": "6a9fdc9c-0206-4024-852f-2d06e022e086:L1159"}]
 tags: ["rubric", "anchors"]

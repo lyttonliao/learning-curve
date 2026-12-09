@@ -4,7 +4,7 @@ kind: "concept"
 category: "Regular expressions"
 part: "fundamentals"
 importance: 3
-rubric: {"usage": {"reason": "`markers` feeds the citation check in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev expects whole matches and compares `'L2 user: '` to ints; every ref fails on the first run, fixed in one line.", "grade": 1}, "centrality": {"reason": "A detail inside the section on capture groups.", "grade": 1}}
+rubric: {"usage": {"reason": "`markers` feeds the citation check in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev expects whole matches and compares `'L2 user: '` to ints; every ref fails on the first run, fixed in one line.", "grade": 1}, "centrality": {"reason": "A detail inside the section on capture groups.", "grade": 1}, "level": {"reason": "findall returns only the capture group; regex API gotcha.", "grade": 1}}
 session_ids: ["9d1f23e0-66b4-4381-b83c-1a23d1541030"]
 sources: [{"kind": "transcript", "ref": "9d1f23e0-66b4-4381-b83c-1a23d1541030:L120-145"}]
 tags: ["regex"]

@@ -4,7 +4,7 @@ kind: "debug"
 category: "Building CLIs"
 part: "fundamentals"
 importance: 2
-rubric: {"usage": {"reason": "`validate --schema` regenerates the schema this way: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev regenerates with a broken build; the committed schema is emptied, the drift test fails, restored from git.", "grade": 1}, "centrality": {"reason": "A detail inside the section on shell plumbing.", "grade": 1}}
+rubric: {"usage": {"reason": "`validate --schema` regenerates the schema this way: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev regenerates with a broken build; the committed schema is emptied, the drift test fails, restored from git.", "grade": 1}, "centrality": {"reason": "A detail inside the section on shell plumbing.", "grade": 1}, "level": {"reason": "Shell truncates a redirect target before the command runs; a common mid-level gotcha.", "grade": 1}}
 session_ids: ["9b32ddf7-040f-498f-b40c-713ee06a51dd"]
 sources: [{"kind": "transcript", "ref": "9b32ddf7-040f-498f-b40c-713ee06a51dd:L370-412"}]
 tags: ["shell"]

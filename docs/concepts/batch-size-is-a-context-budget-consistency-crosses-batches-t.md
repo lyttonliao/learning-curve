@@ -4,7 +4,7 @@ kind: "concept"
 category: "Pipeline design"
 part: "project"
 importance: 2
-rubric: {"usage": {"reason": "Context only: the cap is in the skill, not an entry point.", "grade": 0}, "gap_cost": {"reason": "Dev runs the whole queue at once; a compaction mid-run loses the categories used and later sessions invent near-duplicates, fixed in review.", "grade": 2}, "centrality": {"reason": "A detail inside the section on running the extraction.", "grade": 1}}
+rubric: {"usage": {"reason": "Context only: the cap is in the skill, not an entry point.", "grade": 0}, "gap_cost": {"reason": "Dev runs the whole queue at once; a compaction mid-run loses the categories used and later sessions invent near-duplicates, fixed in review.", "grade": 2}, "centrality": {"reason": "A detail inside the section on running the extraction.", "grade": 1}, "level": {"reason": "Sizing batches to a context budget and carrying state across batches via disk is system-level design.", "grade": 2}}
 session_ids: ["4c397b59-1599-4c59-a9a0-25bdc88630ac", "b4f9d23b-05b8-4534-b29d-d5d91eb63f22"]
 sources: [{"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L391"}, {"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L435"}, {"kind": "transcript", "ref": "b4f9d23b-05b8-4534-b29d-d5d91eb63f22:L529-548"}]
 tags: ["context-window", "batch"]

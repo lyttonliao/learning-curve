@@ -4,7 +4,7 @@ kind: "concept"
 category: "Code design"
 part: "fundamentals"
 importance: 2
-rubric: {"usage": {"reason": "Only `notes` has the pre-flight and write loops: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev swaps the clauses; a dropped-section update prints a traceback instead of `note_conflict`, fixed in two lines once seen.", "grade": 1}, "centrality": {"reason": "A detail inside the section on error handling.", "grade": 1}}
+rubric: {"usage": {"reason": "Only `notes` has the pre-flight and write loops: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev swaps the clauses; a dropped-section update prints a traceback instead of `note_conflict`, fixed in two lines once seen.", "grade": 1}, "centrality": {"reason": "A detail inside the section on error handling.", "grade": 1}, "level": {"reason": "Catching only the exceptions a step can raise is mid-level error handling.", "grade": 1}}
 session_ids: ["f7710491-3143-44c8-b144-6ad569bbbbbd"]
 sources: [{"kind": "transcript", "ref": "f7710491-3143-44c8-b144-6ad569bbbbbd:L325"}, {"kind": "transcript", "ref": "f7710491-3143-44c8-b144-6ad569bbbbbd:L379"}]
 tags: ["python", "errors"]

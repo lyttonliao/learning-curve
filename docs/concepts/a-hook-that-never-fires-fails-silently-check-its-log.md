@@ -4,7 +4,7 @@ kind: "debug"
 category: "Hooks and plugins"
 part: "tools"
 importance: 4
-rubric: {"usage": {"reason": "`course session-end` is the hook: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Sessions go uncaptured with no error; recovery is a hand backfill while transcripts last 30 days.", "grade": 2}, "centrality": {"reason": "A detail of verifying hooks.", "grade": 1}}
+rubric: {"usage": {"reason": "`course session-end` is the hook: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Sessions go uncaptured with no error; recovery is a hand backfill while transcripts last 30 days.", "grade": 2}, "centrality": {"reason": "A detail of verifying hooks.", "grade": 1}, "level": {"reason": "A silent non-firing job and checking its log for absence is an operational failure mode.", "grade": 2}}
 session_ids: ["562f8231-d95b-4653-aad7-25d755f162a8"]
 sources: [{"kind": "transcript", "ref": "562f8231-d95b-4653-aad7-25d755f162a8:L226"}, {"kind": "transcript", "ref": "562f8231-d95b-4653-aad7-25d755f162a8:L250-272"}]
 tags: ["hooks", "observability"]

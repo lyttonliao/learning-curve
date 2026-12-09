@@ -4,7 +4,7 @@ kind: "debug"
 category: "Testing"
 part: "fundamentals"
 importance: 4
-rubric: {"usage": {"reason": "pytest: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Coverage silently shrinks; regressions in the lost tests ship until someone counts, then the tests are restored from git.", "grade": 2}, "centrality": {"reason": "A detail of checking a test edit.", "grade": 1}}
+rubric: {"usage": {"reason": "pytest: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Coverage silently shrinks; regressions in the lost tests ship until someone counts, then the tests are restored from git.", "grade": 2}, "centrality": {"reason": "A detail of checking a test edit.", "grade": 1}, "level": {"reason": "Comparing test counts to catch accidentally deleted tests is a mid-level habit.", "grade": 1}}
 session_ids: ["962fc379-f047-46cc-9274-c97f33685019"]
 sources: [{"kind": "transcript", "ref": "962fc379-f047-46cc-9274-c97f33685019:L1154-1183"}]
 tags: ["pytest", "regression"]

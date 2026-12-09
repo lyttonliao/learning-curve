@@ -4,7 +4,7 @@ kind: "concept"
 category: "Python language"
 part: "fundamentals"
 importance: 0
-rubric: {"usage": {"reason": "The `run` test helper uses it: `pytest`, 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev misreads `* check` as a no-op trick; nothing breaks, the helper works either way.", "grade": 0}, "centrality": {"reason": "A footnote: AI writes it right unaided.", "grade": 0}}
+rubric: {"usage": {"reason": "The `run` test helper uses it: `pytest`, 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev misreads `* check` as a no-op trick; nothing breaks, the helper works either way.", "grade": 0}, "centrality": {"reason": "A footnote: AI writes it right unaided.", "grade": 0}, "level": {"reason": "bool subclassing int is a Python gotcha learned in practice.", "grade": 1}}
 session_ids: ["9b32ddf7-040f-498f-b40c-713ee06a51dd"]
 sources: [{"kind": "transcript", "ref": "9b32ddf7-040f-498f-b40c-713ee06a51dd:L214"}, {"kind": "transcript", "ref": "9b32ddf7-040f-498f-b40c-713ee06a51dd:L261-286"}]
 tags: ["python"]

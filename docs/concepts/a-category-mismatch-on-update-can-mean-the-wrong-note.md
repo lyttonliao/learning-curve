@@ -4,7 +4,7 @@ kind: "concept"
 category: "Pipeline design"
 part: "project"
 importance: 9
-rubric: {"usage": {"reason": "Only `notes` plans updates: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev keeps the old category silently; a wrong `updates` match merges another session's sources into an unrelated note, unseen until someone reads its citations.", "grade": 3}, "centrality": {"reason": "Opens the section on trusting the model's matches.", "grade": 2}}
+rubric: {"usage": {"reason": "Only `notes` plans updates: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev keeps the old category silently; a wrong `updates` match merges another session's sources into an unrelated note, unseen until someone reads its citations.", "grade": 3}, "centrality": {"reason": "Opens the section on trusting the model's matches.", "grade": 2}, "level": {"reason": "Rejecting an inconsistent update instead of silently coercing it, since it may signal a wrong match.", "grade": 1}}
 session_ids: ["4c397b59-1599-4c59-a9a0-25bdc88630ac"]
 sources: [{"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L188"}, {"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L218-228"}, {"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L437-443"}]
 tags: ["llm", "dedup"]

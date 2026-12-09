@@ -4,7 +4,7 @@ kind: "concept"
 category: "Pipeline design"
 part: "project"
 importance: 2
-rubric: {"usage": {"reason": "Context only: chapter labelling is deferred and no entry point runs it yet.", "grade": 0}, "gap_cost": {"reason": "Dev stores the chapter on each note; relabelling rewrites every note of the session, and a missed one disagrees with the rest, a module reworked.", "grade": 2}, "centrality": {"reason": "A detail inside the section on how the course is assembled.", "grade": 1}}
+rubric: {"usage": {"reason": "Context only: chapter labelling is deferred and no entry point runs it yet.", "grade": 0}, "gap_cost": {"reason": "Dev stores the chapter on each note; relabelling rewrites every note of the session, and a missed one disagrees with the rest, a module reworked.", "grade": 2}, "centrality": {"reason": "A detail inside the section on how the course is assembled.", "grade": 1}, "level": {"reason": "Deriving a relation through a lookup map instead of denormalizing it onto records is normalization.", "grade": 1}}
 session_ids: ["4c397b59-1599-4c59-a9a0-25bdc88630ac"]
 sources: [{"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L145-153"}]
 tags: ["normalization", "chapters"]

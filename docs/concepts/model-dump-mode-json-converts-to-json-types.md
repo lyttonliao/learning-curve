@@ -4,7 +4,7 @@ kind: "concept"
 category: "Validating LLM output"
 part: "tools"
 importance: 3
-rubric: {"usage": {"reason": "`validate` prints the dumped model and `notes` dumps the rubric to frontmatter: 2 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev compares `model_dump()` to a JSON fixture and the test fails on the date at once; fixed by `mode=\"json\"`.", "grade": 1}, "centrality": {"reason": "A Pydantic serialization detail.", "grade": 1}}
+rubric: {"usage": {"reason": "`validate` prints the dumped model and `notes` dumps the rubric to frontmatter: 2 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev compares `model_dump()` to a JSON fixture and the test fails on the date at once; fixed by `mode=\"json\"`.", "grade": 1}, "centrality": {"reason": "A Pydantic serialization detail.", "grade": 1}, "level": {"reason": "model_dump mode=json converts to JSON types; Pydantic API detail.", "grade": 1}}
 session_ids: ["f75bdf11-09f0-4a05-a974-ea9414f29c3e"]
 sources: [{"kind": "transcript", "ref": "f75bdf11-09f0-4a05-a974-ea9414f29c3e:L303-313"}]
 tags: ["pydantic", "json"]

@@ -4,7 +4,7 @@ kind: "concept"
 category: "Grading with an LLM"
 part: "fundamentals"
 importance: 4
-rubric: {"usage": {"reason": "Context only: the check runs by hand outside the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "Dev tunes the rubric on the golden session and trusts its score; grades ship miscalibrated to every note and are re-extracted once quizzes expose them.", "grade": 2}, "centrality": {"reason": "Opens the section on testing a grader honestly.", "grade": 2}}
+rubric: {"usage": {"reason": "Context only: the check runs by hand outside the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "Dev tunes the rubric on the golden session and trusts its score; grades ship miscalibrated to every note and are re-extracted once quizzes expose them.", "grade": 2}, "centrality": {"reason": "Opens the section on testing a grader honestly.", "grade": 2}, "level": {"reason": "Score on a held-out set to avoid train/test contamination; evaluation methodology.", "grade": 3}}
 session_ids: ["0533bd23-2473-4388-a5bd-83fa056cc10c"]
 sources: [{"kind": "transcript", "ref": "0533bd23-2473-4388-a5bd-83fa056cc10c:L184"}, {"kind": "transcript", "ref": "0533bd23-2473-4388-a5bd-83fa056cc10c:L327"}, {"kind": "transcript", "ref": "0533bd23-2473-4388-a5bd-83fa056cc10c:L354"}, {"kind": "transcript", "ref": "0533bd23-2473-4388-a5bd-83fa056cc10c:L442"}]
 tags: ["evals", "leakage"]

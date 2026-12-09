@@ -4,7 +4,7 @@ kind: "concept"
 category: "Writing files safely"
 part: "fundamentals"
 importance: 15
-rubric: {"usage": {"reason": "`course session-end` and `notes` build a path from the id, `notes` also from the slug: 2 of 9.", "grade": 2}, "gap_cost": {"reason": "Without the check, a crafted `session_id` like `../../x` writes outside `.course/`, a path-traversal hole that may overwrite files silently.", "grade": 3}, "centrality": {"reason": "Core of writing files safely: untrusted input never becomes a path unchecked.", "grade": 3}}
+rubric: {"usage": {"reason": "`course session-end` and `notes` build a path from the id, `notes` also from the slug: 2 of 9.", "grade": 2}, "gap_cost": {"reason": "Without the check, a crafted `session_id` like `../../x` writes outside `.course/`, a path-traversal hole that may overwrite files silently.", "grade": 3}, "centrality": {"reason": "Core of writing files safely: untrusted input never becomes a path unchecked.", "grade": 3}, "level": {"reason": "Validate an untrusted id before using it in a path to block traversal; mid-level security.", "grade": 1}}
 session_ids: ["c683d3df-d28b-44ba-8e33-93fbc8982722", "ab791f4a-3336-4b30-b1cf-3b5673dfb643", "f7710491-3143-44c8-b144-6ad569bbbbbd"]
 sources: [{"kind": "transcript", "ref": "c683d3df-d28b-44ba-8e33-93fbc8982722:L158"}, {"kind": "transcript", "ref": "c683d3df-d28b-44ba-8e33-93fbc8982722:L299"}, {"kind": "transcript", "ref": "ab791f4a-3336-4b30-b1cf-3b5673dfb643:L138-153"}, {"kind": "transcript", "ref": "f7710491-3143-44c8-b144-6ad569bbbbbd:L136"}]
 tags: ["security", "hooks"]

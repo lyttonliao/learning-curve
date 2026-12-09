@@ -4,7 +4,7 @@ kind: "tradeoff"
 category: "Pipeline design"
 part: "project"
 importance: 9
-rubric: {"usage": {"reason": "`transcript` builds the digest that carries the why: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev adds code-only extraction unmarked; notes state invented rationales as fact and quizzes test them, unnoticed until someone checks a note against history.", "grade": 3}, "centrality": {"reason": "Opens the section on what the extraction input can hold.", "grade": 2}}
+rubric: {"usage": {"reason": "`transcript` builds the digest that carries the why: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev adds code-only extraction unmarked; notes state invented rationales as fact and quizzes test them, unnoticed until someone checks a note against history.", "grade": 3}, "centrality": {"reason": "Opens the section on what the extraction input can hold.", "grade": 2}, "level": {"reason": "Code shows what, not why; rationale lives in discussion and commit messages.", "grade": 1}}
 session_ids: ["9b32ddf7-040f-498f-b40c-713ee06a51dd"]
 sources: [{"kind": "transcript", "ref": "9b32ddf7-040f-498f-b40c-713ee06a51dd:L96-111"}]
 tags: ["provenance", "extraction"]

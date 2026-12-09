@@ -4,7 +4,7 @@ kind: "concept"
 category: "Regular expressions"
 part: "fundamentals"
 importance: 4
-rubric: {"usage": {"reason": "Transcript refs are checked in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev writes the optional group as capturing; every valid range is rejected as reversed, seen on the first test run and fixed by `?:`.", "grade": 1}, "centrality": {"reason": "Capture-group numbering underlies reading any regex extraction", "grade": 2}}
+rubric: {"usage": {"reason": "Transcript refs are checked in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev writes the optional group as capturing; every valid range is rejected as reversed, seen on the first test run and fixed by `?:`.", "grade": 1}, "centrality": {"reason": "Capture-group numbering underlies reading any regex extraction", "grade": 2}, "level": {"reason": "Regex groups are numbered by opening parenthesis; non-capturing groups; mid-level regex.", "grade": 1}}
 session_ids: ["f75bdf11-09f0-4a05-a974-ea9414f29c3e"]
 sources: [{"kind": "transcript", "ref": "f75bdf11-09f0-4a05-a974-ea9414f29c3e:L313-344"}]
 tags: ["regex"]

@@ -4,7 +4,7 @@ kind: "concept"
 category: "Grading with an LLM"
 part: "fundamentals"
 importance: 1
-rubric: {"usage": {"reason": "Context only: the bucketing code was removed.", "grade": 0}, "gap_cost": {"reason": "Most notes land in one bucket, seen in the first distribution; refit the cutpoints.", "grade": 1}, "centrality": {"reason": "A detail of turning counts into grades.", "grade": 1}}
+rubric: {"usage": {"reason": "Context only: the bucketing code was removed.", "grade": 0}, "gap_cost": {"reason": "Most notes land in one bucket, seen in the first distribution; refit the cutpoints.", "grade": 1}, "centrality": {"reason": "A detail of turning counts into grades.", "grade": 1}, "level": {"reason": "Quantile cutpoints for skewed distributions in bucketing scores; data-analysis judgment.", "grade": 2}}
 session_ids: ["962fc379-f047-46cc-9274-c97f33685019"]
 sources: [{"kind": "transcript", "ref": "962fc379-f047-46cc-9274-c97f33685019:L222-274"}, {"kind": "transcript", "ref": "962fc379-f047-46cc-9274-c97f33685019:L393-405"}]
 tags: ["statistics", "binning"]

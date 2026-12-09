@@ -4,7 +4,7 @@ kind: "concept"
 category: "Grading with an LLM"
 part: "fundamentals"
 importance: 1
-rubric: {"usage": {"reason": "Context only: grader runs happen outside the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "Dev reads exact-grade agreement as ranking agreement; a recount fixes it.", "grade": 1}, "centrality": {"reason": "A detail of reading grader agreement.", "grade": 1}}
+rubric: {"usage": {"reason": "Context only: grader runs happen outside the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "Dev reads exact-grade agreement as ranking agreement; a recount fixes it.", "grade": 1}, "centrality": {"reason": "A detail of reading grader agreement.", "grade": 1}, "level": {"reason": "Pairwise order agreement with ties skipped is a rank-agreement evaluation method.", "grade": 3}}
 session_ids: ["962fc379-f047-46cc-9274-c97f33685019"]
 sources: [{"kind": "transcript", "ref": "962fc379-f047-46cc-9274-c97f33685019:L1346-1351"}]
 tags: ["evals", "ranking"]

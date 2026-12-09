@@ -4,7 +4,7 @@ kind: "concept"
 category: "Grading with an LLM"
 part: "fundamentals"
 importance: 4
-rubric: {"usage": {"reason": "Context only: the grading pass lives in the skill prompt.", "grade": 0}, "gap_cost": {"reason": "Most notes land on one grade, which then ranks nothing; quiz selection becomes noise and the batch is regraded.", "grade": 2}, "centrality": {"reason": "Opens the section on spreading grades.", "grade": 2}}
+rubric: {"usage": {"reason": "Context only: the grading pass lives in the skill prompt.", "grade": 0}, "gap_cost": {"reason": "Most notes land on one grade, which then ranks nothing; quiz selection becomes noise and the batch is regraded.", "grade": 2}, "centrality": {"reason": "Opens the section on spreading grades.", "grade": 2}, "level": {"reason": "LLM grader ceiling effects and central tendency, fixed by side-by-side grading, are evaluation methodology.", "grade": 3}}
 session_ids: ["962fc379-f047-46cc-9274-c97f33685019"]
 sources: [{"kind": "transcript", "ref": "962fc379-f047-46cc-9274-c97f33685019:L124-157"}, {"kind": "transcript", "ref": "962fc379-f047-46cc-9274-c97f33685019:L794"}, {"kind": "transcript", "ref": "962fc379-f047-46cc-9274-c97f33685019:L1038-1046"}, {"kind": "transcript", "ref": "962fc379-f047-46cc-9274-c97f33685019:L1381"}]
 tags: ["rubric", "ceiling-effect"]

@@ -4,7 +4,7 @@ kind: "concept"
 category: "Testing"
 part: "fundamentals"
 importance: 6
-rubric: {"usage": {"reason": "Only `pytest` runs it: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev reorders `main` to create directories first; invalid input leaves empty folders, unnoticed by the exit-code test until someone sees them.", "grade": 2}, "centrality": {"reason": "Opens the section on testing what must not happen.", "grade": 2}}
+rubric: {"usage": {"reason": "Only `pytest` runs it: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev reorders `main` to create directories first; invalid input leaves empty folders, unnoticed by the exit-code test until someone sees them.", "grade": 2}, "centrality": {"reason": "Opens the section on testing what must not happen.", "grade": 2}, "level": {"reason": "Assert the absence of side effects, not only the exit code; mid-level testing.", "grade": 1}}
 session_ids: ["f75bdf11-09f0-4a05-a974-ea9414f29c3e"]
 sources: [{"kind": "transcript", "ref": "f75bdf11-09f0-4a05-a974-ea9414f29c3e:L702"}, {"kind": "transcript", "ref": "f75bdf11-09f0-4a05-a974-ea9414f29c3e:L801"}]
 tags: ["pytest", "testing"]
