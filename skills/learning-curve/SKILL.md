@@ -67,7 +67,7 @@ Payload fields: `title`, `kind`, `explanation` (max 600 chars), `why_it_came_up`
 - **Recurrence within this batch:** if a concept matches one you staged from an earlier session in this batch, give it the same `title`, `category` and `part` and no `updates` (the note does not exist yet). Step 6 turns it into an update when it writes.
 - **Misconception:** set it only when the *developer* got something wrong and was corrected. The assistant correcting itself is not a misconception, and "incomplete" is not "wrong".
 
-**Rubric.** Grade all four keys 0 to 3, writing each `reason` (one line) before its `grade`. Grade `usage`, `gap_cost` and `level` per note as you extract; grade `centrality` last, one category at a time (below). Grade all four: they measure different things, so a high grade on one says nothing about the others. Each `grade` must match its `reason` and the anchors below; reread each pair before you stage it.
+**Rubric.** Grade all four keys 0 to 3, writing each `reason` (one line) before its `grade`. Grade `usage`, `gap_cost` and `level` per note as you extract, each note on its own against the anchors: do not rank notes against each other or spread grades, since most notes sharing one grade is fine. Grade `centrality` last, one category at a time, side by side (below). Grade all four: they measure different things, so a high grade on one says nothing about the others. Each `grade` must match its `reason` and the anchors below; reread each pair before you stage it.
 
 | Key | Question | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|---|
