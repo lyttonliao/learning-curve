@@ -9,23 +9,46 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from learning_curve.concept import read_front
+
 _COURSE_DIR = ".course"
 _SESSION_ID = re.compile(r"[\w-]+")
-LEVELS = ("beginner", "mid", "senior", "staff")  # index = rubric.level.grade
+LEVELS = ("beginner", "mid", "senior", "staff")  # position is the rubric level grade
 
 
 def init(root: Path, level: str | None = None) -> None:
-    """Opt `root` in to capture. Transcripts and staged payloads may hold secrets: gitignored.
+    """Opt `root` in to capture. Transcripts and staged payloads may hold secrets, and the
+    level in config.json is per reader: all gitignored.
 
     Safe to re-run; `level` (one of LEVELS) is written only when given.
     """
     course = root / _COURSE_DIR
     (course / "transcripts").mkdir(parents=True, exist_ok=True)
     (course / "staged").mkdir(exist_ok=True)
-    (course / ".gitignore").write_text("transcripts/\nstaged/\n", encoding="utf-8")
+    (course / ".gitignore").write_text("transcripts/\nstaged/\nconfig.json\n", encoding="utf-8")
     if level is not None:
         config = {"level": LEVELS.index(level)}
         (course / "config.json").write_text(json.dumps(config) + "\n", encoding="utf-8")
+
+
+def split(root: Path) -> tuple[list[str], list[str]]:
+    """Return note slugs for the course and for basics, each sorted.
+
+    Basics holds notes below the user's level: opt-in, never dropped.
+
+    Raises:
+        FileNotFoundError: no `.course/config.json`; `init --level` writes it.
+    """
+    config = root / _COURSE_DIR / "config.json"
+    if not config.is_file():
+        raise FileNotFoundError(f"{config} missing; run `course init --level {'|'.join(LEVELS)}`")
+    user = json.loads(config.read_text(encoding="utf-8"))["level"]
+    core: list[str] = []
+    basics: list[str] = []
+    for path in sorted((root / "docs" / "concepts").glob("*.md")):
+        level = read_front(path.read_text(encoding="utf-8"))[4]
+        (basics if level < user else core).append(path.stem)
+    return core, basics
 
 
 def _queue_path(course: Path) -> Path:
@@ -133,7 +156,7 @@ def session_end(payload: dict[str, str]) -> None:
 
 
 def main(argv: Sequence[str]) -> None:
-    """Run one subcommand: `init`, `session-end`, `queue` or `done`.
+    """Run one subcommand: `init`, `session-end`, `queue`, `done` or `list`.
 
     `session-end` never raises, so a broken hook cannot disturb session exit. Other failures
     raise and set the exit code.
@@ -145,6 +168,7 @@ def main(argv: Sequence[str]) -> None:
     sub.add_parser("session-end", help="SessionEnd hook; reads hook JSON on stdin")
     sub.add_parser("queue")
     sub.add_parser("done").add_argument("ids", nargs="+")
+    sub.add_parser("list", help="notes for the main course, then basics")
     args = parser.parse_args(argv)
 
     if args.command == "session-end":
@@ -161,6 +185,9 @@ def main(argv: Sequence[str]) -> None:
         init(args.root, args.level)
     elif args.command == "queue":
         print("\n".join(pending(args.root)))
+    elif args.command == "list":
+        core, basics = split(args.root)
+        print("\n".join(["main:", *core, "", "basics:", *basics]))
     else:
         done(args.root, args.ids)
 

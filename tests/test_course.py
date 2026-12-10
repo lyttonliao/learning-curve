@@ -5,7 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from learning_curve.course import done, init, main, pending, session_end
+from learning_curve.concept import write_concept
+from learning_curve.course import done, init, main, pending, session_end, split
+from learning_curve.models import Concept
+from tests.test_models import CONCEPT_GOOD
 
 
 def make_session(
@@ -27,7 +30,9 @@ def test_init_creates_dirs_and_gitignore_and_is_rerunnable(tmp_path: Path) -> No
     init(tmp_path)
     assert (tmp_path / ".course" / "transcripts").is_dir()
     assert (tmp_path / ".course" / "staged").is_dir()
-    assert (tmp_path / ".course" / ".gitignore").read_text() == "transcripts/\nstaged/\n"
+    assert (
+        tmp_path / ".course" / ".gitignore"
+    ).read_text() == "transcripts/\nstaged/\nconfig.json\n"
 
 
 def test_session_end_copies_transcript_and_queues(tmp_path: Path) -> None:
@@ -175,3 +180,18 @@ def test_init_writes_level_only_when_given(tmp_path: Path) -> None:
     init(tmp_path)  # re-run without --level keeps it
     config = json.loads((tmp_path / ".course" / "config.json").read_text(encoding="utf-8"))
     assert config == {"level": 2}
+
+
+def test_split_routes_notes_below_user_level_to_basics(tmp_path: Path) -> None:
+    init(tmp_path, "mid")
+    for title, grade in (("Easy", 0), ("Mid", 1), ("Hard", 2)):
+        rubric = {**CONCEPT_GOOD["rubric"], "level": {"reason": "r", "grade": grade}}
+        concept = Concept.model_validate({**CONCEPT_GOOD, "title": title, "rubric": rubric})
+        write_concept(concept, tmp_path)
+    assert split(tmp_path) == (["hard", "mid"], ["easy"])
+
+
+def test_split_without_config_hints_at_init(tmp_path: Path) -> None:
+    init(tmp_path)
+    with pytest.raises(FileNotFoundError, match="init --level"):
+        split(tmp_path)
