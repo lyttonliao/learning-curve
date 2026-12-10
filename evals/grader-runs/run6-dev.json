@@ -16,7 +16,7 @@
   "49": 1,
   "59": 2,
   "76": 1,
-  "81": 2,
+  "81": 0,
   "93": 1,
   "100": 1,
   "102": 1,
@@ -26,5 +26,14 @@
   "131": 2,
   "141": 1,
   "143": 1
- }
+ },
+ "corrections": [
+  {
+   "id": 81,
+   "from": 2,
+   "to": 0,
+   "date": "2026-12-09",
+   "why": "dev misread the note as general idempotency; it covers mkdir exist_ok only. Corrected after seeing grades (graders 0,0,0)."
+  }
+ ]
 }
