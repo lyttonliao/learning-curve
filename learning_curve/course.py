@@ -11,17 +11,21 @@ from pathlib import Path
 
 _COURSE_DIR = ".course"
 _SESSION_ID = re.compile(r"[\w-]+")
+LEVELS = ("beginner", "mid", "senior", "staff")  # index = rubric.level.grade
 
 
-def init(root: Path) -> None:
+def init(root: Path, level: str | None = None) -> None:
     """Opt `root` in to capture. Transcripts and staged payloads may hold secrets: gitignored.
 
-    Safe to re-run.
+    Safe to re-run; `level` (one of LEVELS) is written only when given.
     """
     course = root / _COURSE_DIR
     (course / "transcripts").mkdir(parents=True, exist_ok=True)
     (course / "staged").mkdir(exist_ok=True)
     (course / ".gitignore").write_text("transcripts/\nstaged/\n", encoding="utf-8")
+    if level is not None:
+        config = {"level": LEVELS.index(level)}
+        (course / "config.json").write_text(json.dumps(config) + "\n", encoding="utf-8")
 
 
 def _queue_path(course: Path) -> Path:
@@ -137,7 +141,7 @@ def main(argv: Sequence[str]) -> None:
     parser = argparse.ArgumentParser(description="Manage the .course/ session queue.")
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="project root")
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("init")
+    sub.add_parser("init").add_argument("--level", choices=LEVELS)
     sub.add_parser("session-end", help="SessionEnd hook; reads hook JSON on stdin")
     sub.add_parser("queue")
     sub.add_parser("done").add_argument("ids", nargs="+")
@@ -154,7 +158,7 @@ def main(argv: Sequence[str]) -> None:
             )
         return
     if args.command == "init":
-        init(args.root)
+        init(args.root, args.level)
     elif args.command == "queue":
         print("\n".join(pending(args.root)))
     else:

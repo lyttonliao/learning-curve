@@ -168,3 +168,10 @@ def test_main_init_queue_done_round_trip(
     assert capsys.readouterr().out == "s1\n"
     main(["--root", str(tmp_path), "done", "s1"])
     assert pending(tmp_path) == []
+
+
+def test_init_writes_level_only_when_given(tmp_path: Path) -> None:
+    init(tmp_path, "senior")
+    init(tmp_path)  # re-run without --level keeps it
+    config = json.loads((tmp_path / ".course" / "config.json").read_text(encoding="utf-8"))
+    assert config == {"level": 2}
