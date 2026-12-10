@@ -38,11 +38,18 @@ def split(root: Path) -> tuple[list[str], list[str]]:
 
     Raises:
         FileNotFoundError: no `.course/config.json`; `init --level` writes it.
+        ValueError: config.json is malformed or its level is not 0-3.
     """
     config = root / _COURSE_DIR / "config.json"
+    hint = f"run `course init --level {'|'.join(LEVELS)}`"
     if not config.is_file():
-        raise FileNotFoundError(f"{config} missing; run `course init --level {'|'.join(LEVELS)}`")
-    user = json.loads(config.read_text(encoding="utf-8"))["level"]
+        raise FileNotFoundError(f"{config} missing; {hint}")
+    try:
+        user = json.loads(config.read_text(encoding="utf-8"))["level"]
+    except (ValueError, KeyError, TypeError):  # bad JSON, no key, non-object top level
+        user = -1  # not None: keeps `user` an int for the `level < user` below
+    if user not in range(len(LEVELS)):
+        raise ValueError(f"{config} has no valid level; {hint}")
     core: list[str] = []
     basics: list[str] = []
     for path in sorted((root / "docs" / "concepts").glob("*.md")):

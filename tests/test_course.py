@@ -195,3 +195,11 @@ def test_split_without_config_hints_at_init(tmp_path: Path) -> None:
     init(tmp_path)
     with pytest.raises(FileNotFoundError, match="init --level"):
         split(tmp_path)
+
+
+@pytest.mark.parametrize("text", ["{", "{}", "[]", '{"level": "senior"}', '{"level": 7}'])
+def test_split_rejects_malformed_config(tmp_path: Path, text: str) -> None:
+    init(tmp_path)
+    (tmp_path / ".course" / "config.json").write_text(text, encoding="utf-8")
+    with pytest.raises(ValueError, match="init --level"):
+        split(tmp_path)
