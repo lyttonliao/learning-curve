@@ -44,9 +44,13 @@ def render_concept(concept: Concept) -> str:
 
 def read_front(note: str) -> tuple[list[str], list[Source], str, str, int]:
     """Return `session_ids`, `sources`, `category`, `part`, and `rubric.level` from
-    a note rendered by `render_concept`. Raises `ValidationError` if the rubric lacks `level."""
+    a note rendered by `render_concept`. Raises `ValueError` if a front-matter key is missing,
+    `ValidationError` if the rubric lacks `level."""
     lines = note.split("---\n")[1].splitlines()
     front = {key: value for key, _, value in (line.partition(": ") for line in lines)}
+    missing = {"session_ids", "sources", "rubric", "category", "part"} - front.keys()
+    if missing:
+        raise ValueError(f"front matter lacks {', '.join(sorted(missing))}")
     sources = [Source.model_validate(s) for s in json.loads(front["sources"])]
     rubric = Rubric.model_validate(json.loads(front["rubric"]))
     return (

@@ -111,3 +111,11 @@ def test_read_front_requires_level() -> None:
     )
     with pytest.raises(ValidationError):
         read_front(note)
+
+
+@pytest.mark.parametrize("key", ["category", "part"])
+def test_read_front_names_missing_key(key: str) -> None:
+    note = render_concept(Concept.model_validate(CONCEPT_GOOD))
+    note = "\n".join(x for x in note.splitlines() if not x.startswith(f"{key}: "))
+    with pytest.raises(ValueError, match=key):
+        read_front(note)
