@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from learning_curve.models import Concept, Source
+from learning_curve.models import Concept, Rubric, Source
 from learning_curve.text import slugify, yaml_str
 
 
@@ -42,17 +42,19 @@ def render_concept(concept: Concept) -> str:
     return "\n".join([*front, "", *body])
 
 
-def read_front(note: str) -> tuple[list[str], list[Source], str, str]:
-    """Return `session_ids`, `sources`, `category`, and `part` from a note rendered by
-    `render_concept`."""
+def read_front(note: str) -> tuple[list[str], list[Source], str, str, int]:
+    """Return `session_ids`, `sources`, `category`, `part`, and `rubric.level` from
+    a note rendered by `render_concept`. Raises `ValidationError` if the rubric lacks `level."""
     lines = note.split("---\n")[1].splitlines()
     front = {key: value for key, _, value in (line.partition(": ") for line in lines)}
     sources = [Source.model_validate(s) for s in json.loads(front["sources"])]
+    rubric = Rubric.model_validate(json.loads(front["rubric"]))
     return (
         json.loads(front["session_ids"]),
         sources,
         json.loads(front["category"]),
         json.loads(front["part"]),
+        rubric.level.grade,
     )
 
 
@@ -73,7 +75,7 @@ def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
         return path, render_concept(concept)
     path = directory / f"{concept.updates}.md"
     old = path.read_text(encoding="utf-8")
-    sessions, sources, category, part = read_front(old)
+    sessions, sources, category, part, _ = read_front(old)
     for field, new, stored in (
         ("category", concept.category, category),
         ("part", concept.part, part),

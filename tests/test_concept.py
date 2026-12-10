@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from learning_curve.concept import read_front, render_concept, write_concept
 from learning_curve.models import Concept
@@ -50,14 +51,20 @@ def test_write_concept_refuses_to_overwrite(tmp_path: Path) -> None:
 
 def test_read_front_round_trips() -> None:
     concept = Concept.model_validate(CONCEPT_GOOD)
-    expected = (concept.session_ids, concept.sources, concept.category, concept.part)
+    expected = (
+        concept.session_ids,
+        concept.sources,
+        concept.category,
+        concept.part,
+        concept.rubric.level.grade,
+    )
     assert read_front(render_concept(concept)) == expected
 
 
 def test_write_concept_update_merges_sessions_and_sources(tmp_path: Path) -> None:
     path = write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
     assert write_concept(Concept.model_validate(AGAIN), tmp_path) == path
-    sessions, sources, _, _ = read_front(path.read_text(encoding="utf-8"))
+    sessions, sources, _, _, _ = read_front(path.read_text(encoding="utf-8"))
     assert sessions == ["abc-123", "def-456"]
     assert [s.ref for s in sources] == ["abc-123:L40-48", "def-456:L7"]
 
@@ -93,3 +100,14 @@ def test_write_concept_update_keeps_part(tmp_path: Path) -> None:
     concept = Concept.model_validate({**AGAIN, "part": "tools"})
     with pytest.raises(ValueError, match="part"):
         write_concept(concept, tmp_path)
+
+
+def test_read_front_requires_level() -> None:
+    concept = Concept.model_validate(CONCEPT_GOOD)
+    full = concept.rubric.model_dump()
+    rubric = {k: v for k, v in full.items() if k != "level"}
+    note = render_concept(concept).replace(
+        json.dumps(full, ensure_ascii=False), json.dumps(rubric, ensure_ascii=False)
+    )
+    with pytest.raises(ValidationError):
+        read_front(note)
