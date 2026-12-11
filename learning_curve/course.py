@@ -53,7 +53,7 @@ def split(root: Path) -> tuple[list[str], list[str]]:
     core: list[str] = []
     basics: list[str] = []
     for path in sorted((root / "docs" / "concepts").glob("*.md")):
-        level = read_front(path.read_text(encoding="utf-8"))[4]
+        level = read_front(path.read_text(encoding="utf-8"))[4].level.grade
         (basics if level < user else core).append(path.stem)
     return core, basics
 

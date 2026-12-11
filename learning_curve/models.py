@@ -124,6 +124,11 @@ class Rubric(Strict):
     centrality: Grade  # graded per category, side by side; at most two 3s per category
     level: Grade  # who already knows it: 0 beginner, 1 mid, 2 senior, 3 staff+
 
+    @property
+    def importance(self) -> int:
+        """Exposure times severity, 0-18: (usage + centrality) * gap_cost; see DESIGN.md §4."""
+        return (self.usage.grade + self.centrality.grade) * self.gap_cost.grade
+
 
 class Concept(Strict):
     """A concept, tradeoff or debug lesson learned during development; the input for quizzes."""
@@ -141,12 +146,6 @@ class Concept(Strict):
     misconception: NonEmpty | None = None
     tags: list[NonEmpty] = Field(default_factory=list)
     updates: Slug | None = None  # slug of the note this concept recurs in
-
-    @property
-    def importance(self) -> int:
-        """Exposure times severity, 0-18: (usage + centrality) * gap_cost; see DESIGN.md §4."""
-        r = self.rubric
-        return (r.usage.grade + r.centrality.grade) * r.gap_cost.grade
 
     @property
     def signals(self) -> set[str]:

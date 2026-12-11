@@ -15,7 +15,7 @@ def render_concept(concept: Concept) -> str:
         f"kind: {yaml_str(concept.kind)}",
         f"category: {yaml_str(concept.category)}",
         f"part: {yaml_str(concept.part)}",
-        f"importance: {concept.importance}",
+        f"importance: {concept.rubric.importance}",
         f"rubric: {json.dumps(concept.rubric.model_dump(), ensure_ascii=False)}",
         f"session_ids: [{', '.join(yaml_str(s) for s in concept.session_ids)}]",
         f"sources: {json.dumps([s.model_dump() for s in concept.sources])}",
@@ -42,10 +42,10 @@ def render_concept(concept: Concept) -> str:
     return "\n".join([*front, "", *body])
 
 
-def read_front(note: str) -> tuple[list[str], list[Source], str, str, int]:
-    """Return `session_ids`, `sources`, `category`, `part`, and `rubric.level` from
+def read_front(note: str) -> tuple[list[str], list[Source], str, str, Rubric]:
+    """Return `session_ids`, `sources`, `category`, `part`, and `rubric` from
     a note rendered by `render_concept`. Raises `ValueError` if a front-matter key is missing,
-    `ValidationError` if the rubric lacks `level."""
+    `ValidationError` if the rubric lacks `level`."""
     lines = note.split("---\n")[1].splitlines()
     front = {key: value for key, _, value in (line.partition(": ") for line in lines)}
     missing = {"session_ids", "sources", "rubric", "category", "part"} - front.keys()
@@ -58,7 +58,7 @@ def read_front(note: str) -> tuple[list[str], list[Source], str, str, int]:
         sources,
         json.loads(front["category"]),
         json.loads(front["part"]),
-        rubric.level.grade,
+        rubric,
     )
 
 

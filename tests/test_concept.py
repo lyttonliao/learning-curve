@@ -56,7 +56,7 @@ def test_read_front_round_trips() -> None:
         concept.sources,
         concept.category,
         concept.part,
-        concept.rubric.level.grade,
+        concept.rubric,
     )
     assert read_front(render_concept(concept)) == expected
 

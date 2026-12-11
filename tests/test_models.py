@@ -218,7 +218,7 @@ def test_concept_rejects(patch: dict[str, Any], loc: tuple[str, ...]) -> None:
         ((3, 0, 3), 0),
     ],
 )
-def test_concept_importance_is_exposure_times_severity(
+def test_rubric_importance_is_exposure_times_severity(
     grades: tuple[int, int, int], importance: int
 ) -> None:
     usage, gap_cost, centrality = grades
@@ -228,7 +228,9 @@ def test_concept_importance_is_exposure_times_severity(
         "centrality": {"reason": "r", "grade": centrality},
         "level": {"reason": "r", "grade": 3},
     }
-    assert Concept.model_validate({**CONCEPT_GOOD, "rubric": rubric}).importance == importance
+    assert (
+        Concept.model_validate({**CONCEPT_GOOD, "rubric": rubric}).rubric.importance == importance
+    )
 
 
 @pytest.mark.parametrize(
