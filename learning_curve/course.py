@@ -2,6 +2,7 @@
 
 import argparse
 import datetime as dt
+import itertools
 import json
 import re
 import shutil
@@ -10,6 +11,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from learning_curve.concept import read_front
+from learning_curve.models import PARTS
 
 _COURSE_DIR = ".course"
 _SESSION_ID = re.compile(r"[\w-]+")
@@ -31,10 +33,11 @@ def init(root: Path, level: str | None = None) -> None:
         (course / "config.json").write_text(json.dumps(config) + "\n", encoding="utf-8")
 
 
-def split(root: Path) -> tuple[list[str], list[str]]:
-    """Return note slugs for the course and for basics, each sorted.
+def outline(root: Path) -> list[tuple[str, str, str, bool]]:
+    """Return `(part, category, slug, checked)` per note, in course order.
 
-    Basics holds notes below the user's level: opt-in, never dropped.
+    Order: part as in PARTS, category by name, then importance and gap_cost (highest first),
+    then slug. A note below the user's level starts unchecked: opt-in, never dropped.
 
     Raises:
         FileNotFoundError: no `.course/config.json`; `init --level` writes it.
@@ -47,15 +50,15 @@ def split(root: Path) -> tuple[list[str], list[str]]:
     try:
         user = json.loads(config.read_text(encoding="utf-8"))["level"]
     except (ValueError, KeyError, TypeError):  # bad JSON, no key, non-object top level
-        user = -1  # not None: keeps `user` an int for the `level < user` below
+        user = -1  # not None: keeps `user` an int for the level comparison below
     if user not in range(len(LEVELS)):
         raise ValueError(f"{config} has no valid level; {hint}")
-    core: list[str] = []
-    basics: list[str] = []
-    for path in sorted((root / "docs" / "concepts").glob("*.md")):
-        level = read_front(path.read_text(encoding="utf-8"))[4].level.grade
-        (basics if level < user else core).append(path.stem)
-    return core, basics
+    rows = []
+    for path in (root / "docs" / "concepts").glob("*.md"):
+        _, _, category, part, rubric = read_front(path.read_text("utf-8"))
+        key = (PARTS.index(part), category, -rubric.importance, -rubric.gap_cost.grade, path.stem)
+        rows.append((key, (part, category, path.stem, rubric.level.grade >= user)))
+    return [row for _, row in sorted(rows)]
 
 
 def _queue_path(course: Path) -> Path:
@@ -193,8 +196,10 @@ def main(argv: Sequence[str]) -> None:
     elif args.command == "queue":
         print("\n".join(pending(args.root)))
     elif args.command == "list":
-        core, basics = split(args.root)
-        print("\n".join(["main:", *core, "", "basics:", *basics]))
+        for (part, category), notes in itertools.groupby(outline(args.root), lambda r: r[:2]):
+            print(f"{part} / {category}")
+            for _, _, slug, checked in notes:
+                print(f"  [{'x' if checked else ' '}] {slug}")
     else:
         done(args.root, args.ids)
 

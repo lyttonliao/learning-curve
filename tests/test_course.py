@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from learning_curve.concept import write_concept
-from learning_curve.course import done, init, main, pending, session_end, split
+from learning_curve.course import done, init, main, outline, pending, session_end
 from learning_curve.models import Concept
 from tests.test_models import CONCEPT_GOOD
 
@@ -182,24 +182,38 @@ def test_init_writes_level_only_when_given(tmp_path: Path) -> None:
     assert config == {"level": 2}
 
 
-def test_split_routes_notes_below_user_level_to_basics(tmp_path: Path) -> None:
+def test_outline_orders_notes_and_unchecks_below_level(tmp_path: Path) -> None:
     init(tmp_path, "mid")
-    for title, grade in (("Easy", 0), ("Mid", 1), ("Hard", 2)):
-        rubric = {**CONCEPT_GOOD["rubric"], "level": {"reason": "r", "grade": grade}}
-        concept = Concept.model_validate({**CONCEPT_GOOD, "title": title, "rubric": rubric})
-        write_concept(concept, tmp_path)
-    assert split(tmp_path) == (["hard", "mid"], ["easy"])
+    notes = [  # title, part, category, (usage, gap_cost, centrality, level)
+        ("Tool", "tools", "A", (1, 1, 1, 1)),
+        ("Low", "fundamentals", "B", (1, 1, 1, 1)),  # importance 2, gap_cost 1
+        ("Severe", "fundamentals", "B", (1, 2, 0, 1)),  # importance 2, gap_cost 2
+        ("High", "fundamentals", "B", (3, 3, 3, 1)),  # importance 10
+        ("Easy", "fundamentals", "A", (1, 1, 1, 0)),  # below mid
+    ]
+    for title, part, category, grades in notes:
+        dims = ("usage", "gap_cost", "centrality", "level")
+        rubric = {d: {"reason": "r", "grade": g} for d, g in zip(dims, grades, strict=True)}
+        payload = {**CONCEPT_GOOD, "title": title, "part": part, "category": category}
+        write_concept(Concept.model_validate({**payload, "rubric": rubric}), tmp_path)
+    assert outline(tmp_path) == [
+        ("fundamentals", "A", "easy", False),
+        ("fundamentals", "B", "high", True),
+        ("fundamentals", "B", "severe", True),
+        ("fundamentals", "B", "low", True),
+        ("tools", "A", "tool", True),
+    ]
 
 
-def test_split_without_config_hints_at_init(tmp_path: Path) -> None:
+def test_outline_without_config_hints_at_init(tmp_path: Path) -> None:
     init(tmp_path)
     with pytest.raises(FileNotFoundError, match="init --level"):
-        split(tmp_path)
+        outline(tmp_path)
 
 
 @pytest.mark.parametrize("text", ["{", "{}", "[]", '{"level": "senior"}', '{"level": 7}'])
-def test_split_rejects_malformed_config(tmp_path: Path, text: str) -> None:
+def test_outline_rejects_malformed_config(tmp_path: Path, text: str) -> None:
     init(tmp_path)
     (tmp_path / ".course" / "config.json").write_text(text, encoding="utf-8")
     with pytest.raises(ValueError, match="init --level"):
-        split(tmp_path)
+        outline(tmp_path)

@@ -2,7 +2,7 @@
 
 import datetime as dt
 import re
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Self, get_args
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, model_validator
 
@@ -130,6 +130,10 @@ class Rubric(Strict):
         return (self.usage.grade + self.centrality.grade) * self.gap_cost.grade
 
 
+Part = Literal["fundamentals", "tools", "project"]
+PARTS: tuple[Part, ...] = get_args(Part)  # course order
+
+
 class Concept(Strict):
     """A concept, tradeoff or debug lesson learned during development; the input for quizzes."""
 
@@ -138,7 +142,7 @@ class Concept(Strict):
     explanation: Annotated[str, Field(min_length=1, max_length=600)]
     why_it_came_up: NonEmpty
     category: NonEmpty  # plain-language topic the user reviews and picks; shared across sessions
-    part: Literal["fundamentals", "tools", "project"]  # what the lesson transfers to
+    part: Part  # what the lesson transfers to
     rubric: Rubric
     session_ids: Annotated[list[NonEmpty], Field(min_length=1)]  # a concept can recur
     sources: Annotated[list[Source], Field(min_length=1)]
