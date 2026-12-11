@@ -32,7 +32,7 @@ def test_init_creates_dirs_and_gitignore_and_is_rerunnable(tmp_path: Path) -> No
     assert (tmp_path / ".course" / "staged").is_dir()
     assert (
         tmp_path / ".course" / ".gitignore"
-    ).read_text() == "transcripts/\nstaged/\nconfig.json\n"
+    ).read_text() == "transcripts/\nstaged/\nconfig.json\nselection.json\n"
 
 
 def test_session_end_copies_transcript_and_queues(tmp_path: Path) -> None:
@@ -217,3 +217,15 @@ def test_outline_rejects_malformed_config(tmp_path: Path, text: str) -> None:
     (tmp_path / ".course" / "config.json").write_text(text, encoding="utf-8")
     with pytest.raises(ValueError, match="init --level"):
         outline(tmp_path)
+
+
+def test_outline_applies_explicit_picks_over_level_default(tmp_path: Path) -> None:
+    init(tmp_path, "mid")
+    for title, level in (("Easy", 0), ("Hard", 2)):
+        rubric = {**CONCEPT_GOOD["rubric"], "level": {"reason": "r", "grade": level}}
+        concept = Concept.model_validate({**CONCEPT_GOOD, "title": title, "rubric": rubric})
+        write_concept(concept, tmp_path)
+    picks = {"checked": ["easy"], "unchecked": ["hard"]}
+    (tmp_path / ".course" / "selection.json").write_text(json.dumps(picks), encoding="utf-8")
+    rows = [(slug, checked) for _, _, slug, checked in outline(tmp_path)]
+    assert rows == [("easy", True), ("hard", False)]

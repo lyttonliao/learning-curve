@@ -20,17 +20,26 @@ LEVELS = ("beginner", "mid", "senior", "staff")  # position is the rubric level 
 
 def init(root: Path, level: str | None = None) -> None:
     """Opt `root` in to capture. Transcripts and staged payloads may hold secrets, and the
-    level in config.json is per reader: all gitignored.
+    level in config.json and picks in selection.json are per reader: all gitignored.
 
     Safe to re-run; `level` (one of LEVELS) is written only when given.
     """
     course = root / _COURSE_DIR
     (course / "transcripts").mkdir(parents=True, exist_ok=True)
     (course / "staged").mkdir(exist_ok=True)
-    (course / ".gitignore").write_text("transcripts/\nstaged/\nconfig.json\n", encoding="utf-8")
+    (course / ".gitignore").write_text(
+        "transcripts/\nstaged/\nconfig.json\nselection.json\n", encoding="utf-8"
+    )
     if level is not None:
         config = {"level": LEVELS.index(level)}
         (course / "config.json").write_text(json.dumps(config) + "\n", encoding="utf-8")
+
+
+def _picks(course: Path) -> dict[str, set[str]]:
+    """Return the reader's explicit picks, which beat the level default; no file, no picks."""
+    path = course / "selection.json"
+    data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    return {key: set(data.get(key, [])) for key in ("checked", "unchecked")}
 
 
 def outline(root: Path) -> list[tuple[str, str, str, bool]]:
@@ -54,10 +63,13 @@ def outline(root: Path) -> list[tuple[str, str, str, bool]]:
     if user not in range(len(LEVELS)):
         raise ValueError(f"{config} has no valid level; {hint}")
     rows = []
+    picks = _picks(root / _COURSE_DIR)
     for path in (root / "docs" / "concepts").glob("*.md"):
         _, _, category, part, rubric = read_front(path.read_text("utf-8"))
         key = (PARTS.index(part), category, -rubric.importance, -rubric.gap_cost.grade, path.stem)
-        rows.append((key, (part, category, path.stem, rubric.level.grade >= user)))
+        default = rubric.level.grade >= user
+        checked = path.stem in picks["checked"] or (default and path.stem not in picks["unchecked"])
+        rows.append((key, (part, category, path.stem, checked)))
     return [row for _, row in sorted(rows)]
 
 
