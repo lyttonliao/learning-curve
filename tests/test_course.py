@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from learning_curve.concept import write_concept
-from learning_curve.course import done, init, main, outline, pending, session_end
+from learning_curve.course import done, init, main, outline, pending, pick, session_end
 from learning_curve.models import Concept
 from tests.test_models import CONCEPT_GOOD
 
@@ -229,3 +229,19 @@ def test_outline_applies_explicit_picks_over_level_default(tmp_path: Path) -> No
     (tmp_path / ".course" / "selection.json").write_text(json.dumps(picks), encoding="utf-8")
     rows = [(slug, checked) for _, _, slug, checked in outline(tmp_path)]
     assert rows == [("easy", True), ("hard", False)]
+
+
+def test_pick_moves_a_slug_between_lists(tmp_path: Path) -> None:
+    init(tmp_path, "mid")
+    concept = Concept.model_validate({**CONCEPT_GOOD, "title": "Hard"})
+    write_concept(concept, tmp_path)
+    pick(tmp_path, ["hard"], checked=True)
+    pick(tmp_path, ["hard"], checked=False)
+    data = json.loads((tmp_path / ".course" / "selection.json").read_text(encoding="utf-8"))
+    assert data == {"checked": [], "unchecked": ["hard"]}
+
+
+def test_pick_rejects_unknown_slug(tmp_path: Path) -> None:
+    init(tmp_path)
+    with pytest.raises(ValueError, match="no note named typo"):
+        pick(tmp_path, ["typo"], checked=True)

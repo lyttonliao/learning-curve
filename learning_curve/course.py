@@ -73,6 +73,25 @@ def outline(root: Path) -> list[tuple[str, str, str, bool]]:
     return [row for _, row in sorted(rows)]
 
 
+def pick(root: Path, slugs: Sequence[str], checked: bool) -> None:
+    """Record explicit picks; a slug leaves the opposite list, so the two stay disjoint.
+
+    Raises:
+        ValueError: a slug names no note, so the pick would silently do nothing.
+    """
+    known = {path.stem for path in (root / "docs" / "concepts").glob("*.md")}
+    unknown = set(slugs) - known
+    if unknown:
+        raise ValueError(f"no note named {', '.join(sorted(unknown))}")
+    course = root / _COURSE_DIR
+    picks = _picks(course)
+    add, drop = ("checked", "unchecked") if checked else ("unchecked", "checked")
+    picks[add] |= set(slugs)
+    picks[drop] -= set(slugs)
+    data = {key: sorted(values) for key, values in picks.items()}
+    (course / "selection.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
 def _queue_path(course: Path) -> Path:
     return course / "staged" / "queue.jsonl"
 
@@ -178,7 +197,7 @@ def session_end(payload: dict[str, str]) -> None:
 
 
 def main(argv: Sequence[str]) -> None:
-    """Run one subcommand: `init`, `session-end`, `queue`, `done` or `list`.
+    """Run one subcommand: `init`, `session-end`, `queue`, `done`, `list`, `check` or `uncheck`.
 
     `session-end` never raises, so a broken hook cannot disturb session exit. Other failures
     raise and set the exit code.
@@ -190,7 +209,9 @@ def main(argv: Sequence[str]) -> None:
     sub.add_parser("session-end", help="SessionEnd hook; reads hook JSON on stdin")
     sub.add_parser("queue")
     sub.add_parser("done").add_argument("ids", nargs="+")
-    sub.add_parser("list", help="notes for the main course, then basics")
+    sub.add_parser("list", help="notes by part and category; [ ] = below your level")
+    sub.add_parser("check", help="always include these notes").add_argument("slugs", nargs="+")
+    sub.add_parser("uncheck", help="always leave these out").add_argument("slugs", nargs="+")
     args = parser.parse_args(argv)
 
     if args.command == "session-end":
@@ -212,6 +233,8 @@ def main(argv: Sequence[str]) -> None:
             print(f"{part} / {category}")
             for _, _, slug, checked in notes:
                 print(f"  [{'x' if checked else ' '}] {slug}")
+    elif args.command in ("check", "uncheck"):
+        pick(args.root, args.slugs, checked=args.command == "check")
     else:
         done(args.root, args.ids)
 
