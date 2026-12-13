@@ -16,6 +16,7 @@ def main(argv: Sequence[str]) -> int:
     """Write a JSON list of Concepts (file or stdin) from session `--session`; print each path.
 
     With `--check`, runs every check and prints the paths it would write, writing nothing.
+    All checks run before any write, so one bad concept writes no notes.
 
     Returns 0 on success, 1 with JSON errors on bad input or a failed write.
     """

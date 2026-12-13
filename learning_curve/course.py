@@ -47,6 +47,7 @@ def outline(root: Path) -> list[tuple[str, str, str, bool]]:
 
     Order: part as in PARTS, category by name, then importance and gap_cost (highest first),
     then slug. A note below the user's level starts unchecked: opt-in, never dropped.
+    An explicit pick in `selection.json` beats the level default.
 
     Raises:
         FileNotFoundError: no `.course/config.json`; `init --level` writes it.
@@ -66,6 +67,7 @@ def outline(root: Path) -> list[tuple[str, str, str, bool]]:
     picks = _picks(root / _COURSE_DIR)
     for path in (root / "docs" / "concepts").glob("*.md"):
         _, _, category, part, rubric = read_front(path.read_text("utf-8"))
+        # negated: highest importance, then gap_cost, sorts first
         key = (PARTS.index(part), category, -rubric.importance, -rubric.gap_cost.grade, path.stem)
         default = rubric.level.grade >= user
         checked = path.stem in picks["checked"] or (default and path.stem not in picks["unchecked"])
@@ -229,6 +231,7 @@ def main(argv: Sequence[str]) -> None:
     elif args.command == "queue":
         print("\n".join(pending(args.root)))
     elif args.command == "list":
+        # groupby needs adjacent keys; outline sorts by part, category
         for (part, category), notes in itertools.groupby(outline(args.root), lambda r: r[:2]):
             print(f"{part} / {category}")
             for _, _, slug, checked in notes:

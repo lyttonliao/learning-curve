@@ -9,6 +9,7 @@ from typing import Any
 _NOISE_PREFIXES = ("<command-name>", "<local-command")  # harness wrappers, not typed by anyone
 _MAX_ENTRY = 8000  # guards against pasted logs; no real entry has exceeded 7,500 chars
 _REMINDER = re.compile(r"<system-reminder>.*?</system-reminder>", re.DOTALL)
+# anchored to entry starts, so "L5 user: " quoted inside a message is not a ref
 _MARKER = re.compile(r"(?:^|\n\n)L(\d+) (?:user|assistant): ")
 
 

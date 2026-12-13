@@ -47,6 +47,7 @@ def read_front(note: str) -> tuple[list[str], list[Source], str, str, Rubric]:
     a note rendered by `render_concept`. Raises `ValueError` if a front-matter key is missing,
     `ValidationError` if the rubric lacks `level`."""
     lines = note.split("---\n")[1].splitlines()
+    # every value was written as JSON by render_concept, so json.loads parses it; no YAML parser
     front = {key: value for key, _, value in (line.partition(": ") for line in lines)}
     missing = {"session_ids", "sources", "rubric", "category", "part"} - front.keys()
     if missing:
@@ -95,6 +96,7 @@ def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
             raise ValueError(f"update to {concept.updates!r} would drop its {section[3:]}")
     merged = concept.model_copy(
         update={
+            # list, not set: keeps citation order, old refs first
             "session_ids": [*sessions, *(s for s in concept.session_ids if s not in sessions)],
             "sources": [*sources, *(s for s in concept.sources if s not in sources)],
         }
@@ -106,7 +108,8 @@ def write_concept(concept: Concept, root: Path) -> Path:
     """Write `concept` to `<root>/docs/concepts/<slug>.md` and return the path.
 
     A new concept never overwrites a note. A concept with `updates` rewrites the note, keeping
-    its `session_ids` and `sources`. Raises as `plan_concept` does.
+    its `session_ids` and `sources`. Every other field, rubric included, comes from the new
+    concept. Raises as `plan_concept` does.
     """
     path, text = plan_concept(concept, root)
     path.parent.mkdir(parents=True, exist_ok=True)

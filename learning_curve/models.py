@@ -65,7 +65,7 @@ class Source(Strict):
         """
         if not info.context or self.kind != "transcript":
             return self
-        session, lines = self.ref.split(":L")
+        session, lines = self.ref.split(":L")  # safe: check_ref_matches_kind already ran
         valid = info.context["markers"].get(session, set())
         for n in lines.split("-"):
             if int(n) not in valid:
