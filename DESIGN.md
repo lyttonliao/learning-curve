@@ -310,6 +310,19 @@ Deferred: chunking the digest. The largest measured digest is 65,627 chars, whic
 | 4 — Spaced review | 1/3/7/21-day scheduler, frequency config | — |
 | 5 — HTML site | Static site from the Markdown course | — |
 
+### Phase 1 plan (2026-12-13)
+
+**1a — Code lessons** (ADR 0072, open question 21). Each step ends with the gate green and its own commit.
+
+1. **`code` source kind.** `Source.kind` gains `code`, ref `<sha>:<path>:L<n>[-<m>]`: pinned to a commit like a GitHub permalink, so edits never make it drift; the cost is a longer ref that shows old code. `session_ids` becomes optional; a note with a transcript source must still list its session. Done: model, committed schema and tests updated.
+2. **Code-ref check.** `notes --code` alternative to `--session`: the cited path exists at that commit (`git show <sha>:<path>`) and the line range fits inside it, the code twin of the transcript `markers` context. Done: a bad path or out-of-range line is rejected before any write.
+3. **Code digest.** `learning_curve.code` prints the file tree plus line-numbered key files (entry points as in §4 `usage`, test suite included), chunked past about 100,000 chars. Done: this repo's digest fits the budget and every line it shows is citable.
+4. **Skill.** `skills/code-lessons/SKILL.md`: no `misconception` (code never shows the dev's mistake); rationale only where a commit message gives it; existing slugs passed in so recurrences go through `updates`. Done: its output passes `notes --check`.
+5. **Live run + eval gate.** Run on this repo; the dev marks each note real lesson, duplicate, or invented rationale. Done: precision (share of notes kept) recorded here.
+6. **Drift review on code change.** Code gathers the facts, the model judges, as in step 7 of the revised plan. Code lists notes whose cited file changed since the ref's commit (`git diff --quiet <sha> HEAD -- <path>` fails) with that diff; the model decides per note: lesson unchanged (re-cite at `HEAD`), lesson changed (rewrite via `updates`), or lesson gone (flag for the dev). Whether a diff changes a concept is a judgment call, not a text check. Done: a renamed function, a changed tradeoff and a deleted feature each get the right verdict on this repo.
+
+**1b — Later:** chapter detection (eval gate in the table above), git-history backfill with `inferred` ADRs (open question 8), `revisited` links. Planned once 1a ships.
+
 ## 11. Open questions
 
 Gaps noticed while writing this. Not decided.
