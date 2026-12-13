@@ -116,6 +116,8 @@ def test_bad_payload_rejected(patch: dict[str, Any], loc: tuple[int | str, ...],
         ("inferred", "A1b2c3d"),
         ("inferred", "a1b2 e4f5a6b"),
         ("commit", "4b86f14"),
+        ("code", "4b86f14:learning_curve/models.py:L12"),
+        ("code", "4b86f14:README.md:L3-9"),
     ],
 )
 def test_source_good_refs(kind: str, ref: str) -> None:
@@ -134,6 +136,10 @@ def test_source_good_refs(kind: str, ref: str) -> None:
         ("inferred", "hello"),
         ("inferred", "a1b2,e4f5"),
         ("commit", "hello"),
+        ("code", "learning_curve/models.py:L12"),
+        ("code", "4b86:models.py:L12"),
+        ("code", "4b86f14:models.py"),
+        ("code", "4b86f14:my file.py:L12"),
     ],
 )
 def test_source_bad_refs(kind: str, ref: str) -> None:
@@ -141,9 +147,12 @@ def test_source_bad_refs(kind: str, ref: str) -> None:
         Source.model_validate({"kind": kind, "ref": ref})
 
 
-def test_source_reversed_range_rejected() -> None:
+@pytest.mark.parametrize(
+    ("kind", "ref"), [("transcript", "abc:L30-12"), ("code", "4b86f14:models.py:L30-12")]
+)
+def test_source_reversed_range_rejected(kind: str, ref: str) -> None:
     with pytest.raises(ValidationError, match="reversed"):
-        Source.model_validate({"kind": "transcript", "ref": "abc:L30-12"})
+        Source.model_validate({"kind": kind, "ref": ref})
 
 
 def test_source_unknown_kind_rejected() -> None:
@@ -197,7 +206,7 @@ def test_concept_round_trips() -> None:
         ({"category": "  "}, ("category",)),
         ({"part": "misc"}, ("part",)),
         ({"sources": []}, ("sources",)),
-        ({"session_ids": []}, ("session_ids",)),
+        ({"session_ids": []}, ()),  # a transcript source needs its session
         ({"explanation": "x" * 601}, ("explanation",)),
         ({"updates": "../secrets"}, ("updates",)),
         ({"updates": "Lazy-Regex"}, ("updates",)),
@@ -255,6 +264,12 @@ def test_concept_signals(patch: dict[str, Any], signals: set[str]) -> None:
 
 
 MARKERS = {"markers": {"abc-123": {40, 48}}}
+
+
+def test_concept_code_only_needs_no_session() -> None:
+    code = [{"kind": "code", "ref": "4b86f14:learning_curve/models.py:L12"}]
+    concept = Concept.model_validate({**CONCEPT_GOOD, "session_ids": [], "sources": code})
+    assert concept.session_ids == []
 
 
 def test_concept_rejects_ref_from_another_session() -> None:

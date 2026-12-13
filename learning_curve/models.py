@@ -19,10 +19,12 @@ Status = (
     Literal["provisional", "accepted"] | Annotated[str, Field(pattern=r"^superseded-by-\d{4}$")]
 )
 
-# Full-match patterns per source kind. Transcript groups: 1 = start line, 2 = end line or None.
+# Full-match patterns per source kind. Line-range kinds name groups `start` and `end` (or None).
 _SHAS = re.compile(r"[0-9a-fA-F]{4,40}(?:\s+[0-9a-fA-F]{4,40})*")
 _REF_PATTERNS: dict[str, re.Pattern[str]] = {
-    "transcript": re.compile(r"[\w-]+:L(\d+)(?:-(\d+))?"),
+    "transcript": re.compile(r"[\w-]+:L(?P<start>\d+)(?:-(?P<end>\d+))?"),
+    # shortcut: no spaces or colons in paths; upgrade if this repo ever has one.
+    "code": re.compile(r"[0-9a-fA-F]{7,40}:[^:\s]+:L(?P<start>\d+)(?:-(?P<end>\d+))?"),
     "pr": re.compile(r"#\d+|https?://\S+"),
     "commit": _SHAS,
     "inferred": _SHAS,
@@ -39,11 +41,12 @@ class Option(Strict):
 class Source(Strict):
     """Evidence for a record.
 
-    `ref` format depends on `kind`: `<session_id>:L<n>[-<m>]` for a transcript, `#42` or a URL
-    for a pull request, one or more commit SHAs for a commit or when inferred from history.
+    `ref` format depends on `kind`: `<session_id>:L<n>[-<m>]` for a transcript,
+    `<sha>:<path>:L<n>[-<m>]` for code, `#42` or a URL for a pull request, one or more commit
+    SHAs for a commit or when inferred from history.
     """
 
-    kind: Literal["transcript", "pr", "commit", "inferred"]
+    kind: Literal["transcript", "code", "pr", "commit", "inferred"]
     ref: NonEmpty
 
     @model_validator(mode="after")
@@ -52,7 +55,8 @@ class Source(Strict):
         match = _REF_PATTERNS[self.kind].fullmatch(self.ref)
         if not match:
             raise ValueError(f"ref {self.ref!r} is not a valid {self.kind} ref")
-        if self.kind == "transcript" and match[2] and int(match[2]) < int(match[1]):
+        end = match.groupdict().get("end")  # {} for kinds without line ranges
+        if end and int(end) < int(match["start"]):
             raise ValueError(f"ref {self.ref!r} has its line range reversed")
         return self
 
@@ -144,7 +148,7 @@ class Concept(Strict):
     category: NonEmpty  # plain-language topic the user reviews and picks; shared across sessions
     part: Part  # what the lesson transfers to
     rubric: Rubric
-    session_ids: Annotated[list[NonEmpty], Field(min_length=1)]  # a concept can recur
+    session_ids: list[NonEmpty] = Field(default_factory=list)  # empty for code-only notes
     sources: Annotated[list[Source], Field(min_length=1)]
     alternatives: list[Option] = Field(default_factory=list)
     misconception: NonEmpty | None = None
