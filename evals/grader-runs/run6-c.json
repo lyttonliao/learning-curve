@@ -1,0 +1,1005 @@
+{
+ "grades": [
+  {
+   "id": 1,
+   "level": {
+    "reason": "Evaluation methodology, learned designing grading or measurement across systems.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 2,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 3,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 4,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 5,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 6,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 7,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 8,
+   "level": {
+    "reason": "Evaluation methodology, learned designing grading or measurement across systems.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 9,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 10,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 11,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 12,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 13,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 14,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 15,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 16,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 17,
+   "level": {
+    "reason": "Evaluation methodology, learned designing grading or measurement across systems.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 18,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 19,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 20,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 21,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 22,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 23,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 24,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 25,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 26,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 27,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 28,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 29,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 30,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 31,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 32,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 33,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 34,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 35,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 36,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 37,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 38,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 39,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 40,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 41,
+   "level": {
+    "reason": "Evaluation methodology, learned designing grading or measurement across systems.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 42,
+   "level": {
+    "reason": "Evaluation methodology, learned designing grading or measurement across systems.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 43,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 44,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 45,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 46,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 47,
+   "level": {
+    "reason": "Evaluation methodology, learned designing grading or measurement across systems.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 48,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 49,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 50,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 51,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 52,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 53,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 54,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 55,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 56,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 57,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 58,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 59,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 60,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 61,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 62,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 63,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 64,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 65,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 66,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 67,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 68,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 69,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 70,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 71,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 72,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 73,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 74,
+   "level": {
+    "reason": "Evaluation methodology, learned designing grading or measurement across systems.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 75,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 76,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 77,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 78,
+   "level": {
+    "reason": "Evaluation methodology, learned designing grading or measurement across systems.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 79,
+   "level": {
+    "reason": "Evaluation methodology, learned designing grading or measurement across systems.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 80,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 81,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 82,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 83,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 84,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 85,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 86,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 87,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 88,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 89,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 90,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 91,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 92,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 93,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 94,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 95,
+   "level": {
+    "reason": "Evaluation methodology, learned designing grading or measurement across systems.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 96,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 97,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 98,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 99,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 100,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 101,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 102,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 103,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 104,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 105,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 106,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 107,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 108,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 109,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 110,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 111,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 112,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 113,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 114,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 115,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 116,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 117,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 118,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 119,
+   "level": {
+    "reason": "Evaluation methodology, learned designing grading or measurement across systems.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 120,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 121,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 122,
+   "level": {
+    "reason": "Evaluation methodology, learned designing grading or measurement across systems.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 123,
+   "level": {
+    "reason": "Evaluation methodology, learned designing grading or measurement across systems.",
+    "grade": 3
+   }
+  },
+  {
+   "id": 124,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 125,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 126,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 127,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 128,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 129,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 130,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 131,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 132,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 133,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 134,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 135,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 136,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 137,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 138,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 139,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  },
+  {
+   "id": 140,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 141,
+   "level": {
+    "reason": "Taught early; beginner-level basic.",
+    "grade": 0
+   }
+  },
+  {
+   "id": 142,
+   "level": {
+    "reason": "Learned owning a system: failure modes, data safety, or pipeline design tradeoffs.",
+    "grade": 2
+   }
+  },
+  {
+   "id": 143,
+   "level": {
+    "reason": "Learned shipping features over 1-3 years, or a tool gotcha experience does not reliably teach.",
+    "grade": 1
+   }
+  }
+ ]
+}

@@ -1,0 +1,121 @@
+import json
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from learning_curve.concept import read_front, render_concept, write_concept
+from learning_curve.models import Concept
+from tests.test_models import CONCEPT_GOOD
+
+AGAIN = {
+    **CONCEPT_GOOD,
+    "session_ids": ["def-456"],
+    "sources": [{"kind": "transcript", "ref": "def-456:L7"}],
+    "updates": "lazy-versus-greedy-regex",
+}
+
+
+def test_render_concept() -> None:
+    out = render_concept(Concept.model_validate(CONCEPT_GOOD))
+    assert out.startswith(
+        '---\ntitle: "Lazy versus greedy regex"\nkind: "concept"\n'
+        'category: "Parsing transcripts"\npart: "fundamentals"\nimportance: 6\n'
+    )
+    assert 'session_ids: ["abc-123"]\n' in out
+    assert 'sources: [{"kind": "transcript", "ref": "abc-123:L40-48"}]' in out
+    assert "## Misconception" in out
+    assert "## Alternatives" not in out
+
+
+def test_render_concept_lists_alternatives() -> None:
+    payload = {
+        **CONCEPT_GOOD,
+        "alternatives": [{"name": "greedy", "summary": "runs to the last tag"}],
+    }
+    assert "- **greedy**: runs to the last tag" in render_concept(Concept.model_validate(payload))
+
+
+def test_write_concept_creates_note(tmp_path: Path) -> None:
+    path = write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
+    assert path == tmp_path / "docs" / "concepts" / "lazy-versus-greedy-regex.md"
+    assert path.read_text(encoding="utf-8").startswith("---\ntitle:")
+
+
+def test_write_concept_refuses_to_overwrite(tmp_path: Path) -> None:
+    concept = Concept.model_validate(CONCEPT_GOOD)
+    write_concept(concept, tmp_path)
+    with pytest.raises(FileExistsError):
+        write_concept(concept, tmp_path)
+
+
+def test_read_front_round_trips() -> None:
+    concept = Concept.model_validate(CONCEPT_GOOD)
+    expected = (
+        concept.session_ids,
+        concept.sources,
+        concept.category,
+        concept.part,
+        concept.rubric,
+    )
+    assert read_front(render_concept(concept)) == expected
+
+
+def test_write_concept_update_merges_sessions_and_sources(tmp_path: Path) -> None:
+    path = write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
+    assert write_concept(Concept.model_validate(AGAIN), tmp_path) == path
+    sessions, sources, _, _, _ = read_front(path.read_text(encoding="utf-8"))
+    assert sessions == ["abc-123", "def-456"]
+    assert [s.ref for s in sources] == ["abc-123:L40-48", "def-456:L7"]
+
+
+def test_write_concept_update_needs_existing_note(tmp_path: Path) -> None:
+    concept = Concept.model_validate(AGAIN)
+    with pytest.raises(FileNotFoundError):
+        write_concept(concept, tmp_path)
+
+
+def test_write_concept_update_keeps_misconception(tmp_path: Path) -> None:
+    write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
+    concept = Concept.model_validate({**AGAIN, "misconception": None})
+    with pytest.raises(ValueError, match="Misconception"):
+        write_concept(concept, tmp_path)
+
+
+def test_write_concept_update_keeps_category(tmp_path: Path) -> None:
+    write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
+    concept = Concept.model_validate({**AGAIN, "category": "Python regex"})
+    with pytest.raises(ValueError, match="category"):
+        write_concept(concept, tmp_path)
+
+
+def test_render_concept_stores_rubric() -> None:
+    out = render_concept(Concept.model_validate(CONCEPT_GOOD))
+    line = next(x for x in out.splitlines() if x.startswith("rubric:"))
+    assert json.loads(line.removeprefix("rubric: ")) == CONCEPT_GOOD["rubric"]
+
+
+def test_write_concept_update_keeps_part(tmp_path: Path) -> None:
+    write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
+    concept = Concept.model_validate({**AGAIN, "part": "tools"})
+    with pytest.raises(ValueError, match="part"):
+        write_concept(concept, tmp_path)
+
+
+def test_read_front_requires_level() -> None:
+    concept = Concept.model_validate(CONCEPT_GOOD)
+    full = concept.rubric.model_dump()
+    rubric = {k: v for k, v in full.items() if k != "level"}
+    note = render_concept(concept).replace(
+        json.dumps(full, ensure_ascii=False), json.dumps(rubric, ensure_ascii=False)
+    )
+    with pytest.raises(ValidationError):
+        read_front(note)
+
+
+@pytest.mark.parametrize("key", ["category", "part"])
+def test_read_front_names_missing_key(key: str) -> None:
+    note = render_concept(Concept.model_validate(CONCEPT_GOOD))
+    note = "\n".join(x for x in note.splitlines() if not x.startswith(f"{key}: "))
+    with pytest.raises(ValueError, match=key):
+        read_front(note)

@@ -1,0 +1,247 @@
+import io
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from learning_curve.concept import write_concept
+from learning_curve.course import done, init, main, outline, pending, pick, session_end
+from learning_curve.models import Concept
+from tests.test_models import CONCEPT_GOOD
+
+
+def make_session(
+    root: Path, session_id: str = "s1", text: str = '{"timestamp": "2026-11-18T09:00:00.000Z"}\n'
+) -> dict[str, str]:
+    """Write a fake transcript outside `root` and return the matching hook payload."""
+    transcript = root.parent / f"{root.name}-src.jsonl"
+    transcript.write_text(text, encoding="utf-8")
+    return {"session_id": session_id, "transcript_path": str(transcript), "cwd": str(root)}
+
+
+def queue_lines(root: Path) -> list[dict[str, str]]:
+    text = (root / ".course" / "staged" / "queue.jsonl").read_text(encoding="utf-8")
+    return [json.loads(line) for line in text.splitlines()]
+
+
+def test_init_creates_dirs_and_gitignore_and_is_rerunnable(tmp_path: Path) -> None:
+    init(tmp_path)
+    init(tmp_path)
+    assert (tmp_path / ".course" / "transcripts").is_dir()
+    assert (tmp_path / ".course" / "staged").is_dir()
+    assert (
+        tmp_path / ".course" / ".gitignore"
+    ).read_text() == "transcripts/\nstaged/\nconfig.json\nselection.json\n"
+
+
+def test_session_end_copies_transcript_and_queues(tmp_path: Path) -> None:
+    init(tmp_path)
+    session_end(make_session(tmp_path, "s1", "line\n"))
+    copy = tmp_path / ".course" / "transcripts" / "s1.jsonl"
+    assert copy.read_text() == "line\n"
+    [entry] = queue_lines(tmp_path)
+    assert entry["session_id"] == "s1"
+    assert entry["ended_at"]
+
+
+def test_resumed_session_recopies_but_keeps_one_queue_entry(tmp_path: Path) -> None:
+    init(tmp_path)
+    session_end(make_session(tmp_path, "s1", "short\n"))
+    session_end(make_session(tmp_path, "s1", "short\nlonger\n"))
+    copy = tmp_path / ".course" / "transcripts" / "s1.jsonl"
+    assert copy.read_text() == "short\nlonger\n"
+    assert len(queue_lines(tmp_path)) == 1
+
+
+def test_opted_out_project_is_untouched(tmp_path: Path) -> None:
+    session_end(make_session(tmp_path))
+    assert not (tmp_path / ".course").exists()
+
+
+@pytest.mark.parametrize("session_id", ["../evil", "a/b", "", "a b"])
+def test_bad_session_id_is_rejected_before_any_write(tmp_path: Path, session_id: str) -> None:
+    init(tmp_path)
+    payload = make_session(tmp_path, session_id)
+    with pytest.raises(ValueError, match="bad session_id"):
+        session_end(payload)
+    assert list((tmp_path / ".course" / "transcripts").iterdir()) == []
+
+
+def test_pending_lists_in_order_and_is_empty_without_a_queue(tmp_path: Path) -> None:
+    init(tmp_path)
+    assert pending(tmp_path) == []
+    for sid in ("b", "a", "c"):
+        session_end(make_session(tmp_path, sid))
+    assert pending(tmp_path) == ["b", "a", "c"]
+
+
+def test_pending_orders_by_session_start_not_queue_order(tmp_path: Path) -> None:
+    init(tmp_path)
+    for sid, stamp in (("late", "2026-11-20T10:00:00.000Z"), ("early", "2026-11-18T09:00:00.000Z")):
+        session_end(
+            make_session(tmp_path, sid, f'{{"type": "mode"}}\n{{"timestamp": "{stamp}"}}\n')
+        )
+    assert pending(tmp_path) == ["early", "late"]
+
+
+@pytest.mark.parametrize(
+    ("text", "match"),
+    [('{"type": "mode"}\n', "no timestamp"), ('{"timestamp": "yesterday"}\n', "yesterday")],
+)
+def test_pending_fails_on_an_unreadable_start_time(tmp_path: Path, text: str, match: str) -> None:
+    init(tmp_path)
+    session_end(make_session(tmp_path, "s1", text))
+    with pytest.raises(ValueError, match=match):
+        pending(tmp_path)
+
+
+def test_pending_fails_on_a_missing_transcript(tmp_path: Path) -> None:
+    init(tmp_path)
+    session_end(make_session(tmp_path, "s1"))
+    (tmp_path / ".course" / "transcripts" / "s1.jsonl").unlink()
+    with pytest.raises(FileNotFoundError):
+        pending(tmp_path)
+
+
+def test_done_removes_only_the_given_ids(tmp_path: Path) -> None:
+    init(tmp_path)
+    for sid in ("a", "b", "c"):
+        session_end(make_session(tmp_path, sid))
+    done(tmp_path, ["a", "c", "unknown"])
+    assert pending(tmp_path) == ["b"]
+
+
+def test_done_on_a_missing_queue_does_not_crash(tmp_path: Path) -> None:
+    init(tmp_path)
+    done(tmp_path, ["a"])
+    assert pending(tmp_path) == []
+
+
+def test_done_without_init_does_not_crash(tmp_path: Path) -> None:
+    done(tmp_path, ["a"])
+    assert not (tmp_path / ".course").exists()
+
+
+def test_corrupt_queue_line_is_skipped(tmp_path: Path) -> None:
+    init(tmp_path)
+    session_end(make_session(tmp_path, "a"))
+    queue = tmp_path / ".course" / "staged" / "queue.jsonl"
+    with queue.open("a", encoding="utf-8") as f:
+        f.write('{"session_id": "b", "ended')  # half-written append
+    session_end(make_session(tmp_path, "c"))
+    assert pending(tmp_path) == ["a", "c"]
+
+
+def test_main_session_end_reads_stdin_and_queues(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    init(tmp_path)
+    payload = make_session(tmp_path, "s1")
+    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(payload)))
+    main(["session-end"])
+    assert pending(tmp_path) == ["s1"]
+
+
+def test_main_session_end_fails_open_on_missing_transcript(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    init(tmp_path)
+    payload = {"session_id": "s1", "transcript_path": str(tmp_path / "nope"), "cwd": str(tmp_path)}
+    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(payload)))
+    main(["session-end"])  # must not raise
+    err = capsys.readouterr().err
+    # ISO timestamp, then the exception type, so the log line is self-explanatory.
+    assert re.match(r"\d{4}-\d\d-\d\dT.* session-end failed: FileNotFoundError:", err)
+    assert pending(tmp_path) == []
+
+
+def test_main_session_end_fails_open_on_garbage_stdin(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.stdin", io.StringIO("not json"))
+    main(["session-end"])
+    assert "session-end failed" in capsys.readouterr().err
+
+
+def test_main_init_queue_done_round_trip(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    main(["--root", str(tmp_path), "init"])
+    session_end(make_session(tmp_path, "s1"))
+    main(["--root", str(tmp_path), "queue"])
+    assert capsys.readouterr().out == "s1\n"
+    main(["--root", str(tmp_path), "done", "s1"])
+    assert pending(tmp_path) == []
+
+
+def test_init_writes_level_only_when_given(tmp_path: Path) -> None:
+    init(tmp_path, "senior")
+    init(tmp_path)  # re-run without --level keeps it
+    config = json.loads((tmp_path / ".course" / "config.json").read_text(encoding="utf-8"))
+    assert config == {"level": 2}
+
+
+def test_outline_orders_notes_and_unchecks_below_level(tmp_path: Path) -> None:
+    init(tmp_path, "mid")
+    notes = [  # title, part, category, (usage, gap_cost, centrality, level)
+        ("Tool", "tools", "A", (1, 1, 1, 1)),
+        ("Low", "fundamentals", "B", (1, 1, 1, 1)),  # importance 2, gap_cost 1
+        ("Severe", "fundamentals", "B", (1, 2, 0, 1)),  # importance 2, gap_cost 2
+        ("High", "fundamentals", "B", (3, 3, 3, 1)),  # importance 10
+        ("Easy", "fundamentals", "A", (1, 1, 1, 0)),  # below mid
+    ]
+    for title, part, category, grades in notes:
+        dims = ("usage", "gap_cost", "centrality", "level")
+        rubric = {d: {"reason": "r", "grade": g} for d, g in zip(dims, grades, strict=True)}
+        payload = {**CONCEPT_GOOD, "title": title, "part": part, "category": category}
+        write_concept(Concept.model_validate({**payload, "rubric": rubric}), tmp_path)
+    assert outline(tmp_path) == [
+        ("fundamentals", "A", "easy", False),
+        ("fundamentals", "B", "high", True),
+        ("fundamentals", "B", "severe", True),
+        ("fundamentals", "B", "low", True),
+        ("tools", "A", "tool", True),
+    ]
+
+
+def test_outline_without_config_hints_at_init(tmp_path: Path) -> None:
+    init(tmp_path)
+    with pytest.raises(FileNotFoundError, match="init --level"):
+        outline(tmp_path)
+
+
+@pytest.mark.parametrize("text", ["{", "{}", "[]", '{"level": "senior"}', '{"level": 7}'])
+def test_outline_rejects_malformed_config(tmp_path: Path, text: str) -> None:
+    init(tmp_path)
+    (tmp_path / ".course" / "config.json").write_text(text, encoding="utf-8")
+    with pytest.raises(ValueError, match="init --level"):
+        outline(tmp_path)
+
+
+def test_outline_applies_explicit_picks_over_level_default(tmp_path: Path) -> None:
+    init(tmp_path, "mid")
+    for title, level in (("Easy", 0), ("Hard", 2)):
+        rubric = {**CONCEPT_GOOD["rubric"], "level": {"reason": "r", "grade": level}}
+        concept = Concept.model_validate({**CONCEPT_GOOD, "title": title, "rubric": rubric})
+        write_concept(concept, tmp_path)
+    picks = {"checked": ["easy"], "unchecked": ["hard"]}
+    (tmp_path / ".course" / "selection.json").write_text(json.dumps(picks), encoding="utf-8")
+    rows = [(slug, checked) for _, _, slug, checked in outline(tmp_path)]
+    assert rows == [("easy", True), ("hard", False)]
+
+
+def test_pick_moves_a_slug_between_lists(tmp_path: Path) -> None:
+    init(tmp_path, "mid")
+    concept = Concept.model_validate({**CONCEPT_GOOD, "title": "Hard"})
+    write_concept(concept, tmp_path)
+    pick(tmp_path, ["hard"], checked=True)
+    pick(tmp_path, ["hard"], checked=False)
+    data = json.loads((tmp_path / ".course" / "selection.json").read_text(encoding="utf-8"))
+    assert data == {"checked": [], "unchecked": ["hard"]}
+
+
+def test_pick_rejects_unknown_slug(tmp_path: Path) -> None:
+    init(tmp_path)
+    with pytest.raises(ValueError, match="no note named typo"):
+        pick(tmp_path, ["typo"], checked=True)

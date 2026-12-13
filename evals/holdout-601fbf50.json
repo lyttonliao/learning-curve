@@ -1,0 +1,59 @@
+{
+ "session": "601fbf50-9f56-497a-9cce-540b484246a6",
+ "ordered_by": "dev, 2026-12-08, blind (titles only, no grades), within each part, most important first",
+ "excluded_from_scoring": {
+  "a-negative-test-must-assert-why-it-failed": "below the dev's knowledge bar: ranked last as too obvious for the target audience, not as unimportant (DESIGN open question 25)"
+ },
+ "parts": {
+  "project": [
+   {
+    "rank": 1,
+    "slug": "generate-the-schema-from-the-model-and-test-for-drift"
+   }
+  ],
+  "tools": [
+   {
+    "rank": 1,
+    "slug": "test-a-cli-s-streams-with-capsys-and-monkeypatch"
+   },
+   {
+    "rank": 2,
+    "slug": "argparse-optional-positional-and-store-true-flag"
+   },
+   {
+    "rank": 3,
+    "slug": "include-context-false-keeps-pydantic-errors-json-serializabl"
+   }
+  ],
+  "fundamentals": [
+   {
+    "rank": 1,
+    "slug": "main-argv-int-makes-a-cli-testable-in-process"
+   },
+   {
+    "rank": 2,
+    "slug": "exit-codes-are-a-cli-s-contract-with-its-caller"
+   },
+   {
+    "rank": 3,
+    "slug": "reading-stdin-blocks-until-eof"
+   },
+   {
+    "rank": 4,
+    "slug": "a-flag-configures-a-job-a-subcommand-selects-one"
+   },
+   {
+    "rank": 5,
+    "slug": "decoding-text-is-a-separate-failure-from-i-o"
+   },
+   {
+    "rank": 6,
+    "slug": "comments-say-what-a-function-does-not-how"
+   },
+   {
+    "rank": 7,
+    "slug": "a-negative-test-must-assert-why-it-failed"
+   }
+  ]
+ }
+}

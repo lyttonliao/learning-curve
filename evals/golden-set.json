@@ -1,0 +1,138 @@
+{
+ "ordered_by": "dev, 2026-12-06, within each part, most important first",
+ "rewritten": "2026-12-08: old notes matched to live concept notes by slug; grades live in docs/concepts/. Old grades (leverage shape) are in git history. Unmatched notes keep title and explanation; most became ADRs.",
+ "parts": {
+  "fundamentals": [
+   {
+    "rank": 1,
+    "session": "4c397b59",
+    "old_title": "Circular imports fail on a partially initialized module",
+    "slug": null,
+    "explanation": "Python registers a module in sys.modules before running its body. If concept.py imports adr.py and adr.py imports back from concept.py mid-load, adr gets the half-run concept module, where names below the import line do not exist yet: ImportError: cannot import name 'plan_concept' from partially initialized module. Module lookup through the path is not the problem; both files are found. A leaf module that imports nothing from the package cannot be part of a cycle."
+   },
+   {
+    "rank": 2,
+    "session": "f7710491",
+    "old_title": "Raise an exception carrying errors instead of returning a success-or-errors union",
+    "slug": "raise-when-the-success-value-can-look-like-the-error-value"
+   },
+   {
+    "rank": 3,
+    "session": "c683d3df",
+    "old_title": "re.fullmatch, not re.match, to validate a whole string",
+    "slug": "regex-dispatch-table-with-fullmatch"
+   },
+   {
+    "rank": 4,
+    "session": "f7710491",
+    "old_title": "Pre-flight predicts all-or-nothing; a transaction guarantees it by rolling back",
+    "slug": "pre-flight-predicts-all-or-nothing-only-rollback-guarantees"
+   },
+   {
+    "rank": 5,
+    "session": "c683d3df",
+    "old_title": "Rewriting a file in place is not atomic",
+    "slug": "rewriting-a-file-in-place-is-not-atomic"
+   },
+   {
+    "rank": 6,
+    "session": "c683d3df",
+    "old_title": "A hook fails open; commands the user runs fail loudly",
+    "slug": null,
+    "explanation": "In `main`, only `session-end` is wrapped in `except Exception`: it prints to stderr and returns, because a broken hook must never block session exit. Missing one capture is cheaper than breaking the workflow. `init`, `queue` and `done` are run by the user or Claude, so they raise. Sonar flags the broad catch; it stays, with a comment, since narrowing it would let an unexpected error break exit."
+   },
+   {
+    "rank": 7,
+    "session": "4c397b59",
+    "old_title": "The definition of done sets the order of work",
+    "slug": "the-definition-of-done-sets-the-order-of-work"
+   },
+   {
+    "rank": 8,
+    "session": "c683d3df",
+    "old_title": "zsh does not word-split unquoted variables",
+    "slug": "zsh-does-not-word-split-an-unquoted-variable"
+   }
+  ],
+  "tools": [
+   {
+    "rank": 1,
+    "session": "4c397b59",
+    "old_title": "extra=\"forbid\" turns a hallucinated key into an error",
+    "slug": "extra-forbid-turns-a-hallucinated-key-into-an-error"
+   },
+   {
+    "rank": 2,
+    "session": "c683d3df",
+    "old_title": "uv run --project does not install a package without a build system",
+    "slug": "uv-run-project-needs-the-package-importable"
+   },
+   {
+    "rank": 3,
+    "session": "c683d3df",
+    "old_title": "The SessionEnd hook receives session details as JSON on stdin",
+    "slug": null,
+    "explanation": "On `SessionEnd`, Claude Code runs the hook command and pipes JSON to stdin, e.g. `{\"session_id\": \"c683d3df\", \"transcript_path\": \"~/.claude/projects/.../c683d3df.jsonl\", \"cwd\": \"/Users/you/work/learning-curve\"}`. The hook takes the project from `cwd` in that JSON, not the shell's working directory, which the manual run proved by running from a third folder. `json.load(sys.stdin)` reads it; tests fake it with `monkeypatch.setattr(\"sys.stdin\", io.StringIO(...))`."
+   },
+   {
+    "rank": 4,
+    "session": "f7710491",
+    "old_title": "Validation context reaches validators as info.context, and a missing context silently skips the check",
+    "slug": "validation-context-passes-outside-state-to-a-validator"
+   },
+   {
+    "rank": 5,
+    "session": "c683d3df",
+    "old_title": "Without @pytest.mark.parametrize, pytest treats the argument as a fixture",
+    "slug": "pytest-fills-test-parameters-only-from-parametrize-and-fixtu"
+   },
+   {
+    "rank": 6,
+    "session": "4c397b59",
+    "old_title": "allowed-tools pre-approves commands; it is not a sandbox",
+    "slug": "allowed-tools-pre-approves-it-never-blocks"
+   }
+  ],
+  "project": [
+   {
+    "rank": 1,
+    "session": "c683d3df",
+    "old_title": "Deterministic work is code; only judgment goes to the model",
+    "slug": "deterministic-work-is-code-only-judgment-goes-to-the-model"
+   },
+   {
+    "rank": 2,
+    "session": "c683d3df",
+    "old_title": "Queue sessions at session end and extract later",
+    "slug": null,
+    "explanation": "Running `claude -p` in the hook would spend tokens silently on every session end. Instead the hook only copies and appends `{session_id, ended_at}` to `queue.jsonl`, and the user runs the review when they choose, handling several sessions in one pass. Cost: the review happens later, when memory is fainter. A session resumed after `done` gets re-queued and re-extracted; accepted, with dedupe by `source.ref` deferred."
+   },
+   {
+    "rank": 3,
+    "session": "4c397b59",
+    "old_title": "A note has exactly one category; cross-cutting labels go in tags",
+    "slug": "a-category-is-a-partition-tags-carry-cross-links"
+   },
+   {
+    "rank": 4,
+    "session": "c683d3df",
+    "old_title": "Copy the transcript, do not store its path",
+    "slug": null,
+    "explanation": "Claude Code deletes old transcripts (`cleanupPeriodDays`, default 30) and extraction is deferred, so a stored path could dangle by review time. The hook copies to `.course/transcripts/<session_id>.jsonl`. It re-copies on every session end because a resumed session's transcript grows, while the queue keeps one entry. Resume explains the re-copy, not the copy."
+   },
+   {
+    "rank": 5,
+    "session": "f7710491",
+    "old_title": "Each except names only the failures possible at that phase",
+    "slug": "catch-at-each-step-only-the-failures-that-step-can-raise"
+   },
+   {
+    "rank": 6,
+    "session": "4c397b59",
+    "old_title": "Staged JSON on disk is the unit of review",
+    "slug": null,
+    "explanation": "Every candidate is written to .course/staged/ and checked before review. Review edits (rename, merge, drop a category) apply to those JSON files, so a review can span many sessions, survive context compaction, and needs no delete or rewrite command on written notes. Nothing reaches docs/ until the user is done."
+   }
+  ]
+ }
+}
