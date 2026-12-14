@@ -1,7 +1,6 @@
 """Input and error helpers shared by the CLIs."""
 
 import json
-import subprocess
 import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -9,6 +8,7 @@ from typing import Any
 
 from pydantic import TypeAdapter, ValidationError
 
+from learning_curve.code import blob_lines
 from learning_curve.course import transcript_path
 from learning_curve.transcript import digest, markers
 
@@ -70,11 +70,7 @@ def code_context(root: Path) -> dict[str, Any]:
 
     def line_count(sha: str, path: str) -> int | None:
         # cat-file blob, not show: show prints a directory listing for a tree and exits 0
-        blob = subprocess.run(
-            ["git", "-C", str(root), "cat-file", "blob", f"{sha}:{path}"],
-            capture_output=True,
-            check=False,
-        )
-        return len(blob.stdout.splitlines()) if blob.returncode == 0 else None
+        lines = blob_lines(root, sha, path)
+        return None if lines is None else len(lines)
 
     return {"line_count": line_count}
