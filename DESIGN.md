@@ -45,6 +45,15 @@ The course splits into three parts. Every concept note belongs to exactly one; e
 
 Within a part, notes group into categories (§4); a category within a chapter is a section.
 
+### Openings (decided 2026-12-14)
+
+Teach before quizzing: each chapter and section opens with a walkthrough of the code, generated from the code digest, ADRs and notes at the reader's level, before its concepts and quiz.
+
+- **Chapter opening** (the why): what the feature does for its user, the decisions it made (its ADRs: context, options, choice), and which modules it touches.
+- **Section opening** (the how): a map of one module, each function's job, plus one traced flow through it. Example (Phase 1 step 3, `learning_curve/code.py`): `files` prints `<sha>:<path>` and `L<n>` lines, the model cites `<sha>:<path>:L<n>`, and `notes --check` validates it through `line_count`, which reads lines through the same `blob_lines` that numbered the digest.
+- Cite a ref (`<sha>:<path>:L<n>`) wherever pointing at the line helps the reader follow the code.
+- Not a snapshot explainer (§1): an opening only covers code the chapter or section teaches, and leads into its concepts.
+
 ### Section content
 - Teach the fundamentals under the code. Example chain: `SELECT ... FOR UPDATE` → row locks → deadlocks → isolation levels.
 - **Debug drills:** given a symptom, where do you look? Goal: never forget how to code and debug.
