@@ -7,7 +7,10 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
+from pydantic import ValidationError
+
 from learning_curve.cli import fail
+from learning_curve.models import _REF_PATTERNS, Source
 
 
 def blob_lines(root: Path, sha: str, path: str) -> list[bytes] | None:
@@ -70,6 +73,18 @@ def files(root: Path, sha: str, paths: Sequence[str]) -> str:
     return text
 
 
+def refs(root: Path, text: str) -> list[str]:
+    """Return one error message per code ref in `text` that fails the `Source` check."""
+    context = code_context(root)
+    errors = []
+    for match in _REF_PATTERNS["code"].finditer(text):
+        try:
+            Source.model_validate({"kind": "code", "ref": match[0]}, context=context)
+        except ValidationError as e:
+            errors.append(e.errors()[0]["msg"])
+    return errors
+
+
 def main(argv: Sequence[str]) -> int:
     """Print the file tree or line-numbered files of `--root` at `--rev`.
 
@@ -81,6 +96,9 @@ def main(argv: Sequence[str]) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("tree", help="list every tracked path")
     sub.add_parser("files", help="print files line-numbered").add_argument("paths", nargs="+")
+    sub.add_parser("refs", help="check code refs in Markdown files").add_argument(
+        "files", nargs="+", type=Path
+    )
     args = parser.parse_args(argv)
 
     # resolve once, so every header cites the same commit even if HEAD moves mid-run
@@ -97,6 +115,13 @@ def main(argv: Sequence[str]) -> int:
     if args.command == "tree":
         print(tree(args.root, sha), end="")
         return 0
+    if args.command == "refs":
+        errors = [
+            {"type": "value_error", "loc": [str(file)], "msg": msg}
+            for file in args.files
+            for msg in refs(args.root, file.read_text())
+        ]
+        return fail(errors) if errors else 0
     try:
         print(files(args.root, sha, args.paths))
     except ValueError as e:

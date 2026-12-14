@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from learning_curve import code
-from learning_curve.code import code_context, files, main
+from learning_curve.code import code_context, files, main, refs
 
 
 def commit_file(root: Path, name: str, text: str) -> str:
@@ -72,3 +72,21 @@ def test_main_rejects_tree_rev(tmp_path: Path, capsys: pytest.CaptureFixture[str
     commit_file(tmp_path, "d/a.py", "x\n")
     assert main(["--root", str(tmp_path), "--rev", "HEAD:d", "files", "d/a.py"]) == 1
     assert '"--rev"' in capsys.readouterr().out
+
+
+def test_refs_checks_each_ref_in_prose(tmp_path: Path) -> None:
+    sha = commit_file(tmp_path, "a.py", "1\n2\n")
+    text = f"good `{sha}:a.py:L1-2`, past end `{sha}:a.py:L3`, missing `{sha}:b.py:L1`"
+    errors = refs(tmp_path, text)
+    assert len(errors) == 2
+    assert "only 2 lines" in errors[0]
+    assert "does not exist" in errors[1]
+
+
+def test_main_refs_fails_on_bad_ref(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    sha = commit_file(tmp_path, "a.py", "1\n")
+    (tmp_path / "ok.md").write_text(f"`{sha}:a.py:L1`")
+    (tmp_path / "bad.md").write_text(f"`{sha}:a.py:L2`")
+    assert main(["--root", str(tmp_path), "refs", str(tmp_path / "ok.md")]) == 0
+    assert main(["--root", str(tmp_path), "refs", str(tmp_path / "bad.md")]) == 1
+    assert "bad.md" in capsys.readouterr().out
