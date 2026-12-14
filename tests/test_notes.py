@@ -7,7 +7,7 @@ import pytest
 from learning_curve.concept import write_concept
 from learning_curve.models import Concept
 from learning_curve.notes import main
-from tests.test_cli import commit_file
+from tests.test_code import commit_file
 from tests.test_models import CONCEPT_GOOD
 
 

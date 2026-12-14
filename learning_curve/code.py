@@ -1,7 +1,13 @@
 """Digest of a repo at one commit: the file tree, then line-numbered files the model picks."""
 
+import argparse
 import subprocess
+import sys
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
+
+from learning_curve.cli import fail
 
 
 def blob_lines(root: Path, sha: str, path: str) -> list[bytes] | None:
@@ -16,3 +22,87 @@ def blob_lines(root: Path, sha: str, path: str) -> list[bytes] | None:
         check=False,
     )
     return blob.stdout.splitlines() if blob.returncode == 0 else None
+
+
+def code_context(root: Path) -> dict[str, Any]:
+    """Build the validation context that checks code refs against `root`'s git history."""
+
+    def line_count(sha: str, path: str) -> int | None:
+        lines = blob_lines(root, sha, path)
+        return None if lines is None else len(lines)
+
+    return {"line_count": line_count}
+
+
+_MAX_CHARS = 100_000  # one model read; past it the model asks for fewer files
+
+
+def tree(root: Path, sha: str) -> str:
+    """Return every path tracked at commit `sha`, one per line."""
+    return subprocess.run(
+        ["git", "-C", str(root), "ls-tree", "-r", "--name-only", sha],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+
+
+def files(root: Path, sha: str, paths: Sequence[str]) -> str:
+    """Return each file at `sha` under a `<sha>:<path>` header, its lines as `L<n> <text>`.
+
+    Header plus line number is the code ref, so every line is citable.
+
+    Raises:
+        ValueError: a path with no file or a binary file at `sha` or output past `_MAX_CHARS`.
+    """
+    out = []
+    for path in paths:
+        lines = blob_lines(root, sha, path)
+        if lines is None:
+            raise ValueError(f"{path} does not exist at {sha}")
+        if any(b"\0" in line for line in lines):  # git's own binary heuristic
+            raise ValueError(f"{path} is binary at {sha}")
+        numbered = (f"L{n} {line.decode(errors='replace')}" for n, line in enumerate(lines, 1))
+        out.append("\n".join([f"{sha}:{path}", *numbered]))
+    text = "\n\n".join(out)
+    if len(text) > _MAX_CHARS:
+        raise ValueError(f"{len(text):,} chars is over {_MAX_CHARS:,}; ask for fewer files")
+    return text
+
+
+def main(argv: Sequence[str]) -> int:
+    """Print the file tree or line-numbered files of `--root` at `--rev`.
+
+    Returns 1 with JSON errors for a bad rev or path, the error shape every CLI here prints.
+    """
+    parser = argparse.ArgumentParser(description="Digest a repo at one commit.")
+    parser.add_argument("--root", type=Path, default=Path.cwd(), help="repo root")
+    parser.add_argument("--rev", default="HEAD", help="commit to read; shown as its short SHA")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("tree", help="list every tracked path")
+    sub.add_parser("files", help="print files line-numbered").add_argument("paths", nargs="+")
+    args = parser.parse_args(argv)
+
+    # resolve once, so every header cites the same commit even if HEAD moves mid-run
+    rev = subprocess.run(
+        ["git", "-C", str(args.root), "rev-parse", "--short", f"{args.rev}^{{commit}}"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if rev.returncode != 0:
+        return fail([{"type": "value_error", "loc": ["--rev"], "msg": rev.stderr.strip()}])
+    sha = rev.stdout.strip()
+
+    if args.command == "tree":
+        print(tree(args.root, sha), end="")
+        return 0
+    try:
+        print(files(args.root, sha, args.paths))
+    except ValueError as e:
+        return fail([{"type": "value_error", "loc": ["paths"], "msg": str(e)}])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

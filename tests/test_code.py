@@ -1,7 +1,10 @@
 import subprocess
 from pathlib import Path
 
-from learning_curve.cli import code_context
+import pytest
+
+from learning_curve import code
+from learning_curve.code import code_context, files, main
 
 
 def commit_file(root: Path, name: str, text: str) -> str:
@@ -22,3 +25,50 @@ def test_code_context_counts_lines_at_commit(tmp_path: Path) -> None:
     assert line_count(sha, "d/a.py") == 3
     assert line_count(sha, "missing.py") is None
     assert line_count(sha, "d") is None  # a tree, not a blob
+
+
+def test_files_numbers_lines_under_ref_header(tmp_path: Path) -> None:
+    sha = commit_file(tmp_path, "d/a.py", "x\ny\n")
+    assert files(tmp_path, sha, ["d/a.py"]) == f"{sha}:d/a.py\nL1 x\nL2 y"
+
+
+def test_files_and_check_agree_on_form_feed(tmp_path: Path) -> None:
+    # str.splitlines splits on \x0c, bytes.splitlines does not; both sides use bytes
+    sha = commit_file(tmp_path, "a.py", "a\x0cb\n")
+    assert files(tmp_path, sha, ["a.py"]).split("\n")[1:] == ["L1 a\x0cb"]
+    assert code_context(tmp_path)["line_count"](sha, "a.py") == 1
+
+
+@pytest.mark.parametrize(
+    ("name", "text", "ask", "match"),
+    [
+        ("a.py", "x\n", "missing.py", "does not exist"),
+        ("a.bin", "x\0y\n", "a.bin", "binary"),
+    ],
+)
+def test_files_rejects(tmp_path: Path, name: str, text: str, ask: str, match: str) -> None:
+    sha = commit_file(tmp_path, name, text)
+    with pytest.raises(ValueError, match=match):
+        files(tmp_path, sha, [ask])
+
+
+def test_files_rejects_past_cap(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    sha = commit_file(tmp_path, "a.py", "x\n" * 10)
+    monkeypatch.setattr(code, "_MAX_CHARS", 20)
+    with pytest.raises(ValueError, match="ask for fewer files"):
+        files(tmp_path, sha, ["a.py"])
+
+
+def test_main_tree_and_short_sha(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    sha = commit_file(tmp_path, "d/a.py", "x\n")
+    assert main(["--root", str(tmp_path), "tree"]) == 0
+    assert capsys.readouterr().out == "d/a.py\n"
+    assert main(["--root", str(tmp_path), "files", "d/a.py"]) == 0
+    header = capsys.readouterr().out.splitlines()[0]
+    assert sha.startswith(header.removesuffix(":d/a.py"))
+
+
+def test_main_rejects_tree_rev(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    commit_file(tmp_path, "d/a.py", "x\n")
+    assert main(["--root", str(tmp_path), "--rev", "HEAD:d", "files", "d/a.py"]) == 1
+    assert '"--rev"' in capsys.readouterr().out

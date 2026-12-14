@@ -8,7 +8,6 @@ from typing import Any
 
 from pydantic import TypeAdapter, ValidationError
 
-from learning_curve.code import blob_lines
 from learning_curve.course import transcript_path
 from learning_curve.transcript import digest, markers
 
@@ -63,14 +62,3 @@ def session_markers(root: Path, session: str) -> dict[str, Any]:
         return {"markers": {session: markers(digest(path))}}
     except (OSError, UnicodeDecodeError) as e:
         raise PayloadError([{"type": "io_error", "loc": [], "msg": str(e)}]) from e
-
-
-def code_context(root: Path) -> dict[str, Any]:
-    """Build the validation context that checks code refs against `root`'s git history."""
-
-    def line_count(sha: str, path: str) -> int | None:
-        # cat-file blob, not show: show prints a directory listing for a tree and exits 0
-        lines = blob_lines(root, sha, path)
-        return None if lines is None else len(lines)
-
-    return {"line_count": line_count}
