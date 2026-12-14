@@ -7,6 +7,7 @@ import pytest
 from learning_curve.concept import write_concept
 from learning_curve.models import Concept
 from learning_curve.notes import main
+from tests.test_cli import commit_file
 from tests.test_models import CONCEPT_GOOD
 
 
@@ -105,3 +106,31 @@ def test_check_prints_paths_and_writes_nothing(
     note = tmp_path / "docs" / "concepts" / "lazy-versus-greedy-regex.md"
     assert capsys.readouterr().out.strip() == str(note)
     assert not note.exists()
+
+
+def test_code_only_writes_without_session(tmp_path: Path) -> None:
+    sha = commit_file(tmp_path, "a.py", "1\n2\n3\n")
+    code = [{"kind": "code", "ref": f"{sha}:a.py:L2-3"}]
+    file = tmp_path / "payload.json"
+    file.write_text(json.dumps([{**CONCEPT_GOOD, "session_ids": [], "sources": code}]))
+    assert main([str(file), "--root", str(tmp_path)]) == 0
+
+
+def test_transcript_ref_without_session_rejected(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    file = tmp_path / "payload.json"
+    file.write_text(json.dumps([CONCEPT_GOOD]))
+    assert main([str(file), "--root", str(tmp_path)]) == 1
+    assert "L40 is not an entry" in errors(capsys)[0]["msg"]
+
+
+def test_code_ref_past_end_rejected(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Fails only if the CLI passes the code context: without it the line check is skipped."""
+    sha = commit_file(tmp_path, "a.py", "1\n2\n3\n")
+    code = [{"kind": "code", "ref": f"{sha}:a.py:L2-4"}]
+    file = tmp_path / "payload.json"
+    file.write_text(json.dumps([{**CONCEPT_GOOD, "session_ids": [], "sources": code}]))
+    assert main([str(file), "--root", str(tmp_path)]) == 1
+    assert "has only 3 lines" in errors(capsys)[0]["msg"]
+    assert not (tmp_path / "docs").exists()

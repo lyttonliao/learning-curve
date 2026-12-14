@@ -1,6 +1,7 @@
 """Input and error helpers shared by the CLIs."""
 
 import json
+import subprocess
 import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -62,3 +63,18 @@ def session_markers(root: Path, session: str) -> dict[str, Any]:
         return {"markers": {session: markers(digest(path))}}
     except (OSError, UnicodeDecodeError) as e:
         raise PayloadError([{"type": "io_error", "loc": [], "msg": str(e)}]) from e
+
+
+def code_context(root: Path) -> dict[str, Any]:
+    """Build the validation context that checks code refs against `root`'s git history."""
+
+    def line_count(sha: str, path: str) -> int | None:
+        # cat-file blob, not show: show prints a directory listing for a tree and exits 0
+        blob = subprocess.run(
+            ["git", "-C", str(root), "cat-file", "blob", f"{sha}:{path}"],
+            capture_output=True,
+            check=False,
+        )
+        return len(blob.stdout.splitlines()) if blob.returncode == 0 else None
+
+    return {"line_count": line_count}

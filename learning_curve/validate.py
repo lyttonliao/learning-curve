@@ -8,17 +8,18 @@ from pathlib import Path
 
 from pydantic import TypeAdapter
 
-from learning_curve.cli import PayloadError, fail, load, session_markers
+from learning_curve.cli import PayloadError, code_context, fail, load, session_markers
 from learning_curve.models import Decision
 
 
 def load_decision(file: str | None, root: Path, session: str | None) -> Decision:
-    """Load a Decision, checking a transcript ref against `session`'s digest entries.
+    """Load a Decision, checking a transcript ref against `session`'s digest entries and a code
+    ref against git.
 
     Raises:
         PayloadError: bad input, or a transcript ref without `session` to check against it.
     """
-    context = session_markers(root, session) if session else None
+    context = {**code_context(root), **(session_markers(root, session) if session else {})}
     decision = load(TypeAdapter(Decision), file, context=context)
     if decision.source.kind == "transcript" and not session:
         msg = f"required to check transcript ref {decision.source.ref!r}"

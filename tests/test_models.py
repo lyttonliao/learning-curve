@@ -140,6 +140,7 @@ def test_source_good_refs(kind: str, ref: str) -> None:
         ("code", "4b86:models.py:L12"),
         ("code", "4b86f14:models.py"),
         ("code", "4b86f14:my file.py:L12"),
+        ("code", "4b86f14:models.py:L0"),
     ],
 )
 def test_source_bad_refs(kind: str, ref: str) -> None:
@@ -153,6 +154,29 @@ def test_source_bad_refs(kind: str, ref: str) -> None:
 def test_source_reversed_range_rejected(kind: str, ref: str) -> None:
     with pytest.raises(ValidationError, match="reversed"):
         Source.model_validate({"kind": kind, "ref": ref})
+
+
+def fake_line_count(sha: str, path: str) -> int | None:
+    return 20 if path == "models.py" else None
+
+
+@pytest.mark.parametrize(
+    ("ref", "msg"),
+    [
+        ("4b86f14:other.py:L1", "does not exist"),
+        ("4b86f14:models.py:L21", "only 20 lines"),
+        ("4b86f14:models.py:L5-21", "only 20 lines"),
+    ],
+)
+def test_code_ref_checked_against_context(ref: str, msg: str) -> None:
+    context = {"line_count": fake_line_count}
+    with pytest.raises(ValidationError, match=msg):
+        Source.model_validate({"kind": "code", "ref": ref}, context=context)
+
+
+def test_code_ref_last_line_accepted() -> None:
+    ref = "4b86f14:models.py:L5-20"
+    Source.model_validate({"kind": "code", "ref": ref}, context={"line_count": fake_line_count})
 
 
 def test_source_unknown_kind_rejected() -> None:

@@ -24,7 +24,7 @@ _SHAS = re.compile(r"[0-9a-fA-F]{4,40}(?:\s+[0-9a-fA-F]{4,40})*")
 _REF_PATTERNS: dict[str, re.Pattern[str]] = {
     "transcript": re.compile(r"[\w-]+:L(?P<start>\d+)(?:-(?P<end>\d+))?"),
     # shortcut: no spaces or colons in paths; upgrade if this repo ever has one.
-    "code": re.compile(r"[0-9a-fA-F]{7,40}:[^:\s]+:L(?P<start>\d+)(?:-(?P<end>\d+))?"),
+    "code": re.compile(r"[0-9a-fA-F]{7,40}:[^:\s]+:L(?P<start>[1-9]\d*)(?:-(?P<end>\d+))?"),
     "pr": re.compile(r"#\d+|https?://\S+"),
     "commit": _SHAS,
     "inferred": _SHAS,
@@ -67,13 +67,32 @@ class Source(Strict):
         Reads `context={"markers": {session_id: set[int]}}`. Skipped without a context, so every
         CLI that loads a transcript ref must pass one.
         """
-        if not info.context or self.kind != "transcript":
+        markers = (info.context or {}).get("markers")
+        if markers is None or self.kind != "transcript":
             return self
         session, lines = self.ref.split(":L")  # safe: check_ref_matches_kind already ran
-        valid = info.context["markers"].get(session, set())
+        valid = markers.get(session, set())
         for n in lines.split("-"):
             if int(n) not in valid:
                 raise ValueError(f"ref {self.ref!r}: L{n} is not an entry in the digest")
+        return self
+
+    @model_validator(mode="after")
+    def check_code_ref_exists(self, info: ValidationInfo) -> Self:
+        """Require a code ref's file to exist at its commit, with its line range inside the file.
+
+        Reads `context={"line_count": Callable[[sha, path], int | None]}`, None meaning no such
+        file at that commit. Skipped without it, so every CLI that loads a code ref must pass one.
+        """
+        line_count = (info.context or {}).get("line_count")
+        if line_count is None or self.kind != "code":
+            return self
+        sha, path, lines = self.ref.split(":")  # safe: check_ref_matches_kind already ran
+        count = line_count(sha, path)
+        if count is None:
+            raise ValueError(f"ref {self.ref!r}: {path} does not exist at {sha}")
+        if int(lines[1:].split("-")[-1]) > count:  # last line cited: the end, or the only line
+            raise ValueError(f"ref {self.ref!r}: {path} has only {count} lines at {sha}")
         return self
 
 
