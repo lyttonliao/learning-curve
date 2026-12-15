@@ -75,7 +75,7 @@ def files(root: Path, sha: str, paths: Sequence[str]) -> str:
 
 
 # loose on purpose: catch malformed refs (short SHA, L0, HEAD) so Source rejects them loudly
-_REF_CANDIDATE = re.compile(r"\b\w+:[^:\s]+:L\d+(?:-\d+)?")
+_REF_CANDIDATE = re.compile(r"\b\w+:[^:\s]+:L\d+(?:-\d*)?")
 
 
 def refs(root: Path, text: str) -> list[str]:
