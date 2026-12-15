@@ -106,6 +106,14 @@ def main(argv: Sequence[str]) -> int:
     )
     args = parser.parse_args(argv)
 
+    if args.command == "refs":
+        errors = [
+            {"type": "value_error", "loc": [str(file)], "msg": msg}
+            for file in args.files
+            for msg in refs(args.root, file.read_text())
+        ]
+        return fail(errors) if errors else 0
+
     # resolve once, so every header cites the same commit even if HEAD moves mid-run
     rev = subprocess.run(
         ["git", "-C", str(args.root), "rev-parse", "--short", f"{args.rev}^{{commit}}"],
@@ -120,13 +128,6 @@ def main(argv: Sequence[str]) -> int:
     if args.command == "tree":
         print(tree(args.root, sha), end="")
         return 0
-    if args.command == "refs":
-        errors = [
-            {"type": "value_error", "loc": [str(file)], "msg": msg}
-            for file in args.files
-            for msg in refs(args.root, file.read_text())
-        ]
-        return fail(errors) if errors else 0
     try:
         print(files(args.root, sha, args.paths))
     except ValueError as e:

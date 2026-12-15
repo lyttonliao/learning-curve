@@ -98,3 +98,10 @@ def test_refs_rejects_malformed_refs(tmp_path: Path) -> None:
     errors = refs(tmp_path, text)
     assert len(errors) == 4
     assert all("is not a valid code ref" in e for e in errors)
+
+
+def test_main_refs_ignores_rev(tmp_path: Path) -> None:
+    sha = commit_file(tmp_path, "a.py", "1\n")
+    (tmp_path / "ok.md").write_text(f"`{sha}:a.py:L1")
+    argv = ["--root", str(tmp_path), "--rev", "nope", "refs", str(tmp_path / "ok.md")]
+    assert main(argv) == 0
