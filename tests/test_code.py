@@ -102,7 +102,7 @@ def test_refs_rejects_malformed_refs(tmp_path: Path) -> None:
 
 def test_main_refs_ignores_rev(tmp_path: Path) -> None:
     sha = commit_file(tmp_path, "a.py", "1\n")
-    (tmp_path / "ok.md").write_text(f"`{sha}:a.py:L1")
+    (tmp_path / "ok.md").write_text(f"`{sha}:a.py:L1`")
     argv = ["--root", str(tmp_path), "--rev", "nope", "refs", str(tmp_path / "ok.md")]
     assert main(argv) == 0
 
