@@ -90,3 +90,11 @@ def test_main_refs_fails_on_bad_ref(tmp_path: Path, capsys: pytest.CaptureFixtur
     assert main(["--root", str(tmp_path), "refs", str(tmp_path / "ok.md")]) == 0
     assert main(["--root", str(tmp_path), "refs", str(tmp_path / "bad.md")]) == 1
     assert "bad.md" in capsys.readouterr().out
+
+
+def test_refs_rejects_malformed_refs(tmp_path: Path) -> None:
+    sha = commit_file(tmp_path, "a.py", "1\n")
+    text = f"`{sha[:6]}:a.py:L1` `{sha}:a.py:L0` `HEAD:a.py:L1`"
+    errors = refs(tmp_path, text)
+    assert len(errors) == 3
+    assert all("is not a valid code ref" in e for e in errors)

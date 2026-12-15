@@ -1,6 +1,7 @@
 """Digest of a repo at one commit: the file tree, then line-numbered files the model picks."""
 
 import argparse
+import re
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -10,7 +11,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from learning_curve.cli import fail
-from learning_curve.models import _REF_PATTERNS, Source
+from learning_curve.models import Source
 
 
 def blob_lines(root: Path, sha: str, path: str) -> list[bytes] | None:
@@ -73,11 +74,15 @@ def files(root: Path, sha: str, paths: Sequence[str]) -> str:
     return text
 
 
+# loose on purpose: catch malformed refs (short SHA, L0, HEAD) so Source rejects them loudly
+_REF_CANDIDATE = re.compile(r"\b\w+:[^:\s]+:L\d+(?:-\d+)?")
+
+
 def refs(root: Path, text: str) -> list[str]:
     """Return one error message per code ref in `text` that fails the `Source` check."""
     context = code_context(root)
     errors = []
-    for match in _REF_PATTERNS["code"].finditer(text):
+    for match in _REF_CANDIDATE.finditer(text):
         try:
             Source.model_validate({"kind": "code", "ref": match[0]}, context=context)
         except ValidationError as e:
