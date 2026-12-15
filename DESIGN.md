@@ -26,13 +26,27 @@ A Claude Code skill that turns a project's development history into a course, so
 ## 3. Course structure
 
 ### Chapters
-- **Chapter** = a full feature (new user-facing capability or subsystem) **AND** at least one ambiguous decision (alternatives weighed in conversation, or multiple agents disagreed).
+- **Chapter** = one high-level concept a dev needs to understand and rebuild the codebase: how the data flows, how the models are designed, where code belongs. A feature is one kind of chapter (revised 2026-12-15, §1, ADR 0094; was: a full feature, new user-facing capability or subsystem, **AND** at least one ambiguous decision). Why: a feature-only chapter has no home for concepts that span features, such as the data flow or module ownership, and those are what a dev needs to rebuild the code. Chapter detection from commits (Phase 1b) still uses the feature-plus-decision signal to find feature chapters.
 - **Section** = one topic within a chapter. The LLM splits work into chapters, and each chapter into sections by topic.
 - **Phase 0 stopgap (decided 2026-12-03):** until Phase 1 detection exists, the extractor labels each session with one chapter name, reusing an existing name when the session continues that work. The map lives in `docs/course/chapters.json` (session id → chapter). A note's chapters are derived from its `session_ids` through that map, never stored on the note. Phase 1's commit-based detection replaces the labels.
 - **Chapters build on each other** (decided 2026-12-04): a chapter can extend an earlier one when it builds on related concepts, so chapters form an order, not independent units. A later chapter's notes may reuse an earlier chapter's categories. Phase 1 records which chapters a chapter extends, and the learning path follows that order.
 - **Fixes/enhancements** don't warrant a quiz, unless the change is important.
 - Large diff alone is a weak signal. It must be backed by conversation/decisions.
 - **Revisited decisions:** a refactor that reverses an earlier decision links as `revisited` on the original decision and feeds the next quiz. Rationale: the first solution is often a quick proof of concept (POC); don't add complexity before value is verified.
+
+#### Example outline: this repo (agreed 2026-12-15)
+
+The outline the code-lessons skill should produce for learning-curve itself, in reading order. ADRs are cited inside the chapter whose concept they shape.
+
+1. **Data flow.** The hook copies and queues a transcript; `digest` prints it with markers; the model stages JSON; `validate`, `notes` and `adr` check and write it to `docs/`; `course list` reads it back. The code-lessons path: `code tree` and `code files` feed the model, and `code refs` checks its citations. Cites ADR 0091.
+2. **Anatomy of a Claude Code plugin.** `plugin.json`, `skills/*/SKILL.md`, `hooks.json`, and CLIs run through `uv`. Why a plugin, not a bare skill: the session-end hook.
+3. **Designing the data models.** `models.py` as the trust boundary, `extra="forbid"`, what to validate and what to leave alone, checks that need context injected at validation time, grades stored vs importance computed.
+4. **Module responsibilities: where code belongs.** Producers (`transcript`, `code`), models, writers (`concept`, `adr`), CLIs (`notes`, `validate`), state (`course`), helpers (`cli`, `text`). Imports run one way; example: `ba4bfb7` moved `code_context` out of `cli`.
+5. **Keeping an LLM honest with citations.** Every claim cites a transcript marker or code ref, and code checks each one before a write.
+6. **Writing files safely.** Check every input before writing any file, so a bad batch writes nothing.
+7. **The test suite.** What the tests pin, and how they build git repos and transcripts as fixtures.
+8. **Grading and choosing what to teach.** Importance grades (§4), the reader's level, and what is dropped as a footnote.
+9. **Tech stack.** `uv`, `ruff`, `mypy --strict`, `pytest`, Pydantic v2, and the gate that runs them.
 
 ### Parts (decided 2026-12-04)
 
