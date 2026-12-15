@@ -10,6 +10,7 @@ A Claude Code skill that turns a project's development history into a course, so
 - Closest existing tool: codebase-to-course (repo snapshot → course).
 - **Differentiator:** the project is the textbook, not the subject. learning-curve extracts the most valuable lessons from what the dev built: the fundamentals and tool knowledge the code depends on, taught through the project's own code, tradeoffs and decisions. A snapshot tool explains the repo; learning-curve teaches what the dev needs to keep building without knowledge gaps.
 - **Direction (decided 2026-12-04):** transferable lessons first. A dev building a fitness app should be tested on the frontend and backend concepts that make or break their understanding (why logging a workout needs a transaction), because later work builds on any gap. The project's own decisions (ADRs) are one part of the course, not its spine.
+- **Core is high-level concepts (decided 2026-12-15):** the course mostly teaches the concepts a dev needs to understand and rebuild the codebase, grouped into chapters by related concept: how the data flows, how to design the models, how to write the tests, how to build the plugin, what each module is responsible for and how to decide where code belongs, and the decisions (ADRs) that shape the features. Fine mechanics (a tool gotcha, a library idiom, a bug a test catches) are footnotes under the concept they serve, not notes of their own. What sets learning-curve apart stays: it teaches along the way, reinforcing the concepts the dev met while writing the code. Why: the step 6 eval of code-lessons kept 6 of 11 notes; the 5 dropped were mechanics (`groupby` adjacency, a negated sort key, `git show` vs `cat-file blob`), true but not what a dev needs to understand how the code works.
 
 ## 2. Product
 
@@ -52,7 +53,7 @@ Teach before quizzing: each chapter and section opens with a walkthrough of the 
 - **Chapter opening** (the why): what the feature does for its user, the decisions it made (its ADRs: context, options, choice), and which modules it touches.
 - **Section opening** (the how): a map of one module, each function's job, plus one traced flow through it. Example (Phase 1 step 3, `learning_curve/code.py`): `files` prints `<sha>:<path>` and `L<n>` lines, the model cites `<sha>:<path>:L<n>`, and `notes --check` validates it through `line_count`, which reads lines through the same `blob_lines` that numbered the digest.
 - Cite a ref (`<sha>:<path>:L<n>`) wherever pointing at the line helps the reader follow the code.
-- Not a snapshot explainer (§1): an opening only covers code the chapter or section teaches, and leads into its concepts.
+- An opening covers the code its chapter's concept spans, the whole codebase when the concept does (the data flow, which module owns what), and leads into its concepts, not a file-by-file dump (revised 2026-12-15, §1; was: only code the chapter or section teaches).
 
 ### Section content
 - Teach the fundamentals under the code. Example chain: `SELECT ... FOR UPDATE` → row locks → deadlocks → isolation levels.
