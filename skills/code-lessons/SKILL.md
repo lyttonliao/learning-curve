@@ -1,6 +1,6 @@
 ---
 name: code-lessons
-description: Extract concept notes from a repo's committed code, for code written without a recorded session (finished projects, code started before the plugin, code the AI wrote unprompted). Use when the user asks to build or extend the course from the code itself.
+description: Extract concept notes and write chapter and section openings from a repo's committed code, for code written without a recorded session (finished projects, code started before the plugin, code the AI wrote unprompted). Use when the user asks to build or extend the course from the code itself.
 disable-model-invocation: true
 allowed-tools: Bash(uv run *), Bash(git status *), Bash(git log *)
 ---
@@ -54,4 +54,16 @@ Same as `/learning-curve` §5 step 2: one row per category (name, note count, ne
 2. Run `notes <file>` once. It writes all notes or none.
 3. If the write fails, show the error and stop.
 
-End with a summary: the commit read, notes written per category, and the categories and notes the user dropped.
+## 7. Openings
+
+Teach before quizzing (DESIGN §3 "Openings"): a chapter opens with the why, each section with the how, before its concepts and quiz. Write them from the digest already read in step 2, the ADRs, and the notes just written. Do not rerun `code files` unless a section needs a file not yet read.
+
+1. **Name the chapter and its sections.** Propose a chapter slug (the feature) and one section slug per key module it touches, and let the user rename, merge or drop them. Slugs are lowercase words joined by `-`. Chapter detection is not built yet, so the user's names stand.
+2. **Reader level.** Read `level` from `.course/config.json` (0 beginner, 1 mid, 2 senior, 3 staff+; missing means 1). Explain only what a reader at that level would not already know; do not explain the language or the stack's basics to a senior.
+3. **Chapter opening**, `docs/course/<chapter>/chapter.md`: what the feature does for its user, the decisions it made (for each relevant ADR: the problem, the options weighed, the choice, linked as `docs/decisions/NNNN-slug.md`), and which modules it touches, one line each, in the order the sections teach them.
+4. **Section opening**, `docs/course/<chapter>/<section>.md`, one per section: a map of the module (each function or class and its job, one line each), then one traced flow through it, from the entry point a user or tool invokes to its result, step by step. End by naming the concept notes the section leads into (`docs/concepts/<slug>.md`).
+5. **Cite and stay in scope.** Cite `<sha>:<path>:L<n>` or `L<n>-<m>` wherever pointing at the line helps the reader follow the code, with the same `<sha>` as the notes. Cover only code the chapter or section teaches: an opening is not a whole-repo explainer. Rationale follows step 3's rule: only from an ADR or a cited commit message.
+6. **Check.** Run `code refs <file>...` on every opening. On errors, fix the ref from the digest and rerun; stop on exit 1 and never leave a failing ref on disk.
+7. **Review.** Show the user each opening. They judge whether it teaches the code before its concepts; revise and rerun `code refs` after every change.
+
+End with a summary: the commit read, notes written per category, the categories and notes the user dropped, and the openings written.
