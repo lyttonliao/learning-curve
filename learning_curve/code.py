@@ -107,11 +107,17 @@ def main(argv: Sequence[str]) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "refs":
-        errors = [
-            {"type": "value_error", "loc": [str(file)], "msg": msg}
-            for file in args.files
-            for msg in refs(args.root, file.read_text())
-        ]
+        errors = []
+        for file in args.files:
+            try:
+                text = file.read_text()
+            except OSError as e:
+                errors.append({"type": "value_error", "loc": [str(file)], "msg": str(e)})
+                continue
+            errors += [
+                {"type": "value_error", "loc": [str(file)], "msg": msg}
+                for msg in refs(args.root, text)
+            ]
         return fail(errors) if errors else 0
 
     # resolve once, so every header cites the same commit even if HEAD moves mid-run

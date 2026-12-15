@@ -105,3 +105,8 @@ def test_main_refs_ignores_rev(tmp_path: Path) -> None:
     (tmp_path / "ok.md").write_text(f"`{sha}:a.py:L1")
     argv = ["--root", str(tmp_path), "--rev", "nope", "refs", str(tmp_path / "ok.md")]
     assert main(argv) == 0
+
+
+def test_main_refs_reports_missing_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["--root", str(tmp_path), "refs", str(tmp_path / "gone.md")]) == 1
+    assert "No such file" in capsys.readouterr().out
