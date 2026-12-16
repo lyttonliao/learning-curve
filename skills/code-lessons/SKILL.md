@@ -33,7 +33,7 @@ Every printed file starts with a `<sha>:<path>` header, and every line with `L<n
 
 Propose the chapters, in reading order, each one high-level concept a developer needs to understand and rebuild this codebase. A feature is one kind of chapter; most are not. Look for:
 
-- **Data flow:** the path data takes from its entry point to where it is stored and read back, across every module.
+- **Data flow:** the path data takes from its entry point to where it is stored and read back, across every module, and where along that path each validation runs (and what gets through if a step is bypassed).
 - **Framework anatomy:** how the project plugs into its platform (a plugin's manifest and hooks, an app's routes and config), and why it is built that way.
 - **Model design:** the data models, the trust boundary, what is validated and what is left alone.
 - **Module responsibilities:** what each module owns, which way imports run, and how to decide where new code belongs.
