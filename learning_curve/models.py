@@ -28,6 +28,7 @@ _REF_PATTERNS: dict[str, re.Pattern[str]] = {
     "pr": re.compile(r"#\d+|https?://\S+"),
     "commit": _SHAS,
     "inferred": _SHAS,
+    "doc": re.compile(r"https?://[^\s#]+#\S+"),  # the fragment names the cited section
 }
 
 
@@ -43,11 +44,13 @@ class Source(Strict):
 
     `ref` format depends on `kind`: `<session_id>:L<n>[-<m>]` for a transcript,
     `<sha>:<path>:L<n>[-<m>]` for code, `#42` or a URL for a pull request, one or more commit
-    SHAs for a commit or when inferred from history.
+    SHAs for a commit or when inferred from history, a URL with a `#section` for a doc.
     """
 
-    kind: Literal["transcript", "code", "pr", "commit", "inferred"]
+    kind: Literal["transcript", "code", "pr", "commit", "inferred", "doc"]
     ref: NonEmpty
+    # when a doc was read: pages change after they are cited; left out of dumps when unset
+    accessed: dt.date | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def check_ref_matches_kind(self) -> Self:
@@ -93,6 +96,13 @@ class Source(Strict):
             raise ValueError(f"ref {self.ref!r}: {path} does not exist at {sha}")
         if int(lines[1:].split("-")[-1]) > count:  # last line cited: the end, or the only line
             raise ValueError(f"ref {self.ref!r}: {path} has only {count} lines at {sha}")
+        return self
+
+    @model_validator(mode="after")
+    def check_accessed_only_for_doc(self) -> Self:
+        """Require `accessed` on a doc source, and only there."""
+        if (self.kind == "doc") != (self.accessed is not None):
+            raise ValueError("accessed is required for a doc source, and only for one")
         return self
 
 

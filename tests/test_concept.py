@@ -61,6 +61,14 @@ def test_read_front_round_trips() -> None:
     assert read_front(render_concept(concept)) == expected
 
 
+def test_doc_source_round_trips_without_nulls() -> None:
+    doc = {"kind": "doc", "ref": "https://x.com/a#b", "accessed": "2026-12-17"}
+    concept = Concept.model_validate({**CONCEPT_GOOD, "sources": [*CONCEPT_GOOD["sources"], doc]})
+    text = render_concept(concept)
+    assert "null" not in text  # a transcript source keeps its old frontmatter shape
+    assert read_front(text)[1] == concept.sources
+
+
 def test_write_concept_update_merges_sessions_and_sources(tmp_path: Path) -> None:
     path = write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
     assert write_concept(Concept.model_validate(AGAIN), tmp_path) == path

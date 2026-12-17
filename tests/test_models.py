@@ -184,6 +184,33 @@ def test_source_unknown_kind_rejected() -> None:
         Source.model_validate({"kind": "bogus", "ref": "x"})
 
 
+@pytest.mark.parametrize(
+    "ref", ["https://code.claude.com/docs/en/hooks#hook-input", "http://example.com/a/b#2-3"]
+)
+def test_doc_ref_with_section_accepted(ref: str) -> None:
+    Source.model_validate({"kind": "doc", "ref": ref, "accessed": "2026-12-17"})
+
+
+@pytest.mark.parametrize(
+    "ref", ["https://code.claude.com/docs/en/hooks", "https://x.com/a#", "hooks#hook-input"]
+)
+def test_doc_ref_without_section_rejected(ref: str) -> None:
+    with pytest.raises(ValidationError, match="not a valid"):
+        Source.model_validate({"kind": "doc", "ref": ref, "accessed": "2026-12-17"})
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        {"kind": "doc", "ref": "https://x.com/a#b"},
+        {"kind": "commit", "ref": "4b86f14", "accessed": "2026-12-17"},
+    ],
+)
+def test_accessed_only_on_doc(source: dict[str, str]) -> None:
+    with pytest.raises(ValidationError, match="accessed is required"):
+        Source.model_validate(source)
+
+
 CONCEPT_GOOD: dict[str, Any] = {
     "title": "Lazy versus greedy regex",
     "kind": "concept",

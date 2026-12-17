@@ -18,7 +18,7 @@ def render_concept(concept: Concept) -> str:
         f"importance: {concept.rubric.importance}",
         f"rubric: {json.dumps(concept.rubric.model_dump(), ensure_ascii=False)}",
         f"session_ids: [{', '.join(yaml_str(s) for s in concept.session_ids)}]",
-        f"sources: {json.dumps([s.model_dump() for s in concept.sources])}",
+        f"sources: {json.dumps([s.model_dump(mode='json') for s in concept.sources])}",
         f"tags: [{', '.join(yaml_str(t) for t in concept.tags)}]",
         "---",
     ]

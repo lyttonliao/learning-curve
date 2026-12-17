@@ -35,7 +35,9 @@ def render(decision: Decision, number: int) -> str:
         f"title: {yaml_str(decision.title)}",
         f"date: {decision.date.isoformat()}",
         f"status: {yaml_str(decision.status)}",
-        f"source: {{kind: {yaml_str(source.kind)}, ref: {yaml_str(source.ref)}}}",
+        f"source: {{kind: {yaml_str(source.kind)}, ref: {yaml_str(source.ref)}"
+        + (f", accessed: {source.accessed.isoformat()}" if source.accessed else "")
+        + "}",
     ]
     if decision.upgrade_trigger is not None:
         front.append(f"upgrade_trigger: {yaml_str(decision.upgrade_trigger)}")

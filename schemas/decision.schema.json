@@ -24,7 +24,7 @@
     },
     "Source": {
       "additionalProperties": false,
-      "description": "Evidence for a record.\n\n`ref` format depends on `kind`: `<session_id>:L<n>[-<m>]` for a transcript,\n`<sha>:<path>:L<n>[-<m>]` for code, `#42` or a URL for a pull request, one or more commit\nSHAs for a commit or when inferred from history.",
+      "description": "Evidence for a record.\n\n`ref` format depends on `kind`: `<session_id>:L<n>[-<m>]` for a transcript,\n`<sha>:<path>:L<n>[-<m>]` for code, `#42` or a URL for a pull request, one or more commit\nSHAs for a commit or when inferred from history, a URL with a `#section` for a doc.",
       "properties": {
         "kind": {
           "enum": [
@@ -32,7 +32,8 @@
             "code",
             "pr",
             "commit",
-            "inferred"
+            "inferred",
+            "doc"
           ],
           "title": "Kind",
           "type": "string"
@@ -41,6 +42,19 @@
           "minLength": 1,
           "title": "Ref",
           "type": "string"
+        },
+        "accessed": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Accessed"
         }
       },
       "required": [
