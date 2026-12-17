@@ -31,12 +31,19 @@ The context checks skip when no context is passed (`76ae644:learning_curve/model
 
 ## Decisions
 
-- **Queue at session end, extract later** ([ADR 0013](../../decisions/0013-queue-sessions-at-session-end-extract-later.md)). Decisions made in chat vanish when old transcripts are deleted, so something must capture each session. Extracting inside the hook would run a model call on every session end. Chosen: the hook only copies and queues; extraction runs later in one pass the user starts.
-- **Copy the transcript, not its path** ([ADR 0014](../../decisions/0014-copy-the-transcript-instead-of-storing-its-path.md)). Because extraction is deferred and Claude Code deletes transcripts after 30 days by default, a stored path can point at nothing by the time it is read. Chosen: `session_end` copies the file into `.course/transcripts/`.
-- **Extract from the digest, not a summary** ([ADR 0024](../../decisions/0024-extract-from-the-transcript-digest-not-a-summary.md)). A summary is shorter input, but it has no line numbers to cite and drops the detail a lesson needs. Chosen: the digest, conversation text keyed by the transcript's own line numbers.
-- **Read the whole digest, no retrieval** ([ADR 0031](../../decisions/0031-read-the-whole-digest-for-extraction-no-rag-or-embeddings.md)). Retrieval-augmented generation (RAG) finds chunks near a query, but the important concepts are not known in advance, so there is nothing to query for. Chosen: read every chunk, emit notes, merge.
-- **Extract lessons from code** ([ADR 0072](../../decisions/0072-phase-1-starts-with-lessons-extracted-from-code.md)). With heavy delegation, the gaps sit in AI-written code nobody discussed, which no transcript holds. Chosen: build the code path first in Phase 1.
-- **Optional `--session`, not a `--code` flag** ([ADR 0091](../../decisions/0091-make-session-optional-instead-of-adding-a-code-flag.md)). A code-only note has no session. A `--code` mode would be a second code path plus a rule for combining it with `--session`. Chosen: without `--session`, `notes` passes an empty marker set, so code refs load and any transcript ref is rejected. That is why both paths can end at one writer.
+**The boundary** ([ADR 0040](../../decisions/0040-check-citations-against-the-digest-through-pydantic-validati.md)). A cited line must exist in its source, but a Pydantic model sees only the note. Chosen: the CLI passes the outside facts as validation context, so a bad citation takes the same `ValidationError` path as any schema error. This is what lets the model propose and the code decide. [Data models](../data-models/chapter.md) covers how the check works.
+
+### Rules for adding an input
+
+The other decisions are about the input side: how raw material is captured and handed to the model. Together they are the checklist for any new input path. The code path was built by them:
+
+| Rule | Decision | How the code path follows it |
+|---|---|---|
+| Capture at the event, process later in one batch | [ADR 0013](../../decisions/0013-queue-sessions-at-session-end-extract-later.md): the hook only copies and queues; a model call on every session end would be slow and costly | `/code-lessons` runs when the user starts it, not on every commit |
+| Snapshot the input; never keep a pointer to something that can vanish | [ADR 0014](../../decisions/0014-copy-the-transcript-instead-of-storing-its-path.md): Claude Code deletes transcripts after 30 days by default, so `session_end` copies the file | A ref pins a SHA, not `HEAD` |
+| Give the model a form with stable, citable positions | [ADR 0024](../../decisions/0024-extract-from-the-transcript-digest-not-a-summary.md): a summary has no line numbers and drops detail; the digest keys text by raw transcript line | `code files` prints `L<n>` as the line in the blob |
+| Read all of it, no retrieval | [ADR 0031](../../decisions/0031-read-the-whole-digest-for-extraction-no-rag-or-embeddings.md): retrieval-augmented generation (RAG) needs a query, and the important concepts are not known in advance | The model reads every picked file whole |
+| Join the existing writer through validation context, not a new flag | [ADR 0091](../../decisions/0091-make-session-optional-instead-of-adding-a-code-flag.md): a `--code` mode would be a second code path plus rules for combining it with `--session` | Without `--session`, `notes` passes an empty marker set plus `code_context` |
 
 ## Code it spans
 
