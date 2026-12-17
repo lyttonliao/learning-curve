@@ -11,7 +11,7 @@ This file states the current design. Why each choice was made lives in its ADR (
 - GitClear: code churn and duplication up, refactoring down.
 - Closest existing tool: codebase-to-course (repo snapshot → course).
 - **Differentiator:** the project is the worked example, not the syllabus. A snapshot tool explains the repo. learning-curve teaches the domains the repo is built on (Claude Code plugins, data validation, safe file writes), then shows how this repo implements each one, and teaches along the way, from the dev's own sessions.
-- **Direction (2026-12-17, revises ADR 0094):** a chapter teaches one topic in general, from cited sources, then maps it onto the repo. Tailoring chapters to the repo's own structure taught the code but not the domain behind it. Fine mechanics (a tool gotcha, a library idiom) are footnotes under the concept they serve.
+- **Direction (2026-12-17, ADR 0095; supersedes 0094):** a chapter teaches one topic in general, from cited sources, then maps it onto the repo. Tailoring chapters to the repo's own structure taught the code but not the domain behind it. Fine mechanics (a tool gotcha, a library idiom) are footnotes under the concept they serve.
 
 ## 2. Product
 
@@ -88,7 +88,7 @@ Every record cites at least one source, checked in code before a write:
 | `code` | `<sha>:<path>:L<n>[-<m>]` | File exists at the commit; range fits inside it |
 | `commit`, `inferred` | SHAs | Format |
 | `pr` | `#<n>` or URL | Format |
-| `doc` (planned) | URL plus a section (heading anchor, or chapter/section of a book), plus access date | Format; no line numbers, pages change |
+| `doc` (planned, ADR 0096) | URL plus a section (heading anchor, or chapter/section of a book), plus access date | Format; no line numbers, pages change |
 
 ### Decisions (ADRs)
 

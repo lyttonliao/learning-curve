@@ -2,7 +2,7 @@
 number: 94
 title: "Teach high-level concepts as the course core, with mechanics as footnotes"
 date: 2026-12-15
-status: "accepted"
+status: "superseded-by-0095"
 source: {kind: "commit", ref: "d960e08"}
 ---
 
