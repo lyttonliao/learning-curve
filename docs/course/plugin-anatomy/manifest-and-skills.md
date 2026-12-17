@@ -19,7 +19,3 @@ What Claude Code loads from this folder, and how a skill reaches the Python code
 3. The body loads as instructions. `allowed-tools: Bash(uv run *)` (`dc43fca:skills/learning-curve/SKILL.md:L5`) pre-approves the one command shape the skill needs, so the review runs without a permission prompt per call.
 4. Every step runs `uv run -q --project "${CLAUDE_PLUGIN_ROOT}" python -m learning_curve.<module> <args>` (`dc43fca:skills/learning-curve/SKILL.md:L14`). `CLAUDE_PLUGIN_ROOT` is where the plugin is installed, so the skill runs the plugin's own Python environment from inside any project.
 5. The skill does the judgment (which concepts matter, how to word them) and stages JSON. The CLI does the rules (schema, citations, safe writes). That split is ch1's boundary, seen from the plugin side.
-
-## Footnotes
-
-- `--project` points `uv` at the plugin's `pyproject.toml` while the working directory stays the user's project, so `--root` defaults to the right place.
