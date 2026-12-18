@@ -96,6 +96,14 @@ def test_pending_fails_on_an_unreadable_start_time(tmp_path: Path, text: str, ma
         pending(tmp_path)
 
 
+def test_pending_lists_a_session_queued_twice_once(tmp_path: Path) -> None:
+    init(tmp_path)
+    session_end(make_session(tmp_path, "s1"))
+    queue = tmp_path / ".course" / "staged" / "queue.jsonl"
+    queue.write_text(queue.read_text() * 2, encoding="utf-8")  # two hooks raced past the check
+    assert pending(tmp_path) == ["s1"]
+
+
 def test_pending_fails_on_a_missing_transcript(tmp_path: Path) -> None:
     init(tmp_path)
     session_end(make_session(tmp_path, "s1"))

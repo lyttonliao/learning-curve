@@ -161,7 +161,8 @@ def pending(root: Path) -> list[str]:
         OSError, ValueError: a queued session's start time cannot be read (see `_started_at`).
     """
     ids = [e["session_id"] for e in _read_queue(_queue_path(root / _COURSE_DIR))]
-    return sorted(ids, key=lambda sid: _started_at(root, sid))
+    # dedupe in queue order: two hooks racing past session_end's queued check append an id twice
+    return sorted(dict.fromkeys(ids), key=lambda sid: _started_at(root, sid))
 
 
 def done(root: Path, ids: Sequence[str]) -> None:
