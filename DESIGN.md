@@ -38,16 +38,15 @@ Outline for this repo (2026-12-17):
 
 | # | Chapter | Concepts |
 |---|---|---|
-| 1 | Building Claude Code plugins | manifest and layout; skills; slash commands and subagents; hooks; MCP servers; marketplaces; testing and debugging |
-| 2 | Trusting LLM output | structured output; validate then retry; grounding claims in citations; model proposes, code decides |
+| 1 | Building Claude Code plugins | manifest and layout; skills; subagents; hooks; MCP servers; marketplaces; testing and debugging |
+| 2 | Trusting LLM output | structured output; validate then retry; grounding claims in citations; citing code at a commit |
 | 3 | Data validation with Pydantic | models and types; field vs model validators; validation context; strict vs lax; schema export |
 | 4 | Building Python CLIs | subcommands vs flags; exit codes; stdout for data, stderr for errors; `python -m` entry points |
 | 5 | Safe file writes | create-or-fail; all-or-nothing batches; append-only logs; torn writes; check-then-act races |
-| 6 | Git as a data source | objects; plumbing vs porcelain; immutable commits; resolving a revision |
-| 7 | Testing with pytest | fixtures; testing a CLI in-process; proving a test fails |
-| 8 | Evaluating LLM output | rubrics; reliability vs validity; inter-rater agreement; calibration bias |
-| 9 | Python project tooling | `uv` and lock files; ruff; mypy strict; one gate command |
-| 10 | Capstone: how learning-curve fits together | data flow; module responsibilities; where code belongs |
+| 6 | Testing with pytest | fixtures; testing a CLI in-process; proving a test fails |
+| 7 | Evaluating LLM output | rubrics; reliability vs validity; inter-rater agreement; calibration bias |
+| 8 | Python project tooling | `uv` and lock files; ruff; mypy strict; one gate command |
+| 9 | Capstone: how learning-curve fits together | data flow; module responsibilities; where code belongs |
 
 ### Openings
 
