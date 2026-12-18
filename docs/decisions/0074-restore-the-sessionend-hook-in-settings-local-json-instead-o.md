@@ -2,7 +2,7 @@
 number: 74
 title: "Restore the SessionEnd hook in settings.local.json instead of installing the plugin"
 date: 2026-12-04
-status: "provisional"
+status: "superseded-by-0097"
 source: {kind: "transcript", ref: "562f8231-d95b-4653-aad7-25d755f162a8:L226-250"}
 upgrade_trigger: "The plugin is feature-complete enough to install."
 ---
