@@ -42,8 +42,9 @@ For each section, find what the concept is from sources outside the repo before 
 
 1. **Source order.** Official docs for the technology first (the library's, the platform's, the language's). Where none cover the concept, credible educational material: a textbook, course notes, a well-known reference. Never a forum answer or an unattributed blog post.
 2. **Fetch, then cite.** Use `WebSearch` to find the page and `WebFetch` to read it. Cite only a page you fetched in this run, and only for what it says.
-3. **Record** each source as a URL with the `#fragment` of the cited section and today's date as `accessed` (ADR 0096). A page without section anchors cannot be cited this way; find another page or tell the user.
-4. **Versions.** Where the repo pins a version, read the docs for that version, or say in the section that the docs describe a newer one.
+3. **Record** each source as a URL with the `#fragment` of the cited section and today's date as `accessed` (ADR 0096). Take the fragment from the heading's `id` in the page's HTML (`curl -s <url> | grep -o 'id="[^"]*"'`), never from the heading text: `WebFetch` returns Markdown without ids, and a guessed fragment passes the format check but lands at the top of the page. A page without section anchors cannot be cited this way; find another page or tell the user.
+4. **Quote only what you read.** `WebFetch` summarizes the part of a long page it did not return verbatim. Re-fetch that part before quoting or citing a claim from it.
+5. **Versions.** Where the repo pins a version, read the docs for that version, or say in the section that the docs describe a newer one.
 
 Research one chapter at a time, just before its openings, not the whole outline up front.
 
