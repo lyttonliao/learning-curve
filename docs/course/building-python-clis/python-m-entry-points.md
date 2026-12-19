@@ -45,7 +45,7 @@ Decision: **a build system, not a `PYTHONPATH` prefix** ([ADR 0034](../../decisi
 
 ## Footnotes
 
-- The repo runs on Python 3.14 locally and requires 3.12 or later (`de2a08d:pyproject.toml:L4`, [ADR 0001](../../decisions/0001-require-python-3-12-not-3-14.md)); the cited docs are 3.12's.
+- The repo requires Python 3.12 or later (`de2a08d:pyproject.toml:L4`, [ADR 0001](../../decisions/0001-require-python-3-12-not-3-14.md)); the cited docs are 3.12's.
 
 ## Sources
 

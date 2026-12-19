@@ -17,7 +17,7 @@ Example: `validate bad.json; echo $?` prints the errors, then `1`. A skill can t
 | Command | Codes | Code |
 |---|---|---|
 | `validate`, `adr`, `notes`, `code` | 0 success, 1 any payload, write or ref failure, 2 usage | `main` returns `int`, `__main__` exits with it |
-| `course` | 0, or an uncaught exception's 1; `session-end` always 0 | `main` returns `None` (`de2a08d:learning_curve/course.py:L202`) |
+| `course` | 0, an uncaught exception's 1, or 2 usage; `session-end` always 0 | `main` returns `None` (`de2a08d:learning_curve/course.py:L202`) |
 | `transcript` | 0, or an uncaught exception's 1 | `de2a08d:learning_curve/transcript.py:L69-75` |
 
 ### Traced flow: `adr` on a bad payload

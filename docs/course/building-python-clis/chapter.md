@@ -13,7 +13,7 @@ The Command Line Interface Guidelines give the basic rules ([Command Line Interf
 | Output | Where does data go, where do errors go? | stdout for data, stderr for errors |
 | Entry | How does `python -m` find and run the code? | `python -m` entry points |
 
-All six commands use `argparse` from the standard library.
+Five of the six commands use `argparse` from the standard library; `transcript` reads `argv[0]` directly (`de2a08d:learning_curve/transcript.py:L69-71`).
 
 ## Sections
 

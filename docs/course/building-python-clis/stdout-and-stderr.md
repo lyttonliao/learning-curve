@@ -42,13 +42,13 @@ Example: `validate payload.json | jq .title`. On success stdout holds the normal
    )
    ```
 
-   and the hook's `2>>"$LOG"` appends stderr to `~/.learning-curve/hook.log` (`de2a08d:hooks/hooks.json:L8`). Here the convention holds: stderr is the diagnostic channel, kept apart for a person to read later.
+   and the hook's `2>>"$LOG"` appends stderr to `~/.learning-curve/hook.log` (`de2a08d:hooks/hooks.json:L8`). Here the convention holds: the failure line goes to stderr, and the hook appends it to a log.
 
-The rule the repo follows is the guidelines' reason, not their letter: put on stdout what the consumer acts on.
+Read together, the two cases follow the guidelines' reason rather than their letter: a validation error is something the skill acts on, so it goes to stdout ([ADR 0005](../../decisions/0005-validation-errors-print-as-json-on-stdout.md)); the hook's failure line is for a person, so it goes to stderr.
 
 ## Footnotes
 
-- Python's own errors (a traceback, an `argparse` usage message) still go to stderr; only errors the code formats go to stdout.
+- Python's own errors (a traceback, an `argparse` usage message) still go to stderr; only the JSON errors from `cli.fail` go to stdout. `session-end` formats its own failure line and writes it to stderr.
 
 ## Sources
 
