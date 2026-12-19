@@ -42,7 +42,7 @@ Example: `de2a08d:learning_curve/code.py:L17-28` cites `blob_lines` as it was at
 
    `^{commit}` makes a name that is not a commit fail here, not later.
 
-2. `blob_lines` reads the file at that commit (`de2a08d:learning_curve/code.py:L22-28`):
+2. `blob_lines` reads the file at that commit (`de2a08d:learning_curve/code.py:L17-28`):
 
    ```
    # cat-file blob, not show: show prints a directory listing for a tree and exits 0
@@ -58,7 +58,7 @@ Example: `de2a08d:learning_curve/code.py:L17-28` cites `blob_lines` as it was at
 
 3. `files` prints a header and numbered lines (`de2a08d:learning_curve/code.py:L69-70`). The header plus a line number is the ref: `de2a08d:learning_curve/code.py` and `L17` give `de2a08d:learning_curve/code.py:L17`.
 
-4. When an opening or note is checked, `check_code_ref_exists` calls `blob_lines` again for the ref's commit and path (`de2a08d:learning_curve/models.py:L93-98`), and rejects a missing file or a line past the end.
+4. When an opening or note is checked, `check_code_ref_exists` calls `blob_lines` again, through the context's `line_count` (`de2a08d:learning_curve/code.py:L34-36`), for the ref's commit and path (`de2a08d:learning_curve/models.py:L93-98`), and rejects a missing file or a line past the end.
 
    Decision: **pin a code ref to a commit** ([ADR 0090](../../decisions/0090-pin-a-code-ref-to-a-commit.md)). A working-tree `path:L<n>` is shorter and shows current code, but any edit above the range shifts what it cites without an error. Pinned, the ref always shows the lines it meant, at the cost of showing old code once the file changes.
 

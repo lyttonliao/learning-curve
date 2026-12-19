@@ -47,7 +47,7 @@ The skills run inside Claude Code, so there is no `output_config.format`: this i
        return 0
    ```
 
-   The `learning-curve` skill tells the model to run it before writing a decision (`de2a08d:skills/learning-curve/SKILL.md:L53`). The prompt and the validator read one definition, so they cannot drift.
+   The `learning-curve` skill tells the model to run it before writing a decision (`de2a08d:skills/learning-curve/SKILL.md:L53`). The prompt and the validator read one definition, `Decision.model_json_schema()`, so the two cannot drift. ([ADR 0007](../../decisions/0007-schema-is-a-flag-on-validate-not-a-subcommand.md)'s own reason for the flag is narrower: the guide's spec asks for it.)
 
 3. Field order is part of the prompt. `Grade` puts `reason` before `grade` (`de2a08d:learning_curve/models.py:L145-149`):
 

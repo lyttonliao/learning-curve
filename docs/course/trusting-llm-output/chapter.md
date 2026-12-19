@@ -13,7 +13,7 @@ Four ideas, each catching a different failure:
 | A claim has no support | Grounding claims in citations | Every record cites where it came from, and code checks the citation exists |
 | A code citation drifts as the code changes | Citing code at a commit | Refs pinned to an immutable commit |
 
-The split under all four: the model proposes, code decides. Anthropic's docs list "schema violations requiring error handling and retries" as what happens without schema enforcement ([Structured outputs § Why use structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs)); this repo's skills run inside Claude Code, not through that API feature, so it handles those violations itself.
+The split under all four: the model proposes, code decides. Without schema enforcement, Anthropic's docs say, a program can "get invalid JSON, missing fields, inconsistent types, or other schema violations, even with careful prompting" ([Structured outputs § Why use structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs)); this repo's skills run inside Claude Code, not through that API feature, so it handles those violations itself.
 
 ## Sections
 

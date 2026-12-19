@@ -60,7 +60,7 @@ Example: a payload with `"list_of_ints": ["1", 2, "bad"]` and `"a_float": "not a
    On errors, fix the payload from the digest and rerun. If a candidate cannot pass without inventing something, drop it and tell the user why.
    ```
 
-   The second sentence is the guard against satisfying the check instead of fixing the cause.
+   The second sentence forbids passing the check by inventing something, the same rule the skill states for every candidate: never invent what the digest does not show (`de2a08d:skills/learning-curve/SKILL.md:L39`).
 
 5. Only a payload where every concept passes gets written. `notes` runs validation, the session check and a dry run of every target path before the first write (`de2a08d:learning_curve/notes.py:L31-63`). Decision: **a pre-flight pass** ([ADR 0050](../../decisions/0050-a-pre-flight-pass-makes-a-notes-payload-all-or-nothing-not-a.md)): one bad concept writes no notes, so a retry never has to reason about half a batch on disk.
 
