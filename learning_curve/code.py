@@ -117,8 +117,8 @@ def main(argv: Sequence[str]) -> int:
         errors = []
         for file in args.files:
             try:
-                text = file.read_text()
-            except OSError as e:
+                text = file.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError) as e:
                 errors.append({"type": "value_error", "loc": [str(file)], "msg": str(e)})
                 continue
             errors += [

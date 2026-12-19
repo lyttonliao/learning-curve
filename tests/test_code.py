@@ -133,3 +133,11 @@ def test_main_refs_ignores_rev(tmp_path: Path) -> None:
 def test_main_refs_reports_missing_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--root", str(tmp_path), "refs", str(tmp_path / "gone.md")]) == 1
     assert "No such file" in capsys.readouterr().out
+
+
+def test_main_refs_reports_non_utf8_file(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (tmp_path / "latin1.md").write_bytes(b"caf\xe9")
+    assert main(["--root", str(tmp_path), "refs", str(tmp_path / "latin1.md")]) == 1
+    assert "can't decode" in capsys.readouterr().out
