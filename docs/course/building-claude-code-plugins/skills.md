@@ -31,7 +31,7 @@ The body loads only when the skill is invoked. The docs' example for `disable-mo
 | `select` | User only | `Bash(uv run *)` | Pick which notes the course covers. |
 | `decision` | User or Claude | `Bash(uv run *)` | Record one ADR the user states. |
 
-Every skill runs Python through one command form. The skill judges (which concept matters, how to word it); the CLI enforces rules (schema, citations, safe writes).
+Every skill runs Python through one command form. The split: the model judges (which concept matters, how to word it), and code computes and enforces (schema, citations, safe writes), as in [ADR 0036](../../decisions/0036-the-llm-answers-rubric-questions-code-computes-importance.md).
 
 ### Traced flow: `/learning-curve` versus `/decision`
 

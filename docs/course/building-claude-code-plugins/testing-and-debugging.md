@@ -36,13 +36,14 @@ The code a hook or skill runs is ordinary code: test it with the language's test
    - `finished exit=127`: the shell could not run `uv`.
    - Two `started` lines with different pids in the same second: two hooks registered, the bug ADR 0097 removed.
 
-3. The tests pin the fail-open contract without a session (`ea5d59e:tests/test_course.py:L154-164`):
+3. The tests pin the fail-open contract without a session (`ea5d59e:tests/test_course.py:L158-164`):
 
    ```
    payload = {"session_id": "s1", "transcript_path": str(tmp_path / "nope"), "cwd": str(tmp_path)}
    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(payload)))
    main(["session-end"])  # must not raise
    err = capsys.readouterr().err
+   # ISO timestamp, then the exception type, so the log line is self-explanatory.
    assert re.match(r"\d{4}-\d\d-\d\dT.* session-end failed: FileNotFoundError:", err)
    assert pending(tmp_path) == []
    ```
@@ -51,7 +52,7 @@ The code a hook or skill runs is ordinary code: test it with the language's test
 
 ## Footnotes
 
-- The repo runs no `claude plugin validate` step. The manifest has three keys and no component paths, so the check would cover little today.
+- The repo runs no `claude plugin validate` step. It would check little today: a three-key manifest with no component paths, and the quoting of plugin variables in `hooks.json`.
 - The log is never rotated: about 2 MB per 10,000 sessions ([ADR 0019](../../decisions/0019-start-and-finish-markers-in-the-hook-log-skip-rotation-and-a.md)).
 
 ## Sources

@@ -4,7 +4,7 @@
 
 Claude Code finds a plugin's parts by where they sit in the plugin directory. Each component type has a default location: skills in `skills/<name>/SKILL.md`, hooks in `hooks/hooks.json`, subagents in `agents/`, MCP servers in `.mcp.json` ([Plugin manifest reference § Standard layout](https://code.claude.com/docs/en/plugins-reference#standard-layout)). A plugin that keeps to these locations needs no configuration to be loaded.
 
-The manifest, `.claude-plugin/plugin.json`, is optional. Without it, Claude Code loads what it finds in the standard layout and takes the name from the marketplace entry or the directory ([§ Manifest file](https://code.claude.com/docs/en/plugins-reference#manifest-file)). `name` is the only required key, and every component is namespaced under it ([§ Fields](https://code.claude.com/docs/en/plugins-reference#fields)). You write a manifest for metadata, a component outside its default directory, `userConfig`, or an inline component definition. Only the manifest goes inside `.claude-plugin/`; `skills/`, `commands/` and `hooks/` sit at the plugin root.
+The manifest, `.claude-plugin/plugin.json`, is optional. Without it, Claude Code loads what it finds in the standard layout and takes the name from the directory when the plugin is loaded with `--plugin-dir` ([§ Manifest file](https://code.claude.com/docs/en/plugins-reference#manifest-file)). `name` is the only required key, and every component is namespaced under it ([§ Fields](https://code.claude.com/docs/en/plugins-reference#fields)). You write a manifest for metadata, a component outside its default directory, `userConfig`, or an inline component definition. Only the manifest goes inside `.claude-plugin/`; `skills/`, `commands/` and `hooks/` sit at the plugin root.
 
 Example: a plugin that keeps its skills in `extra-skills/` must say so with `"skills": ["./extra-skills/"]` in the manifest. Moved without that line, the skills do not load.
 
@@ -82,7 +82,7 @@ Three path variables let plugin files point at things without knowing where they
 
    The user's project needs no Python setup.
 
-4. The code writes its state outside the plugin directory: `.course/` in the user's project, and `~/.learning-curve/hook.log` from the hook command above. Nothing is written under `${CLAUDE_PLUGIN_ROOT}`, so an update loses nothing.
+4. The code writes its state outside the plugin directory: `.course/` in the user's project, and `~/.learning-curve/hook.log` from the hook command above. The code keeps no state under `${CLAUDE_PLUGIN_ROOT}`. The one thing there is uv's `.venv`, created by `uv run --project`; uv rebuilds it in the new directory after an update, so the first hook run after an update is slower.
 
 ## Footnotes
 

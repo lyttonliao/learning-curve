@@ -25,7 +25,7 @@ Example: a `PreToolUse` hook matched on `Bash` that exits 2 on `rm -rf` stops th
 | Fail-open entry | `course.main` (`ea5d59e:learning_curve/course.py:L220-229`) | Catches every exception, prints one line to stderr, returns. |
 | Capture | `course.session_end` (`ea5d59e:learning_curve/course.py:L179-199`) | Opt-in check, copy the transcript, queue the session once. |
 
-Why a hook at all: capture has to run at every session end with no one asking, and only a plugin can ship a hook; a bare skill is instructions only ([ADR 0022](../../decisions/0022-ship-as-a-claude-code-plugin-not-a-bare-skill.md)).
+Why a hook at all: capture has to run at every session end with no one asking. A skill's frontmatter can define hooks ([Skills § Frontmatter reference](https://code.claude.com/docs/en/skills#frontmatter-reference)), but those belong to the skill, not to every session; the plugin ships the hook ([ADR 0022](../../decisions/0022-ship-as-a-claude-code-plugin-not-a-bare-skill.md)).
 
 ### Traced flow: one session end
 
@@ -70,7 +70,7 @@ Why a hook at all: capture has to run at every session end with no one asking, a
        return
    ```
 
-   Decision: **fail open** ([ADR 0015](../../decisions/0015-the-sessionend-hook-fails-open.md)). A crashing hook could disturb session exit. Missing one capture is cheaper than a broken workflow, so `session-end` always exits 0. `SessionEnd` cannot block anyway, so exit 2 would buy nothing. The other `course` subcommands raise, because a user is there to read the error.
+   Decision: **fail open** ([ADR 0015](../../decisions/0015-the-sessionend-hook-fails-open.md)). A crashing hook could disturb session exit. Missing one capture is cheaper than a broken workflow, so `session-end` always exits 0. `SessionEnd` cannot block, so exit 2 would change nothing either. The other `course` subcommands raise and set the exit code (`ea5d59e:learning_curve/course.py:L205-206`).
 
 5. The hook has 1.5 seconds. Decision: **one hook, the plugin's** ([ADR 0097](../../decisions/0097-rely-on-the-installed-plugin-s-sessionend-hook-and-drop-the.md)). A second copy of the hook in local settings had a 10-second timeout, but every session then ran both hooks, and 3 of 18 sessions were queued twice. With the local copy gone, the budget falls to 1.5 seconds, since a plugin hook's timeout cannot raise it. The hook takes about 0.1 seconds warm. The plugin hook's own `"timeout": 10` was dropped for the same reason (commit `b59e0d6`).
 

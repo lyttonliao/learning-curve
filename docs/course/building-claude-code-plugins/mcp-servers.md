@@ -18,7 +18,7 @@ Example, from the docs, an `.mcp.json` at the plugin root:
 }
 ```
 
-The tradeoff against a skill calling a CLI, as this repo does: an MCP server is a typed tool Claude calls directly, and it stays connected for the session; a CLI behind `Bash` needs no server process, but each call is a shell command the permission rules must allow.
+The tradeoff against a skill calling a CLI, as this repo does: an MCP server is a typed tool Claude calls directly, and it stays connected for the session; a CLI behind `Bash` needs no server process, but each call is a shell command. Both go through the permission rules.
 
 This repo ships no MCP server. Its skills reach Python through `uv run` commands (see [Skills](skills.md)).
 
