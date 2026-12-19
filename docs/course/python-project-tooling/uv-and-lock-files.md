@@ -41,7 +41,7 @@ Decision: **require Python 3.12, not 3.14** ([ADR 0001](../../decisions/0001-req
 
 ## Footnotes
 
-- The first `uv run` on a machine creates the environment, which can take longer than the 1.5-second `SessionEnd` budget; ADR 0097 names "a slow uv sync" as the risk.
+- The first `uv run` on a machine creates the environment, which can take longer than the 1.5-second `SessionEnd` budget; [ADR 0097](../../decisions/0097-rely-on-the-installed-plugin-s-sessionend-hook-and-drop-the.md) names "a slow uv sync" as the risk.
 
 ## Sources
 

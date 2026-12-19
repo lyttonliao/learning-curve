@@ -28,12 +28,12 @@ uv run ruff format learning_curve tests && uv run ruff check && uv run mypy lear
 ### Traced flow: a change to a model
 
 1. A new field is added to `Concept` without a default.
-2. `ruff format` reflows the class; `ruff check` passes.
+2. `ruff format` leaves the class as is or reflows it; `ruff check` passes.
 3. `mypy` passes: the field is annotated.
 4. `pytest` fails: payloads in `tests/test_models.py` and `tests/test_notes.py` lack the field, and a missing required field is a validation error.
 5. The change is not done until the fixtures are updated and the gate passes end to end.
 
-Every `uv run` uses the locked tool versions (see [`uv` and lock files](uv-and-lock-files.md)), so the gate gives the same answer on any machine.
+Every `uv run` uses the locked tool versions (see [`uv` and lock files](uv-and-lock-files.md)), so the gate runs the same tool versions on any machine. The Python interpreter is not pinned, only `>=3.12`, and mypy checks against the one running.
 
 ## Footnotes
 
