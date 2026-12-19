@@ -100,6 +100,21 @@ def test_refs_rejects_malformed_refs(tmp_path: Path) -> None:
     assert all("is not a valid code ref" in e for e in errors)
 
 
+@pytest.mark.parametrize("path", ["learning_curve/a.py", "tests/a.py", "app/a.py", "0x/a.py"])
+def test_refs_flags_zsh_mangled_refs(tmp_path: Path, path: str) -> None:
+    sha = commit_file(tmp_path, "a.py", "1\n")
+    # `$SHA:<path>` with zsh eating `:` plus a modifier letter, and with $SHA empty
+    text = f"`{sha}{path[1:]}:L1` `:{path}:L1`"
+    errors = refs(tmp_path, text)
+    assert len(errors) == 2
+    assert all("is not a valid code ref" in e for e in errors)
+
+
+def test_refs_skips_transcript_refs(tmp_path: Path) -> None:
+    text = "`6a9fdc9c-0206-4024-852f-2d06e022e086:L5` `abc:L42`"
+    assert refs(tmp_path, text) == []
+
+
 def test_main_refs_ignores_rev(tmp_path: Path) -> None:
     sha = commit_file(tmp_path, "a.py", "1\n")
     (tmp_path / "ok.md").write_text(f"`{sha}:a.py:L1`")

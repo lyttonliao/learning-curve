@@ -74,8 +74,11 @@ def files(root: Path, sha: str, paths: Sequence[str]) -> str:
     return text
 
 
-# loose on purpose: catch malformed refs (short SHA, L0, HEAD) so Source rejects them loudly
-_REF_CANDIDATE = re.compile(r"\b\w+:[^:\s]+:L\d+(?:-\d*)?")
+# loose on purpose: catch malformed refs so Source rejects them loudly. A candidate is a token,
+# not glued to a word or `-`, ending in `:L<n>`, that is either `<word or nothing>:<path>`
+# (short SHA, HEAD, empty $SHA) or a 7+ hex run not followed by `-` (zsh `$SHA:l...` ate the
+# `:` and a letter). The `-` rule keeps UUID transcript refs out.
+_REF_CANDIDATE = re.compile(r"(?<![\w-])(?:\w*:[^:\s]+|[0-9a-f]{7,}+(?!-)[^:\s]*):L\d+(?:-\d*)?")
 
 
 def refs(root: Path, text: str) -> list[str]:
