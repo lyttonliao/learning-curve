@@ -24,7 +24,7 @@ The paths meet at `notes`. Everything after the load is shared: the same models,
    out.append(f"L{n} {entry['type']}: {_clip(text)}")
    ```
 
-4. **Propose** (chapter 2, Structured output; chapter 7, Rubrics). The model writes concept JSON with sources such as `<id>:L91-320` and a rubric with reasons first.
+4. **Propose** (chapter 2, Structured output; chapter 7, Rubrics). The model writes concept JSON with sources such as `<session_id>:L<n>-<m>` and a rubric with reasons first.
 5. **Check** (chapter 3, Validation context). `notes --check --session <id>` builds `{"markers": ..., "line_count": ...}` and validates the list (`ca471b1:learning_curve/notes.py:L32-35`). `session_markers` digests the transcript *again* (`ca471b1:learning_curve/cli.py:L62`): the function that numbered the lines is the one that checks them.
 6. **Retry** (chapter 2, Validate then retry). Errors come back as JSON on stdout, exit 1. The model fixes from the digest or drops the note.
 7. **Review**. The user confirms, edits or drops notes by category.

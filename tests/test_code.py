@@ -100,19 +100,27 @@ def test_refs_rejects_malformed_refs(tmp_path: Path) -> None:
     assert all("is not a valid code ref" in e for e in errors)
 
 
-@pytest.mark.parametrize("path", ["learning_curve/a.py", "tests/a.py", "app/a.py", "0x/a.py"])
-def test_refs_flags_zsh_mangled_refs(tmp_path: Path, path: str) -> None:
+@pytest.mark.parametrize(
+    "mangled",
+    [
+        "{sha}earning_curve/a.py",  # `:l` ate `:l`
+        "{sha}ade-in.css",  # `:f` ate `:f`, hex run then `-`
+        ".ooks/hooks.json",  # `:h` replaced the SHA with `.`
+        "vals/x.txt",  # `:e` replaced the SHA with nothing
+        "{SHA}v.lock",  # `:u` uppercased the SHA, ate `:u`
+        ":a.py",  # $SHA was empty
+    ],
+)
+def test_refs_flags_zsh_mangled_refs(tmp_path: Path, mangled: str) -> None:
     sha = commit_file(tmp_path, "a.py", "1\n")
-    # `$SHA:<path>` with zsh eating `:` plus a modifier letter, and with $SHA empty
-    text = f"`{sha}{path[1:]}:L1` `:{path}:L1`"
-    errors = refs(tmp_path, text)
-    assert len(errors) == 2
-    assert all("is not a valid code ref" in e for e in errors)
+    errors = refs(tmp_path, f"`{mangled.format(sha=sha, SHA=sha.upper())}:L1`")
+    assert len(errors) == 1
+    assert "is not a valid code ref" in errors[0]
 
 
-def test_refs_skips_transcript_refs(tmp_path: Path) -> None:
-    text = "`6a9fdc9c-0206-4024-852f-2d06e022e086:L5` `abc:L42`"
-    assert refs(tmp_path, text) == []
+def test_refs_skips_only_full_transcript_refs(tmp_path: Path) -> None:
+    text = "`6a9fdc9c-0206-4024-852f-2d06e022e086:L5-9` `abc:L42`"
+    assert refs(tmp_path, text) == ["Value error, ref 'abc:L42' is not a valid code ref"]
 
 
 def test_main_refs_ignores_rev(tmp_path: Path) -> None:

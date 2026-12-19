@@ -32,7 +32,7 @@ Every record needs at least one source: `sources` has `min_length=1` (`de2a08d:l
 
 1. The model reads a digest, not a summary. Each message is keyed by its raw transcript line, so the model can cite what it read. Decision: **extract from the digest** ([ADR 0024](../../decisions/0024-extract-from-the-transcript-digest-not-a-summary.md)). A summary is shorter, but it drops rejected alternatives and pushback and cannot carry `L<n>` citations.
 
-2. The model writes a source such as `{"kind": "transcript", "ref": "9b32ddf7-...:L91-320"}`. The format check runs first (`de2a08d:learning_curve/models.py:L58-63`).
+2. The model writes a source such as `{"kind": "transcript", "ref": "9b32ddf7-040f-498f-b40c-713ee06a51dd:L91-320"}`. The format check runs first (`de2a08d:learning_curve/models.py:L58-63`).
 
 3. The existence check reads the digest's entry markers from the validation context (`de2a08d:learning_curve/models.py:L73-80`):
 

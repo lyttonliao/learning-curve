@@ -74,11 +74,13 @@ def files(root: Path, sha: str, paths: Sequence[str]) -> str:
     return text
 
 
-# loose on purpose: catch malformed refs so Source rejects them loudly. A candidate is a token,
-# not glued to a word or `-`, ending in `:L<n>`, that is either `<word or nothing>:<path>`
-# (short SHA, HEAD, empty $SHA) or a 7+ hex run not followed by `-` (zsh `$SHA:l...` ate the
-# `:` and a letter). The `-` rule keeps UUID transcript refs out.
-_REF_CANDIDATE = re.compile(r"(?<![\w-])(?:\w*:[^:\s]+|[0-9a-f]{7,}+(?!-)[^:\s]*):L\d+(?:-\d*)?")
+# Every token ending in `:L<n>` is a candidate, except a full transcript ref (UUID session id),
+# so Source rejects any malformed code ref loudly. Guessing what a malformed ref looks like
+# failed: zsh `$SHA:<path>` can eat the `:`, uppercase the SHA (`:u`) or replace it (`:h`, `:e`).
+_REF_CANDIDATE = re.compile(r"[^\s`()\[\]\"']*:L\d+(?:-\d*)?")
+_TRANSCRIPT_REF = re.compile(
+    r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:L\d+(?:-\d+)?"
+)
 
 
 def refs(root: Path, text: str) -> list[str]:
@@ -86,6 +88,8 @@ def refs(root: Path, text: str) -> list[str]:
     context = code_context(root)
     errors = []
     for match in _REF_CANDIDATE.finditer(text):
+        if _TRANSCRIPT_REF.fullmatch(match[0]):
+            continue
         try:
             Source.model_validate({"kind": "code", "ref": match[0]}, context=context)
         except ValidationError as e:

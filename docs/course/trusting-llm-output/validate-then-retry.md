@@ -49,7 +49,7 @@ Example: a payload with `"list_of_ints": ["1", 2, "bad"]` and `"a_float": "not a
 
    ```
    {"errors": [{"type": "value_error", "loc": [0, "sources", 0],
-                "msg": "Value error, ref 'abc:L42': L42 is not an entry in the digest"}]}
+                "msg": "Value error, ref '9b32ddf7-040f-498f-b40c-713ee06a51dd:L42': L42 is not an entry in the digest"}]}
    ```
 
    Decision: **errors as JSON on stdout** ([ADR 0005](../../decisions/0005-validation-errors-print-as-json-on-stdout.md)). The consumer is the model, which reads one stream; the body's `type` tells failures apart, so one exit code covers them all.
