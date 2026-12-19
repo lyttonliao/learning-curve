@@ -7,7 +7,7 @@ A batch is several writes that belong together, such as every note from one sess
 Two ways to get all-or-nothing:
 
 - **Check everything, then write.** Run every check that could fail before the first write. Predictable failures (a taken name, a missing file, invalid data) stop the batch while the disk is untouched. Unpredictable ones (disk full, permission denied mid-batch) can still leave a partial batch.
-- **Write aside, then swap.** Write every file to a temporary location, then move each into place. `os.replace` renames a file over another, and "if successful, the renaming will be an atomic operation (this is a POSIX requirement)" ([os § os.replace](https://docs.python.org/3.12/library/os.html#os.replace)). Each file is then either old or new, never half-written. A batch of renames is still several operations, so true all-or-nothing across files needs a commit step on top, such as a transaction or a git commit.
+- **Write aside, then swap.** Write every file to a temporary location, then move each into place. `os.replace` renames a file over another, and "if successful, the renaming will be an atomic operation (this is a POSIX requirement)" ([os § os.replace](https://docs.python.org/3.12/library/os.html#os.replace)). Each file is then either old or new, never half-written, after a process crash; surviving power loss also needs an `fsync` before the rename. A batch of renames is still several operations, so true all-or-nothing across files needs more on top, such as a transaction, or a git commit to roll back to.
 
 The first is cheap and covers what a user can cause. The second costs more code and covers what the machine can cause.
 

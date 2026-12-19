@@ -24,7 +24,7 @@ Defenses, from cheap to costly:
 
 ### Traced flow: the hook is killed mid-append
 
-1. A session's hook is cancelled at the 1.5-second `SessionEnd` budget while appending. The queue ends with `{"session_id": "s1", "ended_a`, no newline.
+1. A session's hook is cancelled at the 1.5-second `SessionEnd` budget ([ADR 0097](../../decisions/0097-rely-on-the-installed-plugin-s-sessionend-hook-and-drop-the.md)) while appending. The queue ends with `{"session_id": "s1", "ended_a`, no newline.
 
 2. The next session's `session_end` checks the last byte before appending (`15a4854:learning_curve/course.py:L196-199`):
 
@@ -48,7 +48,7 @@ Defenses, from cheap to costly:
        continue
    ```
 
-   `s1` is not queued. Its transcript was copied before the append, so it can still be queued by hand.
+   `s1` is not queued. Its transcript was copied before the append (`15a4854:learning_curve/course.py:L191`), so it can still be queued by appending its line to `queue.jsonl` by hand.
 
 4. The hook log shows the kill: a `started` line with no `finished` line.
 

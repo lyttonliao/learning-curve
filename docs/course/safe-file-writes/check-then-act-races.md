@@ -34,7 +34,7 @@ Example: `if session_id not in queue: append(session_id)`. Two processes both ch
        return
    ```
 
-3. Both append. The queue now holds the id twice. This happened: 3 of 18 sessions were queued twice.
+3. Both append. The queue now holds the id twice. This happened: 3 of 18 queued sessions were queued twice ([ADR 0097](../../decisions/0097-rely-on-the-installed-plugin-s-sessionend-hook-and-drop-the.md)).
 4. The fix came at two levels. At the source, the second hook was removed, so one process runs the check ([ADR 0097](../../decisions/0097-rely-on-the-installed-plugin-s-sessionend-hook-and-drop-the.md)). At the reader, `pending` dedupes, so a duplicate that does get in is listed once (`15a4854:learning_curve/course.py:L163-165`):
 
    ```

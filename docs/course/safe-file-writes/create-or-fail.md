@@ -4,7 +4,7 @@
 
 Opening a file for writing with `'w'` truncates it if it exists. To create a file only if it does not exist, Python's `open()` has mode `'x'`: "open for exclusive creation, failing if the file already exists" ([Built-in Functions § open](https://docs.python.org/3.12/library/functions.html#open)). It raises `FileExistsError` instead of overwriting.
 
-The point is that the check and the create are one operation. The alternative, `if not path.exists(): open(path, 'w')`, checks first and creates second; another writer can create the file in between, and `'w'` then overwrites it. POSIX defines the same guarantee at the system-call level: with `O_CREAT` and `O_EXCL` set, "the check for the existence of the file and the creation of the file if it does not exist shall be atomic" ([POSIX open § Description](https://pubs.opengroup.org/onlinepubs/9799919799/functions/open.html#tag_17_372_03)).
+The point is that the check and the create are one operation. The alternative, `if not path.exists(): open(path, 'w')`, checks first and creates second; another writer can create the file in between, and `'w'` then overwrites it. POSIX defines the same guarantee at the system-call level: with `O_CREAT` and `O_EXCL` set, "the check for the existence of the file and the creation of the file if it does not exist shall be atomic with respect to other threads executing open() naming the same filename in the same directory with O_EXCL and O_CREAT set" ([POSIX open § Description](https://pubs.opengroup.org/onlinepubs/9799919799/functions/open.html#tag_17_372_03)).
 
 Example: two runs write `0042-use-sqlite.md` at once. With `'w'`, the second silently replaces the first. With `'x'`, the second raises `FileExistsError`, and the first file is untouched.
 
@@ -29,7 +29,7 @@ Example: two runs write `0042-use-sqlite.md` at once. With `'w'`, the second sil
 
 3. If a file with that exact name exists, `FileExistsError` (an `OSError`) is caught in `main` and printed as an `io_error` (`15a4854:learning_curve/adr.py:L109-112`). Nothing is overwritten.
 
-A note update opens with `'w'` because replacing the note is the intent (`15a4854:learning_curve/concept.py:L116`):
+A note update opens with `'w'`, because "a concept with `updates` rewrites the note" (`15a4854:learning_curve/concept.py:L110-111`, mode at `15a4854:learning_curve/concept.py:L116`):
 
 ```
 with path.open("x" if concept.updates is None else "w", encoding="utf-8") as f:
