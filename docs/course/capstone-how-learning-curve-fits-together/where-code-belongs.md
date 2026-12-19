@@ -9,7 +9,7 @@ For any new behavior, answer in order. The first "yes" places it.
 3. **Is it a rule a payload must satisfy?** A field type, constraint or model validator in `models.py`. If it needs outside state, a validation-context key built by the CLI (chapter 3).
 4. **Is it reading a new kind of source?** A digest module like `transcript.py` or `code.py`: one function that numbers the source and is also the one that checks refs into it (chapter 2).
 5. **Is it writing a new kind of file?** A writer that plans first, then creates with `'x'` (chapter 5).
-6. **Is it a command the model or user runs?** A module with `main(argv) -> int`, errors as JSON on stdout, one `sys.exit` line (chapter 4).
+6. **Is it a command the model or user runs?** A module with `main(argv) -> int`, errors as JSON on stdout, one `sys.exit` line (chapter 4). `course.main` is the exception: it returns `None` and lets failures raise.
 7. **Is it a helper two commands need?** `cli.py` for loading and errors, `text.py` for strings.
 
 Then: a test in `tests/` that calls the code in-process, and the gate (chapters 6, 8).
@@ -32,6 +32,6 @@ The input rules from [Data flow](data-flow.md) still apply: snapshot the comment
 ## What not to do
 
 - **A skill writes to `docs/`.** It skips every check. Stage JSON and call a CLI.
-- **A check in the CLI instead of the model.** It splits the rules, and `--check` and the write can drift apart ([ADR 0055](../../decisions/0055-notes-check-dry-runs-the-write-path-instead-of-a-separate-va.md)).
+- **A check in the CLI instead of the model.** It splits the rules across two places: a payload can pass the model and fail the CLI, and any other entry point skips the check.
 - **A second numbering function.** The function that numbers a source must be the one that checks refs into it (`ca471b1:learning_curve/code.py:L17-21`).
 - **An import from a lower layer to a higher one.** It risks a circular import; see [Module responsibilities](module-responsibilities.md).
