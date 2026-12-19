@@ -39,7 +39,7 @@ Two more design choices matter. Each dimension should measure one thing: a scale
 
 The rubric got here in steps, each a decision:
 
-- **The model answers, code combines** ([ADR 0036](../../decisions/0036-the-llm-answers-rubric-questions-code-computes-importance.md)). A holistic 1-4 grade drifted; scores built in code can be re-tuned without new model calls.
+- **The model answers, code combines** ([ADR 0036](../../decisions/0036-the-llm-answers-rubric-questions-code-computes-importance.md), since superseded by [ADR 0076](../../decisions/0076-importance-becomes-three-graded-dimensions-not-a-first-yes-l.md)). A holistic 1-4 grade was rejected as prone to drift; scores built in code can be re-tuned without new model calls.
 - **Graded dimensions, not a yes/no ladder** ([ADR 0076](../../decisions/0076-importance-becomes-three-graded-dimensions-not-a-first-yes-l.md)). One ladder forced three different questions into one order, and lockfiles outranked the validators the app is built on.
 - **Exposure times severity** ([ADR 0077](../../decisions/0077-importance-is-exposure-times-severity.md)), over a plain sum or a doubled `gap_cost`.
 - **One scale per dimension** ([ADR 0078](../../decisions/0078-gap-cost-grades-recovery-cost-with-harm-types-as-examples.md)). "3 = correctness" mixed harm type with recovery cost, and blind graders split on it. `gap_cost` became recovery cost alone, with harm types as examples under each level.
@@ -47,7 +47,7 @@ The rubric got here in steps, each a decision:
 
 ## Footnotes
 
-- `centrality` is graded per category, notes side by side, with at most two 3s (`c905ded:DESIGN.md:L127`, [ADR 0083](../../decisions/0083-centrality-replaces-leverage-judged-per-category-with-a-cap.md)): a cap forces a ranking that per-note grading drifts away from.
+- `centrality` is graded per category, notes side by side, with at most two 3s (`c905ded:DESIGN.md:L127`, [ADR 0083](../../decisions/0083-centrality-replaces-leverage-judged-per-category-with-a-cap.md)): counting dependents had clustered the old `leverage` grade at 2 (41 of 60 notes), and grading side by side under a cap spreads the grades.
 
 ## Sources
 

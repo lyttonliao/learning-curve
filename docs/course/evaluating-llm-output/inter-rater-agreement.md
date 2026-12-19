@@ -4,7 +4,7 @@
 
 Inter-rater agreement measures how far two or more raters give the same grade to the same items. The simplest measure is **percent agreement**: the share of items where the raters match ([McHugh 2012 § Percent agreement](https://pmc.ncbi.nlm.nih.gov/articles/PMC3900052/#sec4)).
 
-Percent agreement ignores chance. Two raters guessing at random on a 0-3 scale still match about a quarter of the time, more if both favor one grade. **Cohen's kappa** corrects for this: it ranges from -1 to +1, "where 0 represents the amount of agreement that can be expected from random chance, and 1 represents perfect agreement" ([§ Cohen's kappa](https://pmc.ncbi.nlm.nih.gov/articles/PMC3900052/#sec5)). Cohen's bands call 0.61-0.80 "substantial", which McHugh warns is generous: 61% agreement means almost 40% of the data is faulty.
+Percent agreement ignores chance. Two raters guessing at random on a 0-3 scale still match about a quarter of the time, more if both favor one grade. **Cohen's kappa** corrects for this: it ranges from -1 to +1, "where 0 represents the amount of agreement that can be expected from random chance, and 1 represents perfect agreement" ([§ Cohen's kappa](https://pmc.ncbi.nlm.nih.gov/articles/PMC3900052/#sec5)). Cohen's bands call 0.61-0.80 "substantial", which McHugh warns is generous: read as percent agreement, 61% would mean almost 40% of the data is faulty. (Kappa and percent agreement are different scales; the warning is about how loose the bands are.)
 
 For ordered grades, exact match is strict. Two more views help:
 
@@ -29,7 +29,7 @@ Model judges have their own known disagreements with humans: favoring the first 
 2. Opus vs Sonnet: 45 of 55 exact, all 55 within one, 99% pairwise. The extractor, which was not blind, against Opus: 40 of 55 and 94%; against Sonnet: 32 of 55 and 90%.
 3. Three grades per note, and they split. Decision: **resolve by the median of three** ([ADR 0084](../../decisions/0084-resolve-grader-splits-by-the-median-of-three-with-equal-weig.md)). Weighting the main session or the stronger model was rejected; every grader counts equally. 15 notes changed.
 
-Exact match on a 0-3 scale was the hard number; pairwise order stayed high throughout. The graders agreed on ranking more than on levels, which is what the selection order uses.
+Exact match on a 0-3 scale was the hard number; pairwise order stayed between 76% and 99% (`c905ded:evals/grader-runs/README.txt:L4-13`). The graders agreed on ranking more than on levels. Levels still matter: `importance` is computed from the 0-3 grades.
 
 ## Footnotes
 
