@@ -32,7 +32,10 @@ def code_context(root: Path) -> dict[str, Any]:
     """Build the validation context that checks code refs against `root`'s git history."""
 
     def line_count(sha: str, path: str) -> int | None:
-        lines = blob_lines(root, sha, path)
+        try:
+            lines = blob_lines(root, sha, path)
+        except FileNotFoundError as e:  # ValueError, so Pydantic reports it as a JSON error
+            raise ValueError(f"git not found: {e}") from e
         return None if lines is None else len(lines)
 
     return {"line_count": line_count}

@@ -123,6 +123,13 @@ def test_refs_skips_only_full_transcript_refs(tmp_path: Path) -> None:
     assert refs(tmp_path, text) == ["Value error, ref 'abc:L42' is not a valid code ref"]
 
 
+def test_refs_reports_missing_git(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PATH", "")
+    errors = refs(tmp_path, "`abc1234:a.py:L1`")
+    assert len(errors) == 1
+    assert "git not found" in errors[0]
+
+
 def test_main_refs_ignores_rev(tmp_path: Path) -> None:
     sha = commit_file(tmp_path, "a.py", "1\n")
     (tmp_path / "ok.md").write_text(f"`{sha}:a.py:L1`")
