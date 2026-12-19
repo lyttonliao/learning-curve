@@ -57,7 +57,7 @@ The same shape tests the hook's fail-open contract: fake stdin with a missing tr
 ## Footnotes
 
 - `argparse` usage errors still raise `SystemExit(2)`; a test for one wraps the call in `pytest.raises(SystemExit)`.
-- `--root` on every command exists for tests as much as for users: `Path.cwd()` is the default (`d5c19cd:learning_curve/notes.py:L27`).
+- Every command except `transcript` takes `--root`, defaulting to `Path.cwd()` (`d5c19cd:learning_curve/notes.py:L27`); tests point it at `tmp_path`.
 
 ## Sources
 

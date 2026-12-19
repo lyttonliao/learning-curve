@@ -18,7 +18,7 @@ A plain helper function is the other option for setup. A fixture earns its keep 
 
 ### Map
 
-The suite defines no custom fixtures. It uses the three built-ins and plain helpers that take them as arguments.
+The suite defines no custom fixtures. It uses the three built-ins and plain helpers, some of which take a built-in as an argument.
 
 | Helper | Code | Builds |
 |---|---|---|
