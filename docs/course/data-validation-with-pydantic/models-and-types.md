@@ -6,7 +6,7 @@ A Pydantic model is a class whose annotated attributes are fields. Validating in
 
 Extra keys, ones that match no field, are **ignored by default**: `Model(x=1, y='a')` validates and drops `y`. The `extra` setting changes that to `'forbid'` (an error) or `'allow'` (kept) ([Models § Extra data](https://docs.pydantic.dev/latest/concepts/models/#extra-data)). Configuration such as `extra` goes in `model_config` ([Configuration § Configuration on Pydantic models](https://docs.pydantic.dev/latest/concepts/config/#configuration-on-pydantic-models)), and a subclass inherits it, so one parent class can set a rule for every model ([§ Change behaviour globally](https://docs.pydantic.dev/latest/concepts/config/#change-behaviour-globally)).
 
-A model can only validate a model. To validate `list[Model]` or a plain type, wrap it in a `TypeAdapter`, which offers validation, serialization and schema generation for any type ([Type Adapter § Parsing data into a specified type](https://docs.pydantic.dev/latest/concepts/type_adapter/#parsing-data-into-a-specified-type)).
+`Model.model_validate` validates into that one model class. To validate `list[Model]` or a plain type, wrap it in a `TypeAdapter`, which offers validation, serialization and schema generation for any type ([Type Adapter](https://docs.pydantic.dev/latest/concepts/type_adapter/#_top)).
 
 Example: with the default `extra='ignore'`, a model that writes `"why_it_came_upp"` (a typo) passes validation with the real field empty, if that field has a default. With `'forbid'`, the typo is an error naming the key.
 
@@ -57,7 +57,7 @@ Example: with the default `extra='ignore'`, a model that writes `"why_it_came_up
 
 ## Footnotes
 
-- `importance` is a `@property`, not a field (`de2a08d:learning_curve/models.py:L160-163`), so it is computed from the rubric and left out of dumps ([ADR 0041](../../decisions/0041-compute-importance-as-a-property-not-a-computed-field.md)).
+- `Rubric.importance` is a `@property`, not a field (`de2a08d:learning_curve/models.py:L160-163`), so it is computed from the rubric and left out of dumps ([ADR 0041](../../decisions/0041-compute-importance-as-a-property-not-a-computed-field.md)).
 
 ## Sources
 

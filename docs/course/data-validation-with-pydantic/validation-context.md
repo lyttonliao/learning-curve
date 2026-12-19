@@ -36,7 +36,7 @@ Example: the docs' `remove_stopwords` validator leaves the text as it is when no
    concepts = load(TypeAdapter(list[Concept]), args.file, context=context)
    ```
 
-   `session_markers` digests the session's transcript and keeps the line numbers where entries start. `code_context` closes over the repo root and returns a `line_count(sha, path)` function, so git is only asked about the files that are cited.
+   `session_markers` digests the session's transcript and keeps the line numbers where entries start. `code_context` closes over the repo root and returns a `line_count(sha, path)` function. git runs only when a validator calls it, once per code ref.
 
 2. Each validator skips when its key is missing (`de2a08d:learning_curve/models.py:L90-92`):
 
@@ -46,9 +46,9 @@ Example: the docs' `remove_stopwords` validator leaves the text as it is when no
        return self
    ```
 
-3. Without `--session`, `notes` passes `{"markers": {}}`, not nothing. An empty set means every transcript ref fails, where a missing key would mean none is checked. The comment on line 32 states the intent.
+3. Without `--session`, `notes` passes `{"markers": {}}`, not nothing. An empty set means every transcript ref fails, where a missing key would mean none is checked. The comment on line 32 states the intent, and [ADR 0091](../../decisions/0091-make-session-optional-instead-of-adding-a-code-flag.md) records the decision.
 
-   Decision: **check citations through the validation context** ([ADR 0040](../../decisions/0040-check-citations-against-the-digest-through-pydantic-validati.md)). A separate check in the CLI would keep the model free of outside state. The context sends a bad citation down the same `ValidationError`, JSON, retry path as every other error. The tradeoff it names: the check silently skips when no context is passed, so the docstrings of both validators say every CLI that loads a ref must pass one.
+   Decision: **check transcript citations through the validation context**; the code-ref check follows the same pattern ([ADR 0040](../../decisions/0040-check-citations-against-the-digest-through-pydantic-validati.md)). A separate check in the CLI would keep the model free of outside state. The context sends a bad citation down the same `ValidationError`, JSON, retry path as every other error. The tradeoff it names: the check silently skips when no context is passed, so the docstrings of both validators say every CLI that loads a ref must pass one.
 
 ## Footnotes
 

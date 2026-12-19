@@ -24,7 +24,7 @@ The point of exporting is one source of truth. Another program, a form generator
 3. It asks the user only for what is missing, writes the payload, and runs `validate`.
 4. `validate` checks what the schema could not say: `chosen` names an option, a provisional decision has an upgrade trigger.
 
-Decision: **schema is a flag on `validate`, not a subcommand** ([ADR 0007](../../decisions/0007-schema-is-a-flag-on-validate-not-a-subcommand.md)). Subcommands (`validate check`, `validate schema`) would make invalid combinations impossible to type; the flag is a three-line branch in the same entry point.
+Decision: **schema is a flag on `validate`, not a subcommand** ([ADR 0007](../../decisions/0007-schema-is-a-flag-on-validate-not-a-subcommand.md)). Subcommands (`validate check`, `validate schema`) would make invalid combinations impossible to type; the flag is a three-line branch in the same entry point. The ADR is provisional and names its cost: `--schema payload.json` silently ignores the file.
 
 ## Footnotes
 

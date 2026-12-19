@@ -1,6 +1,6 @@
 # Data validation with Pydantic
 
-Chapter 2 said code checks the model's output before anything is written. Pydantic is that code. Every payload a skill stages, a decision or a list of concept notes, is parsed into a Pydantic model, and every rule the repo enforces on it lives on the model: required fields, formats, cross-field rules, citations that must exist. If a rule is not on a model, the repo does not enforce it.
+Chapter 2 said code checks the model's output before anything is written. Pydantic is that code. Every payload a skill stages, a decision or a list of concept notes, is parsed into a Pydantic model, and every rule about the payload's own shape and content lives on the model: required fields, formats, cross-field rules, citations that must exist. The CLIs add only the checks that need run state, such as a missing `--session` or two notes for the same target (`de2a08d:learning_curve/notes.py:L39-60`).
 
 ## What the topic is made of
 

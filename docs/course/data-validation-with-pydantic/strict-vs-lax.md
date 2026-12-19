@@ -32,7 +32,7 @@ Choose per field, by asking what a coerced value would mean. An HTTP query strin
    ```
 
    In lax mode `true` would coerce to `1` and pass `ge=0, le=3`. Strict, it fails with `int_type`.
-3. The error goes back to the model, which writes a real number. A rubric grade feeds `importance` (`de2a08d:learning_curve/models.py:L160-163`), so a silently coerced `true` would rank a note on a grade nobody chose.
+3. The error goes back to the model, which writes a real number. The field's comment gives the rule: `true` and `"2"` are not grades (`de2a08d:learning_curve/models.py:L149`). Three of the four grades feed `importance` (`de2a08d:learning_curve/models.py:L160-163`), so a coerced `true` would move a note's rank.
 
 ## Footnotes
 
