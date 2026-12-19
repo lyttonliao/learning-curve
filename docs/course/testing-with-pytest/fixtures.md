@@ -24,13 +24,13 @@ The suite defines no custom fixtures. It uses the three built-ins and plain help
 |---|---|---|
 | `make_session` | `tests/test_course.py` | A transcript file and the hook payload pointing at it. |
 | `seed_transcript` | `tests/test_notes.py` | A transcript with known entry markers, for citation checks. |
-| `commit_file` | `d5c19cdests/test_code.py:L10-19` | A git repo with one commit; returns its hash. |
-| `run` | `d5c19cdests/test_validate.py:L14-17` | Calls `main`, returns the exit code and parsed stdout. |
-| `fake_line_count` | `d5c19cdests/test_models.py:L159-160` | A stand-in for git in the validation context. |
+| `commit_file` | `d5c19cd:tests/test_code.py:L10-19` | A git repo with one commit; returns its hash. |
+| `run` | `d5c19cd:tests/test_validate.py:L14-17` | Calls `main`, returns the exit code and parsed stdout. |
+| `fake_line_count` | `d5c19cd:tests/test_models.py:L159-160` | A stand-in for git in the validation context. |
 
 ### Traced flow: testing a code-ref check without git, then with it
 
-1. **Without git.** The validator reads a `line_count` function from the context, so a test passes a fake (`d5c19cdests/test_models.py:L159-174`):
+1. **Without git.** The validator reads a `line_count` function from the context, so a test passes a fake (`d5c19cd:tests/test_models.py:L159-174`):
 
    ```
    def fake_line_count(sha: str, path: str) -> int | None:
@@ -48,7 +48,7 @@ The suite defines no custom fixtures. It uses the three built-ins and plain help
 
    The three cases: a file the fake does not know (`does not exist`), line 21 of a 20-line file, and a range ending at line 21 (both `only 20 lines`). One function, three runs, each reported separately. The validation context (Pydantic chapter) is what makes the fake possible: the model takes its outside state as an argument.
 
-2. **With git.** `commit_file` builds a real repo in `tmp_path` (`d5c19cdests/test_code.py:L10-19`), and `code_context` is tested against it (`d5c19cdests/test_code.py:L22-27`):
+2. **With git.** `commit_file` builds a real repo in `tmp_path` (`d5c19cd:tests/test_code.py:L10-19`), and `code_context` is tested against it (`d5c19cd:tests/test_code.py:L22-27`):
 
    ```
    sha = commit_file(tmp_path, "d/a.py", "1\n2\n3\n")
@@ -64,8 +64,8 @@ The split: many fast cases against a fake for the rule, a few cases against real
 
 ## Footnotes
 
-- `test_models.py` is the heaviest user of parametrize, 13 decorators, with `pytest.param(..., id="2-blank-title")` so a failing case has a readable name (`d5c19cdests/test_models.py:L43-51`).
-- `commit_file` passes `user.name`, `user.email` and `commit.gpgsign=false` with `-c` so a commit works on any machine (`d5c19cdests/test_code.py:L12-17`).
+- `test_models.py` is the heaviest user of parametrize, 13 decorators, with `pytest.param(..., id="2-blank-title")` so a failing case has a readable name (`d5c19cd:tests/test_models.py:L43-51`).
+- `commit_file` passes `user.name`, `user.email` and `commit.gpgsign=false` with `-c` so a commit works on any machine (`d5c19cd:tests/test_code.py:L12-17`).
 
 ## Sources
 

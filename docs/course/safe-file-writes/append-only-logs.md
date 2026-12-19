@@ -16,12 +16,12 @@ The cost: removing records still means a rewrite, so an append-only log suits da
 
 | Log | Writer | Code |
 |---|---|---|
-| `.course/staged/queue.jsonl` | `session_end` appends one entry per session | `15a4854earning_curve/course.py:L195-199` |
-| `~/.learning-curve/hook.log` | The hook shell appends with `>>` | `.ooks/hooks.json:L8` |
+| `.course/staged/queue.jsonl` | `session_end` appends one entry per session | `15a4854:learning_curve/course.py:L195-199` |
+| `~/.learning-curve/hook.log` | The hook shell appends with `>>` | `15a4854:hooks/hooks.json:L8` |
 
 ### Traced flow: two sessions end in the same second
 
-1. Each hook runs `session_end`, which appends one line (`15a4854earning_curve/course.py:L195-199`):
+1. Each hook runs `session_end`, which appends one line (`15a4854:learning_curve/course.py:L195-199`):
 
    ```
    entry = {"session_id": session_id, "ended_at": dt.datetime.now(dt.UTC).isoformat()}
@@ -32,11 +32,11 @@ The cost: removing records still means a rewrite, so an append-only log suits da
 
 2. Both lines land at the end of the file, in some order. Neither erases the other.
 
-3. Readers parse line by line and skip a line that is not valid JSON (`15a4854earning_curve/course.py:L120-129`).
+3. Readers parse line by line and skip a line that is not valid JSON (`15a4854:learning_curve/course.py:L120-129`).
 
 Decision: **JSONL for the session queue** ([ADR 0016](../../decisions/0016-jsonl-for-the-session-queue.md)). A JSON array means a read-modify-write per session. Appended lines cannot corrupt each other when two sessions end at once. Draining (`done`) still rewrites the file.
 
-That rewrite is not protected (`15a4854earning_curve/course.py:L174-176`):
+That rewrite is not protected (`15a4854:learning_curve/course.py:L174-176`):
 
 ```
 # shortcut: not atomic, so a crash mid-write loses the queue; acceptable while transcripts

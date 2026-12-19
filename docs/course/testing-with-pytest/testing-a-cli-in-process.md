@@ -18,15 +18,15 @@ What stays untested in process: the one `if __name__ == "__main__":` line, which
 
 | Command | In-process tests | Code |
 |---|---|---|
-| `validate` | `run` helper: `main`, then stdout as JSON | `d5c19cdests/test_validate.py:L14-17` |
-| `course session-end` | Fake stdin, check the queue and stderr | `d5c19cdests/test_course.py:L144-172` |
+| `validate` | `run` helper: `main`, then stdout as JSON | `d5c19cd:tests/test_validate.py:L14-17` |
+| `course session-end` | Fake stdin, check the queue and stderr | `d5c19cd:tests/test_course.py:L144-172` |
 | `notes`, `adr`, `code` | Same pattern | `tests/test_notes.py`, `tests/test_adr.py`, `tests/test_code.py` |
 
-No test spawns a CLI. `subprocess` appears only to build git repos (`d5c19cdests/test_code.py:L13-18`).
+No test spawns a CLI. `subprocess` appears only to build git repos (`d5c19cd:tests/test_code.py:L13-18`).
 
 ### Traced flow: `validate` reads a payload from stdin
 
-1. The test replaces stdin and calls `main` through `run` (`d5c19cdests/test_validate.py:L37-44`):
+1. The test replaces stdin and calls `main` through `run` (`d5c19cd:tests/test_validate.py:L37-44`):
 
    ```
    def test_valid_stdin(
@@ -39,7 +39,7 @@ No test spawns a CLI. `subprocess` appears only to build git repos (`d5c19cdests
        assert out == GOOD
    ```
 
-2. `run` calls `main(argv)` and parses what it printed (`d5c19cdests/test_validate.py:L14-17`):
+2. `run` calls `main(argv)` and parses what it printed (`d5c19cd:tests/test_validate.py:L14-17`):
 
    ```
    def run(argv: list[str], capsys: pytest.CaptureFixture[str]) -> tuple[int, Any]:
@@ -52,12 +52,12 @@ No test spawns a CLI. `subprocess` appears only to build git repos (`d5c19cdests
 
 3. `--root` points every file the CLI touches at `tmp_path`, so the test never reads or writes the real repo.
 
-The same shape tests the hook's fail-open contract: fake stdin with a missing transcript, call `main(["session-end"])`, assert it did not raise and that stderr starts with an ISO timestamp (`d5c19cdests/test_course.py:L154-164`).
+The same shape tests the hook's fail-open contract: fake stdin with a missing transcript, call `main(["session-end"])`, assert it did not raise and that stderr starts with an ISO timestamp (`d5c19cd:tests/test_course.py:L154-164`).
 
 ## Footnotes
 
 - `argparse` usage errors still raise `SystemExit(2)`; a test for one wraps the call in `pytest.raises(SystemExit)`.
-- `--root` on every command exists for tests as much as for users: `Path.cwd()` is the default (`d5c19cdearning_curve/notes.py:L27`).
+- `--root` on every command exists for tests as much as for users: `Path.cwd()` is the default (`d5c19cd:learning_curve/notes.py:L27`).
 
 ## Sources
 

@@ -19,7 +19,7 @@ The defenses:
 
 | Bias | Defense | Where |
 |---|---|---|
-| Graders offset from the developer | Mean signed difference | `vals/grader-runs/README.txt:L13` |
+| Graders offset from the developer | Mean signed difference | `c905ded:evals/grader-runs/README.txt:L13` |
 | Tuned on the scored session | Blind hold-out `601fbf50` | [ADR 0069](../../decisions/0069-the-blind-hold-out-rates-extracted-titles-not-a-raw-session.md) |
 | Prompt examples in the scored set | Score only the other notes | [ADR 0068](../../decisions/0068-score-the-golden-check-only-on-the-12-notes-not-used-as-skil.md) |
 | Moving the bar after the result | Bar written first | [ADR 0063](../../decisions/0063-check-the-rubric-against-the-golden-set-during-the-live-reru.md) |
@@ -31,7 +31,7 @@ The defenses:
 3. Two blind extractions run in separate subagents, so neither sees the other or the golden set ([ADR 0066](../../decisions/0066-run-the-drift-check-as-two-blind-subagent-extractions.md)).
 4. The tightened rubric scores 71% on both, zero drift: one note short of the bar. Decision: **keep the rubric and record the miss** ([ADR 0067](../../decisions/0067-keep-the-tightened-yes-no-rubric-at-71-and-defer-a-separate.md)). The ADR names the bias: the score "is optimistic, since the fix was tuned on the session it was scored on".
 
-Run 6 shows the offset measure in use (`vals/grader-runs/README.txt:L13`): graders' `level` median against the developer's blind labels, 12 of 18 exact, 17 of 18 within one, mean -0.28. After the developer corrected one misread label, 13 of 18, 18 of 18, mean -0.17: the graders run slightly low.
+Run 6 shows the offset measure in use (`c905ded:evals/grader-runs/README.txt:L13`): graders' `level` median against the developer's blind labels, 12 of 18 exact, 17 of 18 within one, mean -0.28. After the developer corrected one misread label, 13 of 18, 18 of 18, mean -0.17: the graders run slightly low.
 
 ## Footnotes
 

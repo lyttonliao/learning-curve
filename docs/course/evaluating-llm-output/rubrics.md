@@ -19,10 +19,16 @@ Two more design choices matter. Each dimension should measure one thing: a scale
 | Piece | Code | Job |
 |---|---|---|
 | Anchors | `c905ded:DESIGN.md:L118-122` | `usage`, `gap_cost`, `centrality`, each 0-3 with every level described. |
-| Grade shape | `Grade` (`c905dedearning_curve/models.py:L145-149`) | `reason` before `grade`; `grade` strict 0-3. |
-| Combination | `Rubric.importance` (`c905dedearning_curve/models.py:L160-163`) | (`usage` + `centrality`) × `gap_cost`, 0-18. |
-| Prompt | `c905deds for the scenario first (`c905dedeeps the field order and rejects a non-integer (`c905dedearning_curve/models.py:L145-149`).
-4. Code computes importance (`c905dedearning_curve/models.py:L160-163`):
+| Grade shape | `Grade` (`c905ded:learning_curve/models.py:L145-149`) | `reason` before `grade`; `grade` strict 0-3. |
+| Combination | `Rubric.importance` (`c905ded:learning_curve/models.py:L160-163`) | (`usage` + `centrality`) × `gap_cost`, 0-18. |
+| Prompt | `c905ded:skills/learning-curve/SKILL.md:L70` | Reason first, then grade, each note against the anchors. |
+
+### Traced flow: grading one note's `gap_cost`
+
+1. The skill asks for the scenario first (`c905ded:skills/learning-curve/SKILL.md:L83`): what the developer would get wrong and how it would surface, then the grade. Two graders who disagree then disagree visibly, in the scenario.
+2. The model reads the anchor (`c905ded:DESIGN.md:L121`): 0 nothing, 1 a local fix found at once, 2 a module reworked or an undoable user-facing bug, 3 redesign, migration or irreversible damage.
+3. It writes `{"reason": "...", "grade": 2}`. `Grade` keeps the field order and rejects a non-integer (`c905ded:learning_curve/models.py:L145-149`).
+4. Code computes importance (`c905ded:learning_curve/models.py:L160-163`):
 
    ```
    @property

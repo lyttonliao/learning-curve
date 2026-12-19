@@ -17,13 +17,13 @@ The first is cheap and covers what a user can cause. The second costs more code 
 
 | Piece | Code | Job |
 |---|---|---|
-| Plan | `concept.plan_concept` (`15a4854earning_curve/concept.py:L66-104`) | Every check and the rendered text, no write. |
-| Write | `concept.write_concept` (`15a4854earning_curve/concept.py:L107-118`) | Plan again, then write one file. |
-| Batch | `notes.main` (`15a4854earning_curve/notes.py:L47-73`) | Plan all, then write all. |
+| Plan | `concept.plan_concept` (`15a4854:learning_curve/concept.py:L66-104`) | Every check and the rendered text, no write. |
+| Write | `concept.write_concept` (`15a4854:learning_curve/concept.py:L107-118`) | Plan again, then write one file. |
+| Batch | `notes.main` (`15a4854:learning_curve/notes.py:L47-73`) | Plan all, then write all. |
 
 ### Traced flow: a payload `[A, B]` where B's slug is taken
 
-1. `notes` plans every concept and collects conflicts (`15a4854earning_curve/notes.py:L49-58`):
+1. `notes` plans every concept and collects conflicts (`15a4854:learning_curve/notes.py:L49-58`):
 
    ```
    for i, concept in enumerate(concepts):
@@ -36,7 +36,7 @@ The first is cheap and covers what a user can cause. The second costs more code 
            ...duplicate_target...
    ```
 
-2. B's plan raises `FileExistsError`. `conflicts` is non-empty, so `main` returns before the write loop (`15a4854earning_curve/notes.py:L59-60`). A is not written either.
+2. B's plan raises `FileExistsError`. `conflicts` is non-empty, so `main` returns before the write loop (`15a4854:learning_curve/notes.py:L59-60`). A is not written either.
 
 3. The model fixes B (sets `updates`, or renames) and reruns. A's slug is still free, so the retry passes.
 
@@ -44,7 +44,7 @@ Decision: **a pre-flight pass** ([ADR 0050](../../decisions/0050-a-pre-flight-pa
 
 ## Footnotes
 
-- `duplicate_target` catches two concepts in one payload that would write the same note; each alone plans fine (`15a4854earning_curve/notes.py:L55-58`).
+- `duplicate_target` catches two concepts in one payload that would write the same note; each alone plans fine (`15a4854:learning_curve/notes.py:L55-58`).
 - `--check` returns after the plan, so a passing check is the same checks the write runs ([ADR 0055](../../decisions/0055-notes-check-dry-runs-the-write-path-instead-of-a-separate-va.md)).
 
 ## Sources

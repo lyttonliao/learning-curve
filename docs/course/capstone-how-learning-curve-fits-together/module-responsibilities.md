@@ -23,14 +23,14 @@ Python enforces less than it seems. On import, a module is placed in `sys.module
 | Commands | `notes.py` | Check and write notes | `cli`, `code`, `concept`, `models` |
 | Commands | `adr.py` | Write a decision | `cli`, `models`, `text`, `validate` |
 
-Imports run up the table only. `models.py` imports nothing from the package (`ca471b1earning_curve/models.py:L3-7`), so every rule is testable with no files, git or CLI.
+Imports run up the table only. `models.py` imports nothing from the package (`ca471b1:learning_curve/models.py:L3-7`), so every rule is testable with no files, git or CLI.
 
 ### Traced flow: `adr`, top to bottom
 
-1. `adr.main` parses arguments (`ca471b1earning_curve/adr.py:L98-102`) and calls `validate.load_decision` (`ca471b1earning_curve/adr.py:L104-107`): writing reuses the check command's loader rather than repeating it.
-2. `load_decision` merges `code.code_context` and `cli.session_markers` and calls `cli.load` (`ca471b1earning_curve/validate.py:L23-24`).
+1. `adr.main` parses arguments (`ca471b1:learning_curve/adr.py:L98-102`) and calls `validate.load_decision` (`ca471b1:learning_curve/adr.py:L104-107`): writing reuses the check command's loader rather than repeating it.
+2. `load_decision` merges `code.code_context` and `cli.session_markers` and calls `cli.load` (`ca471b1:learning_curve/validate.py:L23-24`).
 3. `cli.load` validates with a `TypeAdapter(Decision)` from `models`.
-4. `adr.write_adr` renders with `text.slugify` and writes with `'x'` (`ca471b1earning_curve/adr.py:L81-89`).
+4. `adr.write_adr` renders with `text.slugify` and writes with `'x'` (`ca471b1:learning_curve/adr.py:L81-89`).
 
 Each step calls down. Nothing below `adr` knows it exists.
 
@@ -38,7 +38,7 @@ Decision: **shared CLI helpers in `cli.py`** ([ADR 0011](../../decisions/0011-sh
 
 ## Footnotes
 
-- `cli.py` imports `course` for `transcript_path` (`ca471b1earning_curve/cli.py:L11`), a CLI helper depending on the state module. It is one function, the path rule for transcript copies, owned by the module that writes them.
+- `cli.py` imports `course` for `transcript_path` (`ca471b1:learning_curve/cli.py:L11`), a CLI helper depending on the state module. It is one function, the path rule for transcript copies, owned by the module that writes them.
 
 ## Sources
 

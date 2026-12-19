@@ -11,7 +11,7 @@ Two ways to check a test:
 
 Example: `pytest.raises(ValidationError)` with no `match=` passes for *any* validation error. A test meant for "reversed line range" also passes if the ref fails the format check first. `match="reversed"` makes it fail unless the right rule fired.
 
-The repo does not run mutation testing. Its tests use `match=` on the expected message, as in `pytest.raises(ValidationError, match="reversed")` (`d5c19cdests/test_models.py:L154-156`), which narrows each test to the rule it names.
+The repo does not run mutation testing. Its tests use `match=` on the expected message, as in `pytest.raises(ValidationError, match="reversed")` (`d5c19cd:tests/test_models.py:L154-156`), which narrows each test to the rule it names.
 
 ## Sources
 

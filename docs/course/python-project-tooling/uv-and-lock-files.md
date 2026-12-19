@@ -23,7 +23,7 @@ Example: `pyproject.toml` allows any Pydantic from 2.14.3 up. Without a lock fil
 
 ### Traced flow: the hook runs on a user's machine
 
-1. The hook runs `uv run -q --project "${CLAUDE_PLUGIN_ROOT}" python -m learning_curve.course session-end` (`.ooks/hooks.json:L8`).
+1. The hook runs `uv run -q --project "${CLAUDE_PLUGIN_ROOT}" python -m learning_curve.course session-end` (`cad193a:hooks/hooks.json:L8`).
 2. `--project` points uv at the plugin's `pyproject.toml`, not the user's project. uv locks and syncs the plugin's environment, a no-op when it is current.
 3. The build system makes uv install `learning_curve` into that environment (`cad193a:pyproject.toml:L9-11`):
 

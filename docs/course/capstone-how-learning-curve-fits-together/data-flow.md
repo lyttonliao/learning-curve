@@ -4,11 +4,11 @@
 
 | Step | Session path | Code path |
 |---|---|---|
-| Capture | `SessionEnd` hook copies the transcript and queues it (`ca471b1earning_curve/course.py:L179-199`) | None: the code is already in git |
-| Snapshot | `.course/transcripts/<id>.jsonl` | A commit hash, resolved once (`ca471b1earning_curve/code.py:L123-132`) |
-| Citable view | `transcript.digest`: `L<n> <role>: <text>`, `n` the raw line (`ca471b1earning_curve/transcript.py:L34-61`) | `code files`: `<sha>:<path>` then `L<n> <text>` (`ca471b1earning_curve/code.py:L54-74`) |
+| Capture | `SessionEnd` hook copies the transcript and queues it (`ca471b1:learning_curve/course.py:L179-199`) | None: the code is already in git |
+| Snapshot | `.course/transcripts/<id>.jsonl` | A commit hash, resolved once (`ca471b1:learning_curve/code.py:L123-132`) |
+| Citable view | `transcript.digest`: `L<n> <role>: <text>`, `n` the raw line (`ca471b1:learning_curve/transcript.py:L34-61`) | `code files`: `<sha>:<path>` then `L<n> <text>` (`ca471b1:learning_curve/code.py:L54-74`) |
 | Model proposes | `/learning-curve` stages `<id>-concepts.json` and decisions | `/code-lessons` stages `code-<sha>-concepts.json` |
-| Code checks | `notes --session <id>`: digest markers plus `code_context` | `notes` without `--session`: empty markers plus `code_context` (`ca471b1earning_curve/notes.py:L32-35`) |
+| Code checks | `notes --session <id>`: digest markers plus `code_context` | `notes` without `--session`: empty markers plus `code_context` (`ca471b1:learning_curve/notes.py:L32-35`) |
 | Write | `concept.write_concept`, `adr.write_adr` | same |
 | After | `course done <id>` drains the queue | None |
 
@@ -16,20 +16,20 @@ The paths meet at `notes`. Everything after the load is shared: the same models,
 
 ## Traced flow: one session, end to end
 
-1. **Capture** (chapter 1, Hooks). The session ends; the hook pipes the payload to `course session-end`. `session_end` returns unless `cwd` has `.course/`, copies the transcript, and appends one queue line (`ca471b1earning_curve/course.py:L187-199`). Every failure is swallowed: fail open.
-2. **Order** (chapter 5, Check-then-act races). `/learning-curve` runs `course queue`, which dedupes and sorts by each session's first timestamp (`ca471b1earning_curve/course.py:L163-165`).
-3. **Digest** (chapter 2, Grounding). The skill runs `transcript <file>`. Each entry keeps its raw line number (`ca471b1earning_curve/transcript.py:L60`):
+1. **Capture** (chapter 1, Hooks). The session ends; the hook pipes the payload to `course session-end`. `session_end` returns unless `cwd` has `.course/`, copies the transcript, and appends one queue line (`ca471b1:learning_curve/course.py:L187-199`). Every failure is swallowed: fail open.
+2. **Order** (chapter 5, Check-then-act races). `/learning-curve` runs `course queue`, which dedupes and sorts by each session's first timestamp (`ca471b1:learning_curve/course.py:L163-165`).
+3. **Digest** (chapter 2, Grounding). The skill runs `transcript <file>`. Each entry keeps its raw line number (`ca471b1:learning_curve/transcript.py:L60`):
 
    ```
    out.append(f"L{n} {entry['type']}: {_clip(text)}")
    ```
 
 4. **Propose** (chapter 2, Structured output; chapter 7, Rubrics). The model writes concept JSON with sources such as `<id>:L91-320` and a rubric with reasons first.
-5. **Check** (chapter 3, Validation context). `notes --check --session <id>` builds `{"markers": ..., "line_count": ...}` and validates the list (`ca471b1earning_curve/notes.py:L32-35`). `session_markers` digests the transcript *again* (`ca471b1earning_curve/cli.py:L62`): the function that numbered the lines is the one that checks them.
+5. **Check** (chapter 3, Validation context). `notes --check --session <id>` builds `{"markers": ..., "line_count": ...}` and validates the list (`ca471b1:learning_curve/notes.py:L32-35`). `session_markers` digests the transcript *again* (`ca471b1:learning_curve/cli.py:L62`): the function that numbered the lines is the one that checks them.
 6. **Retry** (chapter 2, Validate then retry). Errors come back as JSON on stdout, exit 1. The model fixes from the digest or drops the note.
 7. **Review**. The user confirms, edits or drops notes by category.
-8. **Write** (chapter 5, All-or-nothing; Create-or-fail). `notes` plans every note, then writes each with `'x'` or, for an update, `'w'` (`ca471b1earning_curve/notes.py:L47-73`).
-9. **Drain** (chapter 5, Append-only logs). `course done <id>` rewrites the queue without the session (`ca471b1earning_curve/course.py:L168-176`).
+8. **Write** (chapter 5, All-or-nothing; Create-or-fail). `notes` plans every note, then writes each with `'x'` or, for an update, `'w'` (`ca471b1:learning_curve/notes.py:L47-73`).
+9. **Drain** (chapter 5, Append-only logs). `course done <id>` rewrites the queue without the session (`ca471b1:learning_curve/course.py:L168-176`).
 
 The code path differs at steps 1-3: no hook and no queue. `/code-lessons` requires a clean tree, resolves `HEAD` once, and reads files through `git cat-file blob` (chapter 2, Citing code at a commit). From step 5 it is the same path.
 

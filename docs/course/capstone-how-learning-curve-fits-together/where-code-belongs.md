@@ -22,7 +22,7 @@ Say the course should learn from review comments on a pull request.
 |---|---|---|
 | Event-driven? | No: the user runs it after a review | No hook |
 | Judgment? | Yes: which comments teach something | A skill, `/pr-lessons` |
-| New rule? | A `pr` source kind already exists (`ca471b1earning_curve/models.py:L28`); a ref must name a real comment | A context key, e.g. `comment_ids`, read by a new `Source` validator |
+| New rule? | A `pr` source kind already exists (`ca471b1:learning_curve/models.py:L28`); a ref must name a real comment | A context key, e.g. `comment_ids`, read by a new `Source` validator |
 | New source? | Yes | `pr.py`: fetch comments at one PR state, print them numbered, build the context |
 | New file type? | No: notes and ADRs | Reuse `notes` and `adr` |
 | New command? | `pr fetch`, `pr refs` | `main(argv) -> int` in `pr.py` |
@@ -33,5 +33,5 @@ The input rules from [Data flow](data-flow.md) still apply: snapshot the comment
 
 - **A skill writes to `docs/`.** It skips every check. Stage JSON and call a CLI.
 - **A check in the CLI instead of the model.** It splits the rules, and `--check` and the write can drift apart ([ADR 0055](../../decisions/0055-notes-check-dry-runs-the-write-path-instead-of-a-separate-va.md)).
-- **A second numbering function.** The function that numbers a source must be the one that checks refs into it (`ca471b1earning_curve/code.py:L17-21`).
+- **A second numbering function.** The function that numbers a source must be the one that checks refs into it (`ca471b1:learning_curve/code.py:L17-21`).
 - **An import from a lower layer to a higher one.** It risks a circular import; see [Module responsibilities](module-responsibilities.md).

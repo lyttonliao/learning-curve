@@ -14,28 +14,28 @@ Example: two runs write `0042-use-sqlite.md` at once. With `'w'`, the second sil
 
 | Writer | Mode | Code |
 |---|---|---|
-| `adr.write_adr` | `'x'` always | `15a4854earning_curve/adr.py:L87` |
-| `concept.write_concept` | `'x'` for a new note, `'w'` for an update | `15a4854earning_curve/concept.py:L116` |
+| `adr.write_adr` | `'x'` always | `15a4854:learning_curve/adr.py:L87` |
+| `concept.write_concept` | `'x'` for a new note, `'w'` for an update | `15a4854:learning_curve/concept.py:L116` |
 
 ### Traced flow: `adr` writes ADR 0098
 
-1. `write_adr` picks the number and the path (`15a4854earning_curve/adr.py:L83-84`).
-2. It creates the file in one step (`15a4854earning_curve/adr.py:L87-88`):
+1. `write_adr` picks the number and the path (`15a4854:learning_curve/adr.py:L83-84`).
+2. It creates the file in one step (`15a4854:learning_curve/adr.py:L87-88`):
 
    ```
    with path.open("x", encoding="utf-8") as f:  # "x": create-or-fail in one step, no race
        f.write(render(decision, number))
    ```
 
-3. If a file with that exact name exists, `FileExistsError` (an `OSError`) is caught in `main` and printed as an `io_error` (`15a4854earning_curve/adr.py:L109-112`). Nothing is overwritten.
+3. If a file with that exact name exists, `FileExistsError` (an `OSError`) is caught in `main` and printed as an `io_error` (`15a4854:learning_curve/adr.py:L109-112`). Nothing is overwritten.
 
-A note update opens with `'w'` because replacing the note is the intent (`15a4854earning_curve/concept.py:L116`):
+A note update opens with `'w'` because replacing the note is the intent (`15a4854:learning_curve/concept.py:L116`):
 
 ```
 with path.open("x" if concept.updates is None else "w", encoding="utf-8") as f:
 ```
 
-The mode states the intent: a new concept must not exist yet; an update must already exist, which `plan_concept` checks by reading it (`15a4854earning_curve/concept.py:L81-82`).
+The mode states the intent: a new concept must not exist yet; an update must already exist, which `plan_concept` checks by reading it (`15a4854:learning_curve/concept.py:L81-82`).
 
 ## Footnotes
 

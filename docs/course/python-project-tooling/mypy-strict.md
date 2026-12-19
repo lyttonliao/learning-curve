@@ -20,7 +20,7 @@ Type checking pays off when it is consistent: the mypy docs advise everyone run 
 
 ### Traced flow: what strict pins in this codebase
 
-1. **Generic CLI loader.** `load` is generic over the adapter's type (`cad193aearning_curve/cli.py:L32`):
+1. **Generic CLI loader.** `load` is generic over the adapter's type (`cad193a:learning_curve/cli.py:L32`):
 
    ```
    def load[T](adapter: TypeAdapter[T], file: str | None, context: dict[str, Any] | None = None) -> T:
@@ -28,9 +28,9 @@ Type checking pays off when it is consistent: the mypy docs advise everyone run 
 
    `load(TypeAdapter(list[Concept]), ...)` returns `list[Concept]`, so `notes` gets typed concepts without a cast.
 
-2. **Tests are checked.** Every fixture parameter is annotated: `capsys: pytest.CaptureFixture[str]`, `monkeypatch: pytest.MonkeyPatch` (`cad193aests/test_validate.py:L37-39`). A test that passes the wrong type to a helper fails the gate before it runs.
+2. **Tests are checked.** Every fixture parameter is annotated: `capsys: pytest.CaptureFixture[str]`, `monkeypatch: pytest.MonkeyPatch` (`cad193a:tests/test_validate.py:L37-39`). A test that passes the wrong type to a helper fails the gate before it runs.
 
-3. **Validation context is untyped by design.** `info.context` is `Any`, so the validators read it through `.get()` and handle `None` (`cad193aearning_curve/models.py:L90-92`). Strict mode cannot see into it; the tests of each validator cover it instead.
+3. **Validation context is untyped by design.** `info.context` is `Any`, so the validators read it through `.get()` and handle `None` (`cad193a:learning_curve/models.py:L90-92`). Strict mode cannot see into it; the tests of each validator cover it instead.
 
 The type-checker is part of "done", not an optional extra; see [One gate command](one-gate-command.md).
 

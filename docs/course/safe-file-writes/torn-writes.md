@@ -18,15 +18,15 @@ Defenses, from cheap to costly:
 
 | Defense | Code |
 |---|---|
-| Reader skips a line that is not JSON | `_read_queue` (`15a4854earning_curve/course.py:L112-130`) |
-| Writer starts a fresh line after a torn one | `session_end` (`15a4854earning_curve/course.py:L196-199`) |
-| Hook kill shows in the log | `started` with no `finished` (`.ooks/hooks.json:L8`) |
+| Reader skips a line that is not JSON | `_read_queue` (`15a4854:learning_curve/course.py:L112-130`) |
+| Writer starts a fresh line after a torn one | `session_end` (`15a4854:learning_curve/course.py:L196-199`) |
+| Hook kill shows in the log | `started` with no `finished` (`15a4854:hooks/hooks.json:L8`) |
 
 ### Traced flow: the hook is killed mid-append
 
 1. A session's hook is cancelled at the 1.5-second `SessionEnd` budget while appending. The queue ends with `{"session_id": "s1", "ended_a`, no newline.
 
-2. The next session's `session_end` checks the last byte before appending (`15a4854earning_curve/course.py:L196-199`):
+2. The next session's `session_end` checks the last byte before appending (`15a4854:learning_curve/course.py:L196-199`):
 
    ```
    # Start a fresh line after a torn append, or this entry would be corrupted too.
@@ -37,7 +37,7 @@ Defenses, from cheap to costly:
 
    Its entry gets its own line.
 
-3. `_read_queue` skips the torn line (`15a4854earning_curve/course.py:L124-129`):
+3. `_read_queue` skips the torn line (`15a4854:learning_curve/course.py:L124-129`):
 
    ```
    try:

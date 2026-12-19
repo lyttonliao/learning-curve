@@ -25,9 +25,9 @@ select = ["E", "F", "I", "UP", "B"] # errors, pyflakes, import sort, pyupgrade, 
 ### Traced flow: what each family catches here
 
 1. **`F`** catches the unused import left after a refactor.
-2. **`I`** sorts imports into standard library, third party, then `learning_curve`, as every module's header shows (`cad193aearning_curve/notes.py:L3-13`).
-3. **`UP`** rewrites old syntax for the target Python: `str | None` over `Optional[str]`, `list[str]` over `List[str]`, which the models use throughout (`cad193aearning_curve/models.py:L53`).
-4. **`B`** catches likely bugs such as a mutable default. The models use `Field(default_factory=list)` for list defaults (`cad193aearning_curve/models.py:L180`).
+2. **`I`** sorts imports into standard library, third party, then `learning_curve`, as every module's header shows (`cad193a:learning_curve/notes.py:L3-13`).
+3. **`UP`** rewrites old syntax for the target Python: `str | None` over `Optional[str]`, `list[str]` over `List[str]`, which the models use throughout (`cad193a:learning_curve/models.py:L53`).
+4. **`B`** catches likely bugs such as a mutable default. The models use `Field(default_factory=list)` for list defaults (`cad193a:learning_curve/models.py:L180`).
 
 The formatter runs first in the gate, so lint never reports what formatting fixes.
 
