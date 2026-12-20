@@ -1,8 +1,10 @@
 """Digest of a Claude Code transcript: the conversation text, keyed by raw line for citations."""
 
+import argparse
 import json
 import re
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -68,12 +70,15 @@ def markers(text: str) -> set[int]:
     return {int(n) for n in _MARKER.findall(text)}
 
 
-def main(argv: list[str]) -> int:
-    """Print the digest of the transcript file `argv[0]`; 1 with JSON errors if unreadable."""
+def main(argv: Sequence[str]) -> int:
+    """Print the digest of a transcript file; 1 with JSON errors if unreadable."""
+    parser = argparse.ArgumentParser(description="Print a transcript's digest.")
+    parser.add_argument("file", type=Path, help="transcript JSONL")
+    args = parser.parse_args(argv)
     try:
-        print(digest(Path(argv[0])))
+        print(digest(args.file))
     except (OSError, UnicodeDecodeError) as e:
-        return fail([{"type": "io_error", "loc": [argv[0]], "msg": str(e)}])
+        return fail([{"type": "io_error", "loc": [str(args.file)], "msg": str(e)}])
     return 0
 
 
