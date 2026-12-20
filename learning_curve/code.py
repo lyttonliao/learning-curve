@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 from collections.abc import Sequence
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -28,14 +29,28 @@ def blob_lines(root: Path, sha: str, path: str) -> list[bytes] | None:
     return blob.stdout.splitlines() if blob.returncode == 0 else None
 
 
+def repo_error(root: Path) -> str | None:
+    """Return why code refs cannot be checked in `root` (no git, not a repo), or None."""
+    try:
+        check = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--git-dir"], capture_output=True, check=False
+        )
+    except FileNotFoundError:
+        return "git not found; code refs are checked against git history"
+    return None if check.returncode == 0 else f"{root} is not a git repository"
+
+
 def code_context(root: Path) -> dict[str, Any]:
-    """Build the validation context that checks code refs against `root`'s git history."""
+    """Build the validation context that checks code refs against `root`'s git history.
+
+    Checks the repo on the first code ref, not up front, so a payload with none needs no git.
+    """
+    repo = cache(lambda: repo_error(root))
 
     def line_count(sha: str, path: str) -> int | None:
-        try:
-            lines = blob_lines(root, sha, path)
-        except FileNotFoundError as e:  # ValueError, so Pydantic reports it as a JSON error
-            raise ValueError(f"git not found: {e}") from e
+        if error := repo():
+            raise ValueError(error)  # ValueError, so Pydantic reports it as a JSON error
+        lines = blob_lines(root, sha, path)
         return None if lines is None else len(lines)
 
     return {"line_count": line_count}
@@ -117,6 +132,8 @@ def main(argv: Sequence[str]) -> int:
         "files", nargs="+", type=Path
     )
     args = parser.parse_args(argv)
+    if error := repo_error(args.root):
+        return fail([{"type": "value_error", "loc": ["--root"], "msg": error}])
 
     if args.command == "refs":
         errors = []

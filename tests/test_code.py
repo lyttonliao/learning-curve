@@ -1,3 +1,4 @@
+import json
 import subprocess
 from pathlib import Path
 
@@ -140,6 +141,34 @@ def test_refs_reports_missing_git(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     assert "git not found" in errors[0]
 
 
+def test_refs_reports_non_repo_root(tmp_path: Path) -> None:
+    errors = refs(tmp_path, "`abc1234:a.py:L1`")
+    assert errors == [f"Value error, {tmp_path} is not a git repository"]
+
+
+@pytest.mark.parametrize("command", [["tree"], ["files", "a.py"], ["refs", "x.md"]])
+def test_main_fails_once_on_non_repo_root(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], command: list[str]
+) -> None:
+    assert main(["--root", str(tmp_path), *command]) == 1
+    out = json.loads(capsys.readouterr().out)
+    assert out["errors"] == [
+        {"type": "value_error", "loc": ["--root"], "msg": f"{tmp_path} is not a git repository"}
+    ]
+
+
+@pytest.mark.parametrize("command", [["tree"], ["files", "a.py"]])
+def test_main_reports_missing_git(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    command: list[str],
+) -> None:
+    monkeypatch.setenv("PATH", "")
+    assert main(["--root", str(tmp_path), *command]) == 1
+    assert "git not found" in capsys.readouterr().out
+
+
 def test_main_refs_ignores_rev(tmp_path: Path) -> None:
     sha = commit_file(tmp_path, "a.py", "1\n")
     (tmp_path / "ok.md").write_text(f"`{sha}:a.py:L1`")
@@ -148,6 +177,7 @@ def test_main_refs_ignores_rev(tmp_path: Path) -> None:
 
 
 def test_main_refs_reports_missing_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    commit_file(tmp_path, "a.py", "1\n")
     assert main(["--root", str(tmp_path), "refs", str(tmp_path / "gone.md")]) == 1
     assert "No such file" in capsys.readouterr().out
 
@@ -155,6 +185,7 @@ def test_main_refs_reports_missing_file(tmp_path: Path, capsys: pytest.CaptureFi
 def test_main_refs_reports_non_utf8_file(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    commit_file(tmp_path, "a.py", "1\n")
     (tmp_path / "latin1.md").write_bytes(b"caf\xe9")
     assert main(["--root", str(tmp_path), "refs", str(tmp_path / "latin1.md")]) == 1
     assert "can't decode" in capsys.readouterr().out
