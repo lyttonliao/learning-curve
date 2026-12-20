@@ -105,11 +105,11 @@ Every record cites at least one source, checked in code before a write:
 | `category`, `part` | Plain-language topic shared across sessions; §3 part |
 | `rubric` | Graded `usage`, `gap_cost`, `centrality`, `level`, each with a reason written first |
 | `session_ids`, `sources` | Sessions it came up in (empty for code-only notes); at least one source |
-| `alternatives`, `misconception` | Optional. A misconception is the strongest quiz seed |
+| `misconception` | Optional. A misconception is the strongest quiz seed |
 | `tags` | Optional labels |
 
-- **Signals** are derived in code, never extracted: `corrected` (misconception set), `alternative`, `recurred` (more than one session). They are gap evidence and feed quiz priority.
-- **Recurrence:** a concept seen again updates its note (`updates: <slug>`). The writer appends `session_ids` and `sources`, takes prose from the new payload, and refuses an update that would drop a misconception or alternatives section. A slug is never overwritten.
+- **Signals** are derived in code, never extracted: `corrected` (misconception set), `recurred` (more than one session). They are gap evidence and feed quiz priority.
+- **Recurrence:** a concept seen again updates its note (`updates: <slug>`). The writer appends `session_ids` and `sources`, takes prose from the new payload, and refuses an update that would drop a misconception section. Tradeoffs between options live in ADRs, not notes. A slug is never overwritten.
 
 ### Importance grades
 

@@ -36,9 +36,6 @@ def render_concept(concept: Concept) -> str:
     ]
     if concept.misconception:
         body += ["## Misconception", "", concept.misconception, ""]
-    if concept.alternatives:
-        options = [f"- **{o.name}**: {o.summary}" for o in concept.alternatives]
-        body += ["## Alternatives", "", *options, ""]
     return "\n".join([*front, "", *body])
 
 
@@ -83,8 +80,8 @@ def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
     Raises:
         FileExistsError: a new concept's slug is taken.
         FileNotFoundError: `updates` names no note.
-        ValueError: the update would drop the note's misconception or alternatives, or change
-            its category or part.
+        ValueError: the update would drop the note's misconception, or change its category or
+            part.
     """
     directory = root / "docs" / "concepts"
     if concept.updates is None:
@@ -102,13 +99,8 @@ def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
         if new != stored:
             msg = f"update to {concept.updates!r} would move its {field} {stored!r} to "
             raise ValueError(f"{msg}{new!r}; reuse {stored!r}")
-    headings = _headings(old)
-    for section, kept in (
-        ("## Misconception", concept.misconception),
-        ("## Alternatives", concept.alternatives),
-    ):
-        if section in headings and not kept:
-            raise ValueError(f"update to {concept.updates!r} would drop its {section[3:]}")
+    if "## Misconception" in _headings(old) and not concept.misconception:
+        raise ValueError(f"update to {concept.updates!r} would drop its Misconception")
     merged = concept.model_copy(
         update={
             # list, not set: keeps citation order, old refs first

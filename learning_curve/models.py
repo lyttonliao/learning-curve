@@ -179,7 +179,6 @@ class Concept(Strict):
     rubric: Rubric
     session_ids: list[NonEmpty] = Field(default_factory=list)  # empty for code-only notes
     sources: Annotated[list[Source], Field(min_length=1)]
-    alternatives: list[Option] = Field(default_factory=list)
     misconception: NonEmpty | None = None
     tags: list[NonEmpty] = Field(default_factory=list)
     updates: Slug | None = None  # slug of the note this concept recurs in
@@ -189,7 +188,6 @@ class Concept(Strict):
         """Where the dev was weak, from fields already extracted; feeds quiz priority."""
         found = {
             "corrected": self.misconception is not None,
-            "alternative": bool(self.alternatives),
             "recurred": len(self.session_ids) > 1,
         }
         return {name for name, hit in found.items() if hit}

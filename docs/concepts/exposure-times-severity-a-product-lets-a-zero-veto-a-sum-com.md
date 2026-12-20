@@ -19,7 +19,3 @@ A sum is compensatory: a high grade on one dimension makes up for a low one. A p
 ## Why it came up
 
 Choosing how three grades combine, then a quiz on a note graded 0/3/0.
-
-## Alternatives
-
-- **Weighted sum**: `gap_cost` counted twice; rejected as a weight with no reason behind it.

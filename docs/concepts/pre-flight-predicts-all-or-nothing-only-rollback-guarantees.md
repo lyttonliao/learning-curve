@@ -23,7 +23,3 @@ A payload `[A, B]` with B's slug taken wrote A and became impossible to rerun; t
 ## Misconception
 
 Thought the write re-checks because a re-extraction could change the digest between `--check` and the write; the transcript copy is fixed, and what changes is disk (another session's note, a hand edit).
-
-## Alternatives
-
-- **Staged atomic write**: Temp directory plus `os.replace`, or git staging; rejected as excessive for notes per session.

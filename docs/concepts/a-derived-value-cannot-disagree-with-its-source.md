@@ -23,8 +23,3 @@ Deciding whether learning signals are a stored field, then quizzes on when a pro
 ## Misconception
 
 Answered that the payload's signals are fine because a property is recomputed; the payload lacks the merged sessions, so priority must read the note.
-
-## Alternatives
-
-- **Derived property**: Computed from existing fields; cannot drift.
-- **Stored field**: Cites each signal's line; can drift from its source.

@@ -54,7 +54,7 @@ Print the schema with `validate --schema`.
 
 ### Concept notes
 
-Payload fields: `title`, `kind`, `explanation` (max 600 chars), `why_it_came_up`, `category` (one plain-language topic, such as "Validating LLM output"; reuse an existing category, or one you already used in this batch, when it fits), `part`, `rubric`, `session_ids` (must include this session), `sources`, and optionally `alternatives`, `misconception`, `tags`, `updates`.
+Payload fields: `title`, `kind`, `explanation` (max 600 chars), `why_it_came_up`, `category` (one plain-language topic, such as "Validating LLM output"; reuse an existing category, or one you already used in this batch, when it fits), `part`, `rubric`, `session_ids` (must include this session), `sources`, and optionally `misconception`, `tags`, `updates`.
 
 - **Merge rule:** merge two notes only when one quiz question would test both. Example: a `fullmatch` note merges into the regex dispatch note it serves; three notes about different validators stay apart.
 - **Part:** pick the one `part` the lesson transfers to. Ask: would it still matter in another project?
@@ -122,7 +122,7 @@ For each session, in queue order:
 
 1. Check everything before writing anything, so a predictable rejection writes nothing:
    - for each confirmed decision, `validate --session <session_id> <file>`;
-   - `notes --check --session <session_id> <file>`. For each `already exists` conflict on a note written earlier in this run, set that concept's `updates` to the note's slug and rerun. The update must keep that note's misconception and alternatives.
+   - `notes --check --session <session_id> <file>`. For each `already exists` conflict on a note written earlier in this run, set that concept's `updates` to the note's slug and rerun. The update must keep that note's misconception.
 2. For each confirmed decision: `adr --session <session_id> <file>`. Print the path.
 3. Run `notes --session <session_id> <file>` once. It writes all notes or none, unless another session changes a note mid-run: then the error lists the notes already written. An empty list writes nothing; skip the call.
 4. If a write fails, show the error and stop; do not mark that session or any later one done. Checking first does not make a session atomic: a write can still fail midway (disk error, interrupt), leaving some of its ADRs or notes on disk. Tell the user which files were written.

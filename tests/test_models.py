@@ -226,7 +226,6 @@ CONCEPT_GOOD: dict[str, Any] = {
     },
     "session_ids": ["abc-123"],
     "sources": [{"kind": "transcript", "ref": "abc-123:L40-48"}],
-    "alternatives": [],
     "misconception": "Thought `.*` needed a match, so empty blocks would fail.",
     "tags": ["regex"],
     "updates": None,
@@ -303,10 +302,6 @@ def test_rubric_importance_is_exposure_times_severity(
             },
         ),
         ({"misconception": None}, set()),
-        (
-            {"alternatives": [{"name": "greedy", "summary": "runs to the last tag"}]},
-            {"corrected", "alternative"},
-        ),
         ({"session_ids": ["abc-123", "def-456"]}, {"corrected", "recurred"}),
     ],
 )
