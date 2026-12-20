@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -9,14 +10,20 @@ from learning_curve.code import code_context, files, main, refs
 
 
 def commit_file(root: Path, name: str, text: str) -> str:
-    """Commit `text` as `name` in a fresh repo at `root`; return the commit SHA."""
+    """Commit `text` as `name` in a fresh repo at `root`; return the commit SHA.
+
+    Ignores global and system git config, so signing, hooks or templates there cannot break it.
+    """
     git = ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.com"]
-    subprocess.run([*git, "init", "-q"], check=True)
+    env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+    subprocess.run([*git, "init", "-q"], check=True, env=env)
     (root / name).parent.mkdir(parents=True, exist_ok=True)
     (root / name).write_text(text)
-    subprocess.run([*git, "add", name], check=True)
-    subprocess.run([*git, "-c", "commit.gpgsign=false", "commit", "-qm", "seed"], check=True)
-    out = subprocess.run([*git, "rev-parse", "HEAD"], capture_output=True, text=True, check=True)
+    subprocess.run([*git, "add", name], check=True, env=env)
+    subprocess.run([*git, "commit", "-qm", "seed"], check=True, env=env)
+    out = subprocess.run(
+        [*git, "rev-parse", "HEAD"], capture_output=True, text=True, check=True, env=env
+    )
     return out.stdout.strip()
 
 
