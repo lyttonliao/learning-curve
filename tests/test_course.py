@@ -219,7 +219,10 @@ def test_outline_without_config_hints_at_init(tmp_path: Path) -> None:
         outline(tmp_path)
 
 
-@pytest.mark.parametrize("text", ["{", "{}", "[]", '{"level": "senior"}', '{"level": 7}'])
+@pytest.mark.parametrize(
+    "text",
+    ["{", "{}", "[]", '{"level": "senior"}', '{"level": 7}', '{"level": true}', '{"level": 1.0}'],
+)
 def test_outline_rejects_malformed_config(tmp_path: Path, text: str) -> None:
     init(tmp_path)
     (tmp_path / ".course" / "config.json").write_text(text, encoding="utf-8")

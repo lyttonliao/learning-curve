@@ -61,7 +61,8 @@ def outline(root: Path) -> list[tuple[str, str, str, bool]]:
         user = json.loads(config.read_text(encoding="utf-8"))["level"]
     except (ValueError, KeyError, TypeError):  # bad JSON, no key, non-object top level
         user = -1  # not None: keeps `user` an int for the level comparison below
-    if user not in range(len(LEVELS)):
+    # type check: True and 1.0 compare equal to 1, so `in range` alone accepts them
+    if type(user) is not int or user not in range(len(LEVELS)):
         raise ValueError(f"{config} has no valid level; {hint}")
     rows = []
     picks = _picks(root / _COURSE_DIR)
