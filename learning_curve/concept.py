@@ -66,6 +66,17 @@ def read_front(note: str) -> tuple[list[str], list[Source], str, str, Rubric]:
     )
 
 
+def _headings(note: str) -> set[str]:
+    """Return the `## ` heading lines of `note` outside fenced code blocks."""
+    headings, fenced = set(), False
+    for line in note.splitlines():
+        if line.startswith("```"):
+            fenced = not fenced
+        elif not fenced and line.startswith("## "):
+            headings.add(line)
+    return headings
+
+
 def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
     """Return the path and text `write_concept` would write; writes nothing.
 
@@ -91,11 +102,12 @@ def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
         if new != stored:
             msg = f"update to {concept.updates!r} would move its {field} {stored!r} to "
             raise ValueError(f"{msg}{new!r}; reuse {stored!r}")
+    headings = _headings(old)
     for section, kept in (
         ("## Misconception", concept.misconception),
         ("## Alternatives", concept.alternatives),
     ):
-        if f"\n{section}\n" in old and not kept:
+        if section in headings and not kept:
             raise ValueError(f"update to {concept.updates!r} would drop its {section[3:]}")
     merged = concept.model_copy(
         update={

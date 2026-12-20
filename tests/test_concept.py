@@ -96,6 +96,13 @@ def test_write_concept_update_keeps_misconception(tmp_path: Path) -> None:
         write_concept(concept, tmp_path)
 
 
+def test_write_concept_update_ignores_heading_in_code_block(tmp_path: Path) -> None:
+    fenced = {"explanation": "A note shows:\n```\n## Misconception\n```", "misconception": None}
+    write_concept(Concept.model_validate({**CONCEPT_GOOD, **fenced}), tmp_path)
+    concept = Concept.model_validate({**AGAIN, **fenced})
+    assert write_concept(concept, tmp_path).is_file()
+
+
 def test_write_concept_update_keeps_category(tmp_path: Path) -> None:
     write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
     concept = Concept.model_validate({**AGAIN, "category": "Python regex"})
