@@ -134,3 +134,23 @@ def test_code_ref_past_end_rejected(tmp_path: Path, capsys: pytest.CaptureFixtur
     assert main([str(file), "--root", str(tmp_path)]) == 1
     assert "has only 3 lines" in errors(capsys)[0]["msg"]
     assert not (tmp_path / "docs").exists()
+
+
+def test_note_taken_after_preflight_reports_partial_write(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    second = {**CONCEPT_GOOD, "title": "Second note"}
+    taken = tmp_path / "docs" / "concepts" / "second-note.md"
+
+    def write_then_race(concept: Concept, root: Path) -> Path:
+        path = write_concept(concept, root)
+        taken.write_text("another session wrote this")  # lands between pre-flight and write
+        return path
+
+    monkeypatch.setattr("learning_curve.notes.write_concept", write_then_race)
+    assert run(tmp_path, [CONCEPT_GOOD, second]) == 1
+    [error] = errors(capsys)
+    assert error["type"] == "note_conflict"
+    assert error["loc"] == [1]
+    assert "already written: " in error["msg"] and "lazy-versus-greedy-regex.md" in error["msg"]
+    assert taken.read_text() == "another session wrote this"

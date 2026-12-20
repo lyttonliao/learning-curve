@@ -63,12 +63,16 @@ def main(argv: Sequence[str]) -> int:
         print("\n".join(str(p) for p in targets))
         return 0
 
-    written = []
-    for concept in concepts:
+    written: list[Path] = []
+    for i, concept in enumerate(concepts):
         try:
             written.append(write_concept(concept, args.root))
-        except OSError as e:  # disk or permission failure after pre-flight
-            return fail([{"type": "io_error", "loc": [], "msg": str(e)}])
+        # the disk changed after pre-flight (TOCTOU), or a disk or permission failure
+        except (OSError, ValueError) as e:
+            conflict = isinstance(e, (FileExistsError, FileNotFoundError, ValueError))
+            kind = "note_conflict" if conflict else "io_error"
+            done = ", ".join(str(p) for p in written) or "none"
+            return fail([{"type": kind, "loc": [i], "msg": f"{e}; already written: {done}"}])
 
     print("\n".join(str(p) for p in written))
     return 0

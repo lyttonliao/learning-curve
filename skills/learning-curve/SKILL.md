@@ -124,7 +124,7 @@ For each session, in queue order:
    - for each confirmed decision, `validate --session <session_id> <file>`;
    - `notes --check --session <session_id> <file>`. For each `already exists` conflict on a note written earlier in this run, set that concept's `updates` to the note's slug and rerun. The update must keep that note's misconception and alternatives.
 2. For each confirmed decision: `adr --session <session_id> <file>`. Print the path.
-3. Run `notes --session <session_id> <file>` once. It writes all notes or none. An empty list writes nothing; skip the call.
+3. Run `notes --session <session_id> <file>` once. It writes all notes or none, unless another session changes a note mid-run: then the error lists the notes already written. An empty list writes nothing; skip the call.
 4. If a write fails, show the error and stop; do not mark that session or any later one done. Checking first does not make a session atomic: a write can still fail midway (disk error, interrupt), leaving some of its ADRs or notes on disk. Tell the user which files were written.
 5. When the session's writes succeed, run `course done <session_id>`.
 6. If a new ADR reverses an old one and the user agreed, set the old ADR's `status` to `superseded-by-NNNN`.
