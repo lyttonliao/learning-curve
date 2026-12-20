@@ -63,15 +63,23 @@ def read_front(note: str) -> tuple[list[str], list[Source], str, str, Rubric]:
     )
 
 
-def _headings(note: str) -> set[str]:
-    """Return the `## ` heading lines of `note` outside fenced code blocks."""
-    headings, fenced = set(), False
+def _section(note: str, heading: str) -> str | None:
+    """Return the text under `heading` in `note`, or None; headings in code blocks don't count."""
+    body: list[str] | None = None
+    fenced = False
     for line in note.splitlines():
         if line.startswith("```"):
             fenced = not fenced
         elif not fenced and line.startswith("## "):
-            headings.add(line)
-    return headings
+            if body is not None:
+                break
+            body = [] if line == heading else None
+            continue
+        if body is not None:
+            body.append(line)
+    if body is None:
+        return None
+    return "\n".join(body).strip() or None
 
 
 def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
@@ -80,8 +88,7 @@ def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
     Raises:
         FileExistsError: a new concept's slug is taken.
         FileNotFoundError: `updates` names no note.
-        ValueError: the update would drop the note's misconception, or change its category or
-            part.
+        ValueError: the update would change the note's category or part.
     """
     directory = root / "docs" / "concepts"
     if concept.updates is None:
@@ -99,10 +106,10 @@ def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
         if new != stored:
             msg = f"update to {concept.updates!r} would move its {field} {stored!r} to "
             raise ValueError(f"{msg}{new!r}; reuse {stored!r}")
-    if "## Misconception" in _headings(old) and not concept.misconception:
-        raise ValueError(f"update to {concept.updates!r} would drop its Misconception")
     merged = concept.model_copy(
         update={
+            # a misconception is evidence of a gap; an update that omits it keeps the old one
+            "misconception": concept.misconception or _section(old, "## Misconception"),
             # list, not set: keeps citation order, old refs first
             "session_ids": [*sessions, *(s for s in concept.session_ids if s not in sessions)],
             "sources": [*sources, *(s for s in concept.sources if s not in sources)],
@@ -115,8 +122,8 @@ def write_concept(concept: Concept, root: Path) -> Path:
     """Write `concept` to `<root>/docs/concepts/<slug>.md` and return the path.
 
     A new concept never overwrites a note. A concept with `updates` rewrites the note, keeping
-    its `session_ids` and `sources`. Every other field, rubric included, comes from the new
-    concept. Raises as `plan_concept` does.
+    its `session_ids` and `sources`, and its misconception unless the update brings one. Every
+    other field, rubric included, comes from the new concept. Raises as `plan_concept` does.
     """
     path, text = plan_concept(concept, root)
     path.parent.mkdir(parents=True, exist_ok=True)

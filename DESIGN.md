@@ -109,7 +109,7 @@ Every record cites at least one source, checked in code before a write:
 | `tags` | Optional labels |
 
 - **Signals** are derived in code, never extracted: `corrected` (misconception set), `recurred` (more than one session). They are gap evidence and feed quiz priority.
-- **Recurrence:** a concept seen again updates its note (`updates: <slug>`). The writer appends `session_ids` and `sources`, takes prose from the new payload, and refuses an update that would drop a misconception section. Tradeoffs between options live in ADRs, not notes. A slug is never overwritten.
+- **Recurrence:** a concept seen again updates its note (`updates: <slug>`). The writer appends `session_ids` and `sources`, takes prose from the new payload, and keeps the note's misconception when the update has none. Tradeoffs between options live in ADRs, not notes. A slug is never overwritten.
 
 ### Importance grades
 

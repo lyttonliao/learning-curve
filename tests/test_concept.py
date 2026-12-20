@@ -81,17 +81,23 @@ def test_write_concept_update_needs_existing_note(tmp_path: Path) -> None:
 
 
 def test_write_concept_update_keeps_misconception(tmp_path: Path) -> None:
-    write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
-    concept = Concept.model_validate({**AGAIN, "misconception": None})
-    with pytest.raises(ValueError, match="Misconception"):
-        write_concept(concept, tmp_path)
+    path = write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
+    write_concept(Concept.model_validate({**AGAIN, "misconception": None}), tmp_path)
+    assert f"## Misconception\n\n{CONCEPT_GOOD['misconception']}\n" in path.read_text()
+
+
+def test_write_concept_update_replaces_misconception(tmp_path: Path) -> None:
+    path = write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
+    write_concept(Concept.model_validate({**AGAIN, "misconception": "A new one."}), tmp_path)
+    text = path.read_text()
+    assert "A new one." in text and CONCEPT_GOOD["misconception"] not in text
 
 
 def test_write_concept_update_ignores_heading_in_code_block(tmp_path: Path) -> None:
     fenced = {"explanation": "A note shows:\n```\n## Misconception\n```", "misconception": None}
-    write_concept(Concept.model_validate({**CONCEPT_GOOD, **fenced}), tmp_path)
-    concept = Concept.model_validate({**AGAIN, **fenced})
-    assert write_concept(concept, tmp_path).is_file()
+    path = write_concept(Concept.model_validate({**CONCEPT_GOOD, **fenced}), tmp_path)
+    write_concept(Concept.model_validate({**AGAIN, **fenced}), tmp_path)
+    assert path.read_text().count("## Misconception") == 1  # only the one in the code block
 
 
 def test_write_concept_update_keeps_category(tmp_path: Path) -> None:

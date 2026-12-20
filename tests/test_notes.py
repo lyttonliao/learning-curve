@@ -90,13 +90,11 @@ def test_two_concepts_on_one_note_rejected(
     assert not (tmp_path / "docs").exists()
 
 
-def test_update_dropping_misconception_rejected(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
+def test_update_without_misconception_keeps_it(tmp_path: Path) -> None:
+    path = write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
     update = {**CONCEPT_GOOD, "misconception": None, "updates": "lazy-versus-greedy-regex"}
-    assert run(tmp_path, [update]) == 1
-    assert [(e["type"], e["loc"]) for e in errors(capsys)] == [("note_conflict", [0])]
+    assert run(tmp_path, [update]) == 0
+    assert CONCEPT_GOOD["misconception"] in path.read_text()
 
 
 def test_check_prints_paths_and_writes_nothing(
