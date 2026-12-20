@@ -230,6 +230,14 @@ def test_outline_rejects_malformed_config(tmp_path: Path, text: str) -> None:
         outline(tmp_path)
 
 
+@pytest.mark.parametrize("text", ["{", "[]", '{"checked": "a"}', '{"checked": [1]}'])
+def test_outline_rejects_malformed_selection(tmp_path: Path, text: str) -> None:
+    init(tmp_path, "mid")
+    (tmp_path / ".course" / "selection.json").write_text(text, encoding="utf-8")
+    with pytest.raises(ValueError, match="selection.json is malformed"):
+        outline(tmp_path)
+
+
 def test_outline_applies_explicit_picks_over_level_default(tmp_path: Path) -> None:
     init(tmp_path, "mid")
     for title, level in (("Easy", 0), ("Hard", 2)):

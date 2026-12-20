@@ -36,10 +36,23 @@ def init(root: Path, level: str | None = None) -> None:
 
 
 def _picks(course: Path) -> dict[str, set[str]]:
-    """Return the reader's explicit picks, which beat the level default; no file, no picks."""
+    """Return the reader's explicit picks, which beat the level default; no file, no picks.
+
+    Raises:
+        ValueError: selection.json is not `{"checked": [slugs], "unchecked": [slugs]}`.
+    """
     path = course / "selection.json"
-    data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-    return {key: set(data.get(key, [])) for key in ("checked", "unchecked")}
+    hint = f"{path} is malformed; fix it, or delete it to drop every pick"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    except ValueError as e:  # JSONDecodeError and UnicodeDecodeError
+        raise ValueError(f"{hint}: {e}") from e
+    if not isinstance(data, dict):
+        raise ValueError(hint)
+    picks = {key: data.get(key, []) for key in ("checked", "unchecked")}
+    if not all(isinstance(v, list) and all(isinstance(s, str) for s in v) for v in picks.values()):
+        raise ValueError(hint)
+    return {key: set(slugs) for key, slugs in picks.items()}
 
 
 def outline(root: Path) -> list[tuple[str, str, str, bool]]:
