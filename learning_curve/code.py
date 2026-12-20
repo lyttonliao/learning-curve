@@ -80,7 +80,8 @@ def files(root: Path, sha: str, paths: Sequence[str]) -> str:
 # Every token ending in `:L<n>` is a candidate, except a full transcript ref (UUID session id),
 # so Source rejects any malformed code ref loudly. Guessing what a malformed ref looks like
 # failed: zsh `$SHA:<path>` can eat the `:`, uppercase the SHA (`:u`) or replace it (`:h`, `:e`).
-_REF_CANDIDATE = re.compile(r"[^\s`()\[\]\"']*:L\d+(?:-\d*)?")
+# A whole backtick span may hold a path with spaces; outside backticks, whitespace ends a token.
+_REF_CANDIDATE = re.compile(r"`([^`\n]*:L\d+(?:-\d*)?)`|([^\s`()\[\]\"']*:L\d+(?:-\d*)?)")
 _TRANSCRIPT_REF = re.compile(
     r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:L\d+(?:-\d+)?"
 )
@@ -91,10 +92,11 @@ def refs(root: Path, text: str) -> list[str]:
     context = code_context(root)
     errors = []
     for match in _REF_CANDIDATE.finditer(text):
-        if _TRANSCRIPT_REF.fullmatch(match[0]):
+        ref = match[1] or match[2]
+        if _TRANSCRIPT_REF.fullmatch(ref):
             continue
         try:
-            Source.model_validate({"kind": "code", "ref": match[0]}, context=context)
+            Source.model_validate({"kind": "code", "ref": ref}, context=context)
         except ValidationError as e:
             errors.append(e.errors()[0]["msg"])
     return errors

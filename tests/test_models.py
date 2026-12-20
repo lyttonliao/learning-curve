@@ -139,7 +139,7 @@ def test_source_good_refs(kind: str, ref: str) -> None:
         ("code", "learning_curve/models.py:L12"),
         ("code", "4b86:models.py:L12"),
         ("code", "4b86f14:models.py"),
-        ("code", "4b86f14:my file.py:L12"),
+        ("code", "4b86f14:a:b.py:L12"),
         ("code", "4b86f14:models.py:L0"),
     ],
 )

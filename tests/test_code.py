@@ -123,6 +123,16 @@ def test_refs_skips_only_full_transcript_refs(tmp_path: Path) -> None:
     assert refs(tmp_path, text) == ["Value error, ref 'abc:L42' is not a valid code ref"]
 
 
+def test_refs_checks_paths_with_spaces(tmp_path: Path) -> None:
+    sha = commit_file(tmp_path, "my dir/a b.py", "1\n")
+    text = f"`{sha}:my dir/a b.py:L1` `{sha}:my dir/a b.py:L2` and bare {sha}:my dir/a b.py:L1"
+    errors = refs(tmp_path, text)
+    # bare: whitespace ends the token, so only `b.py:L1` is a candidate, with no SHA
+    assert len(errors) == 2
+    assert "only 1 lines" in errors[0]
+    assert "'b.py:L1' is not a valid code ref" in errors[1]
+
+
 def test_refs_reports_missing_git(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("PATH", "")
     errors = refs(tmp_path, "`abc1234:a.py:L1`")

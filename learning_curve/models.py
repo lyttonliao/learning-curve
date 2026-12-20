@@ -23,8 +23,8 @@ Status = (
 _SHAS = re.compile(r"[0-9a-fA-F]{4,40}(?:\s+[0-9a-fA-F]{4,40})*")
 _REF_PATTERNS: dict[str, re.Pattern[str]] = {
     "transcript": re.compile(r"[\w-]+:L(?P<start>\d+)(?:-(?P<end>\d+))?"),
-    # shortcut: no spaces or colons in paths; upgrade if this repo ever has one.
-    "code": re.compile(r"[0-9a-fA-F]{7,40}:[^:\s]+:L(?P<start>[1-9]\d*)(?:-(?P<end>\d+))?"),
+    # shortcut: no colons or newlines in paths; upgrade if this repo ever has one.
+    "code": re.compile(r"[0-9a-fA-F]{7,40}:[^:\n]+:L(?P<start>[1-9]\d*)(?:-(?P<end>\d+))?"),
     "pr": re.compile(r"#\d+|https?://\S+"),
     "commit": _SHAS,
     "inferred": _SHAS,
