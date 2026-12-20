@@ -61,6 +61,12 @@ def test_read_front_round_trips() -> None:
     assert read_front(render_concept(concept)) == expected
 
 
+@pytest.mark.parametrize("note", ["# Title\n", "---\ntitle: x\n"])
+def test_read_front_rejects_note_without_front_matter(note: str) -> None:
+    with pytest.raises(ValueError, match="no front matter"):
+        read_front(note)
+
+
 def test_doc_source_round_trips_without_nulls() -> None:
     doc = {"kind": "doc", "ref": "https://x.com/a#b", "accessed": "2026-12-17"}
     concept = Concept.model_validate({**CONCEPT_GOOD, "sources": [*CONCEPT_GOOD["sources"], doc]})
