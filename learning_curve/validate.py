@@ -8,8 +8,9 @@ from pathlib import Path
 
 from pydantic import TypeAdapter
 
-from learning_curve.cli import PayloadError, fail, load, session_markers
+from learning_curve.cli import PayloadError, load, session_markers
 from learning_curve.code import code_context
+from learning_curve.errors import fail
 from learning_curve.models import Decision
 
 

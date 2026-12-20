@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from learning_curve.concept import read_front
+from learning_curve.errors import fail
 from learning_curve.models import PARTS
 
 _COURSE_DIR = ".course"
@@ -213,11 +214,11 @@ def session_end(payload: dict[str, str]) -> None:
         f.write(("\n" if torn else "") + json.dumps(entry) + "\n")
 
 
-def main(argv: Sequence[str]) -> None:
+def main(argv: Sequence[str]) -> int:
     """Run one subcommand: `init`, `session-end`, `queue`, `done`, `list`, `check` or `uncheck`.
 
-    `session-end` never raises, so a broken hook cannot disturb session exit. Other failures
-    raise and set the exit code.
+    `session-end` always returns 0, so a broken hook cannot disturb session exit. Other
+    failures return 1 with JSON errors.
     """
     parser = argparse.ArgumentParser(description="Manage the .course/ session queue.")
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="project root")
@@ -240,7 +241,18 @@ def main(argv: Sequence[str]) -> None:
                 f"{stamp} learning-curve: session-end failed: {type(e).__name__}: {e}",
                 file=sys.stderr,
             )
-        return
+        return 0
+    try:
+        run(args)
+    except OSError as e:
+        return fail([{"type": "io_error", "loc": [], "msg": str(e)}])
+    except ValueError as e:
+        return fail([{"type": "value_error", "loc": [], "msg": str(e)}])
+    return 0
+
+
+def run(args: argparse.Namespace) -> None:
+    """Run every subcommand but `session-end`; failures raise for `main` to report."""
     if args.command == "init":
         init(args.root, args.level)
     elif args.command == "queue":
@@ -258,4 +270,4 @@ def main(argv: Sequence[str]) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

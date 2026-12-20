@@ -11,7 +11,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from learning_curve.cli import fail
+from learning_curve.errors import fail
 from learning_curve.models import Source
 
 

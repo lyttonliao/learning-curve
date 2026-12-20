@@ -238,6 +238,15 @@ def test_outline_rejects_malformed_selection(tmp_path: Path, text: str) -> None:
         outline(tmp_path)
 
 
+def test_main_reports_failures_as_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    init(tmp_path)
+    assert main(["--root", str(tmp_path), "list"]) == 1
+    assert '"type": "io_error"' in capsys.readouterr().out
+    assert main(["--root", str(tmp_path), "check", "typo"]) == 1
+    assert "no note named typo" in capsys.readouterr().out
+    assert main(["--root", str(tmp_path), "queue"]) == 0
+
+
 def test_outline_applies_explicit_picks_over_level_default(tmp_path: Path) -> None:
     init(tmp_path, "mid")
     for title, level in (("Easy", 0), ("Hard", 2)):

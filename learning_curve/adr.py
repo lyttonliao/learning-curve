@@ -6,7 +6,8 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from learning_curve.cli import PayloadError, fail
+from learning_curve.cli import PayloadError
+from learning_curve.errors import fail
 from learning_curve.models import Decision
 from learning_curve.text import slugify, yaml_str
 from learning_curve.validate import load_decision
