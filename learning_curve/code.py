@@ -11,6 +11,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from learning_curve.concept import read_front
 from learning_curve.errors import fail
 from learning_curve.models import Source
 
@@ -140,6 +141,32 @@ def refs(root: Path, text: str) -> list[str]:
     return errors
 
 
+def drift(root: Path, note: Path) -> str:
+    """Return `note`'s path, then each cited file that changed since: its refs and its diff.
+
+    Empty if none changed.
+
+    Raises:
+        OSError: the note cannot be read.
+        ValueError: the note has bad front matter, or a code ref that does not resolve.
+    """
+    sources = read_front(note.read_text(encoding="utf-8"))[1]
+    context = code_context(root)
+    cited: dict[tuple[str, str], list[str]] = {}  # one diff per file, however many refs
+    for source in sources:
+        if source.kind == "code":
+            # read_front checks only the format; a commit last to a rebase would crash the diff
+            Source.model_validate(source.model_dump(), context=context)
+            sha, path, _ = source.ref.split(":")
+            cited.setdefault((sha, path), []).append(source.ref)
+    changed = [
+        "\n".join([*file_refs, diff])
+        for (sha, path), file_refs in cited.items()
+        if (diff := diff_since(root, sha, path))
+    ]
+    return "\n".join([f"# {note}", *changed]) if changed else ""
+
+
 def main(argv: Sequence[str]) -> int:
     """Print the file tree or line-numbered files of `--root` at `--rev`.
 
@@ -153,6 +180,9 @@ def main(argv: Sequence[str]) -> int:
     sub.add_parser("files", help="print files line-numbered").add_argument("paths", nargs="+")
     sub.add_parser("refs", help="check code refs in Markdown files").add_argument(
         "files", nargs="+", type=Path
+    )
+    sub.add_parser("drift", help="show what changed in the code each note cites").add_argument(
+        "notes", nargs="+", type=Path
     )
     args = parser.parse_args(argv)
     if error := repo_error(args.root):
@@ -171,6 +201,18 @@ def main(argv: Sequence[str]) -> int:
                 for msg in refs(args.root, text)
             ]
         return fail(errors) if errors else 0
+
+    if args.command == "drift":
+        errors, reports = [], []
+        for note in args.notes:
+            try:
+                reports.append(drift(args.root, note))
+            except (OSError, ValueError) as e:
+                errors.append({"type": "value_error", "loc": [str(note)], "msg": str(e)})
+        if errors:
+            return fail(errors)
+        print("\n".join(report for report in reports if report), end="")
+        return 0
 
     # resolve once, so every header cites the same commit even if HEAD moves mid-run
     rev = subprocess.run(

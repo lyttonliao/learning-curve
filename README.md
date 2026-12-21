@@ -44,7 +44,7 @@ The model never writes to `docs/` directly. A skill stages JSON in `.course/stag
 | `models.py` | `Decision`, `Concept`, `Source`: every field rule and citation check |
 | `course.py` | `init`, `session-end` (the hook; fails open), `queue`, `done`, `list`, `check`, `uncheck` |
 | `transcript.py` | Digest of a transcript, keyed by raw line number for citations |
-| `code.py` | `tree`, `files`, `refs`: the repo at one commit, every line citable |
+| `code.py` | `tree`, `files`, `refs`: the repo at one commit, every line citable; `drift`: what changed since a note cited it |
 | `notes.py`, `adr.py`, `validate.py` | Validate staged payloads and write notes and ADRs |
 | `concept.py` | Render, read and plan concept notes |
 | `cli.py`, `text.py` | Shared helpers |

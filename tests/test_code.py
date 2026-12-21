@@ -7,6 +7,8 @@ import pytest
 
 from learning_curve import code
 from learning_curve.code import code_context, diff_since, files, main, refs
+from learning_curve.concept import render_concept
+from learning_curve.models import Concept
 
 
 def commit_file(root: Path, name: str, text: str) -> str:
@@ -217,3 +219,49 @@ def test_diff_since_follows_a_rename(tmp_path: Path) -> None:
     assert "rename from old.py\nrename to new.py" in diff
     assert "-4\n+four\n" in diff
     assert "-1\n" not in diff
+
+
+def write_note(path: Path, *refs: str) -> str:
+    """Write a note at `path` citing `refs` as code sources; return the path as a CLI argument."""
+    grade = {"reason": "r", "grade": 1}
+    concept = Concept.model_validate(
+        {
+            "title": "t",
+            "kind": "concept",
+            "explanation": "e",
+            "why_it_came_up": "w",
+            "category": "c",
+            "part": "project",
+            "rubric": dict.fromkeys(["usage", "gap_cost", "centrality", "level"], grade),
+            "sources": [{"kind": "code", "ref": ref} for ref in refs],
+        }
+    )
+    path.write_text(render_concept(concept))
+    return str(path)
+
+
+def test_main_drift_lists_only_notes_whose_code_changed(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    commit_file(tmp_path, "same.py", "1\n")
+    sha = commit_file(tmp_path, "a.py", "old\n2\n")
+    stale = write_note(tmp_path / "stale.md", f"{sha}:a.py:L1", f"{sha}:a.py:L2")
+    fresh = write_note(tmp_path / "fresh.md", f"{sha}:same.py:L1")
+    commit_file(tmp_path, "a.py", "new\n2\n")
+    assert main(["--root", str(tmp_path), "drift", stale, fresh]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith(f"# {stale}\n{sha}:a.py:L1\n{sha}:a.py:L2\ndiff --git")
+    assert out.count("-old\n+new\n") == 1  # two refs to one file, one diff
+    assert "fresh.md" not in out
+
+
+def test_main_drift_reports_every_bad_note(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    commit_file(tmp_path, "a.py", "1\n")
+    lost = write_note(tmp_path / "lost.md", "abc1234:a.py:L1")  # no such commit
+    assert main(["--root", str(tmp_path), "drift", lost, str(tmp_path / "gone.md")]) == 1
+    errors = json.loads(capsys.readouterr().out)["errors"]
+    assert [e["type"] for e in errors] == ["value_error"] * 2
+    assert "does not exist at abc1234" in errors[0]["msg"]
+    assert "No such file" in errors[1]["msg"]
