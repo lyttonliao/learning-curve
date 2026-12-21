@@ -14,7 +14,7 @@ claude plugin list
 
 The install id is the entry's `name`, an `@`, and the marketplace's name. Once installed, the plugin's skills run with its name as a prefix, as in `/my-first-plugin:hello`.
 
-This repo has no `marketplace.json`. ADR 0074 copied the `SessionEnd` hook into local settings while the plugin was not yet installed; once it was, the copy was removed ([ADR 0097](../../decisions/0097-rely-on-the-installed-plugin-s-sessionend-hook-and-drop-the.md)).
+This repo is its own marketplace: `.claude-plugin/marketplace.json` lists one plugin whose `source` is `./`, the repo root. ADR 0074 copied the `SessionEnd` hook into local settings while the plugin was not yet installed; once it was, the copy was removed ([ADR 0097](../../decisions/0097-rely-on-the-installed-plugin-s-sessionend-hook-and-drop-the.md)).
 
 ## Sources
 

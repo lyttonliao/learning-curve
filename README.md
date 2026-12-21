@@ -15,8 +15,16 @@ Phase 1 (code lessons) in progress. Working: session capture, decision and note 
 
 ## Use
 
-1. Load the plugin in Claude Code.
-2. In your project, opt in once: `uv run --project <plugin> python -m learning_curve.course init --level <beginner|mid|senior|staff>`. Without `.course/`, the hook does nothing.
+1. Clone the repo and install the plugin from it, then restart Claude Code:
+
+   ```
+   git clone https://github.com/lyttonliao/learning-curve.git
+   claude plugin marketplace add ./learning-curve
+   claude plugin install learning-curve@learning-curve
+   ```
+
+   `claude --plugin-dir <clone>` also loads it, but only for that one run: a session started or resumed without the flag is not captured.
+2. In your project, opt in once: `uv run --project <clone> python -m learning_curve.course init --level <beginner|mid|senior|staff>`. Without `.course/`, the hook does nothing.
 3. Work as usual. Each session end copies the transcript into `.course/transcripts/` (gitignored) and queues it. No model call.
 4. Run the skills when you choose:
 

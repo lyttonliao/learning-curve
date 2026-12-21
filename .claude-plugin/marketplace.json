@@ -1,0 +1,11 @@
+{
+  "name": "learning-curve",
+  "owner": {"name": "Lytton Liao"},
+  "plugins": [
+    {
+      "name": "learning-curve",
+      "source": "./",
+      "description": "Turns Claude Code sessions into concept notes, quizzes, and decision records."
+    }
+  ]
+}
