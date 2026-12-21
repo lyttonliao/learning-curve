@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from learning_curve import code
-from learning_curve.code import code_context, files, main, refs
+from learning_curve.code import code_context, diff_since, files, main, refs
 
 
 def commit_file(root: Path, name: str, text: str) -> str:
@@ -196,3 +196,13 @@ def test_main_refs_reports_non_utf8_file(
     (tmp_path / "latin1.md").write_bytes(b"caf\xe9")
     assert main(["--root", str(tmp_path), "refs", str(tmp_path / "latin1.md")]) == 1
     assert "can't decode" in capsys.readouterr().out
+
+
+def test_diff_since_shows_only_the_cited_file(tmp_path: Path) -> None:
+    sha = commit_file(tmp_path, "app/[id].py", "old\n")
+    commit_file(tmp_path, "app/i.py", "other\n")  # `[id]` as a glob would match this
+    assert diff_since(tmp_path, sha, "app/[id].py") == ""
+    commit_file(tmp_path, "app/[id].py", "new\n")
+    diff = diff_since(tmp_path, sha, "app/[id].py")
+    assert "-old\n+new\n" in diff
+    assert "other" not in diff

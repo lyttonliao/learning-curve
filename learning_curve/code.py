@@ -29,6 +29,18 @@ def blob_lines(root: Path, sha: str, path: str) -> list[bytes] | None:
     return blob.stdout.splitlines() if blob.returncode == 0 else None
 
 
+def diff_since(root: Path, sha: str, path: str) -> str:
+    """Return the diff of `path` from commit `sha` to HEAD, empty if it did not change."""
+    diff = subprocess.run(
+        # top: refs are relative to the repo root; literal: `[id].tsx` is a name, not a glob
+        ["git", "-C", str(root), "diff", "--no-ext-diff", "--no-color"]
+        + [sha, "HEAD", "--", f":(top,literal){path}"],
+        capture_output=True,
+        check=True,
+    )
+    return diff.stdout.decode(errors="replace")
+
+
 def repo_error(root: Path) -> str | None:
     """Return why code refs cannot be checked in `root` (no git, not a repo), or None."""
     try:
