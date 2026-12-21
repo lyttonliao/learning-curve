@@ -206,3 +206,14 @@ def test_diff_since_shows_only_the_cited_file(tmp_path: Path) -> None:
     diff = diff_since(tmp_path, sha, "app/[id].py")
     assert "-old\n+new\n" in diff
     assert "other" not in diff
+
+
+def test_diff_since_follows_a_rename(tmp_path: Path) -> None:
+    sha = commit_file(tmp_path, "old.py", "1\n2\n3\n4\n")
+    (tmp_path / "old.py").rename(tmp_path / "new.py")
+    subprocess.run(["git", "-C", str(tmp_path), "rm", "-q", "--cached", "old.py"], check=True)
+    commit_file(tmp_path, "new.py", "1\n2\n3\nfour\n")
+    diff = diff_since(tmp_path, sha, "old.py")
+    assert "rename from old.py\nrename to new.py" in diff
+    assert "-4\n+four\n" in diff
+    assert "-1\n" not in diff

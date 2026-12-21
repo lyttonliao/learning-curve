@@ -30,15 +30,26 @@ def blob_lines(root: Path, sha: str, path: str) -> list[bytes] | None:
 
 
 def diff_since(root: Path, sha: str, path: str) -> str:
-    """Return the diff of `path` from commit `sha` to HEAD, empty if it did not change."""
-    diff = subprocess.run(
-        # top: refs are relative to the repo root; literal: `[id].tsx` is a name, not a glob
-        ["git", "-C", str(root), "diff", "--no-ext-diff", "--no-color"]
-        + [sha, "HEAD", "--", f":(top,literal){path}"],
-        capture_output=True,
-        check=True,
-    )
-    return diff.stdout.decode(errors="replace")
+    """Return the diff of `path` from commit `sha` to HEAD, empty if it did not change.
+
+    Follows a rename, so a moved file does not read as a deleted one.
+    """
+
+    def diff(*args: str) -> str:
+        out = subprocess.run(
+            ["git", "-C", str(root), "diff", "--no-ext-diff", "--no-color", "--find-renames"]
+            + [*args],
+            capture_output=True,
+            check=True,
+        )
+        return out.stdout.decode(errors="replace")
+
+    # git pairs a rename only when it sees both paths, so look for the new one in the whole tree
+    renames = diff("--name-status", "--diff-filter=R", "-z", sha, "HEAD").split("\0")
+    moved = dict(zip(renames[1::3], renames[2::3], strict=False))  # status, old, new, repeated
+    paths = [path, moved[path]] if path in moved else [path]
+    # top: refs are relative to the repo root; literal: `[id].tsx` is a name, not a glob
+    return diff(sha, "HEAD", "--", *(f":(top,literal){p}" for p in paths))
 
 
 def repo_error(root: Path) -> str | None:
