@@ -10,7 +10,7 @@ source: {kind: "transcript", ref: "9b32ddf7-040f-498f-b40c-713ee06a51dd:L91-320"
 
 ## Context
 
-A skill's `description` is loaded at startup and lets Claude start the skill on its own unless `disable-model-invocation: true` is set.
+A skill's `description` is loaded at startup so Claude can start the skill on its own. `disable-model-invocation: true` keeps the description out of context, so only the user can start the skill.
 
 ## Options considered
 

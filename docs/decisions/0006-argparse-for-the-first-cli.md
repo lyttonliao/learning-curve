@@ -2,7 +2,7 @@
 number: 6
 title: "argparse for the first CLI"
 date: 2026-11-20
-status: "provisional"
+status: "superseded-by-0099"
 source: {kind: "transcript", ref: "601fbf50-9f56-497a-9cce-540b484246a6:L135"}
 upgrade_trigger: "A CLI needs subcommands (`course.py`: init, queue, done, session-end)."
 ---
