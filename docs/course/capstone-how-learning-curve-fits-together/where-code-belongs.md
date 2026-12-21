@@ -9,7 +9,7 @@ For any new behavior, answer in order. The first "yes" places it.
 3. **Is it a rule a payload must satisfy?** A field type, constraint or model validator in `models.py`. If it needs outside state, a validation-context key built by the CLI (chapter 3).
 4. **Is it reading a new kind of source?** A digest module like `transcript.py` or `code.py`: one function that numbers the source and is also the one that checks refs into it (chapter 2).
 5. **Is it writing a new kind of file?** A writer that plans first, then creates with `'x'` (chapter 5).
-6. **Is it a command the model or user runs?** A module with `main(argv) -> int`, errors as JSON on stdout, one `sys.exit` line (chapter 4). `course.main` is the exception: it returns `None` and lets failures raise.
+6. **Is it a command the model or user runs?** A module with `main(argv) -> int`, errors as JSON on stdout, one `sys.exit` line (chapter 4). `course session-end` is the exception: it logs a failure to stderr and returns 0, because a hook must not disturb session exit.
 7. **Is it a helper two commands need?** `cli.py` for loading and errors, `text.py` for strings.
 
 Then: a test in `tests/` that calls the code in-process, and the gate (chapters 6, 8).

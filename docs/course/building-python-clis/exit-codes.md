@@ -17,8 +17,8 @@ Example: `validate bad.json; echo $?` prints the errors, then `1`. A skill can t
 | Command | Codes | Code |
 |---|---|---|
 | `validate`, `adr`, `notes`, `code` | 0 success, 1 any payload, write or ref failure, 2 usage | `main` returns `int`, `__main__` exits with it |
-| `course` | 0, an uncaught exception's 1, or 2 usage; `session-end` always 0 | `main` returns `None` (`de2a08d:learning_curve/course.py:L202`) |
-| `transcript` | 0, or an uncaught exception's 1 | `de2a08d:learning_curve/transcript.py:L69-75` |
+| `course` | 0 success, 1 a read, write or value failure, 2 usage; `session-end` 0 even when it fails | `main` returns `int` (`883ff48:learning_curve/course.py:L217-251`) |
+| `transcript` | 0 success, 1 an unreadable file, 2 usage | `main` returns `int` (`883ff48:learning_curve/transcript.py:L73-82`) |
 
 ### Traced flow: `adr` on a bad payload
 
@@ -44,7 +44,7 @@ Example: `validate bad.json; echo $?` prints the errors, then `1`. A skill can t
 
 3. All failures share code 1, and the JSON body's `type` (`json_invalid`, `value_error`, `io_error`, `note_conflict`) tells them apart ([ADR 0005](../../decisions/0005-validation-errors-print-as-json-on-stdout.md)). The caller is a model that reads the body anyway, so more codes would add nothing.
 
-`course.main` returns `None`. Decision: **`course.main` returns None** ([ADR 0021](../../decisions/0021-course-main-returns-none.md)): it always returned 0, because its failures either raise or, in `session-end`, are swallowed on purpose. A return value would imply an error path that does not exist.
+`course.main` follows the same contract. Decision: **every CLI main returns an exit code, course included** ([ADR 0098](../../decisions/0098-every-cli-main-returns-an-exit-code-course-included.md)), which replaced an earlier choice to return `None` and let failures raise as tracebacks. `session-end` is the one exception: it logs its failure to stderr and returns 0, so a broken hook cannot disturb session exit.
 
 ## Footnotes
 

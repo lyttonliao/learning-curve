@@ -44,7 +44,7 @@ In Python, `argparse.ArgumentParser.add_subparsers()` returns an object whose `a
 
 Two commands chose a flag where a subcommand was possible. `notes --check` runs the same job minus the write, so it is a "how", and a flag fits. `validate --schema` does a different job. Decision: **schema is a flag** ([ADR 0007](../../decisions/0007-schema-is-a-flag-on-validate-not-a-subcommand.md)). Subcommands would make `validate --schema file.json` impossible to type; the flag is a three-line branch.
 
-Decision: **argparse** ([ADR 0006](../../decisions/0006-argparse-for-the-first-cli.md)), over `typer` and `click`: no dependency at the size of the first CLI. It is provisional, with the upgrade trigger "A CLI needs subcommands (`course.py`: init, queue, done, session-end)." `course` and `code` now have subcommands and still use `argparse`; the ADR has not been revisited.
+Decision: **argparse** ([ADR 0099](../../decisions/0099-keep-argparse-for-clis-with-subcommands.md)), over `typer`: more verbose, but no dependency. [ADR 0006](../../decisions/0006-argparse-for-the-first-cli.md) had chosen it provisionally, to revisit once a CLI needed subcommands. `course` and `code` now have them, and `add_subparsers` covers both.
 
 ## Footnotes
 
