@@ -136,7 +136,7 @@ Model grades are checked by blind graders in `evals/`. Numbers per run in `evals
 
 ## 5. Quizzes
 
-- **When:** once enough material builds up. A category is quiz-ready when it holds N notes not yet quizzed at or above an importance threshold (open question 22), counted in code.
+- **When:** once enough material builds up. A category is quiz-ready when it holds N notes not yet quizzed at or above an importance threshold (open question 14), counted in code.
 - **Prompt:** a `SessionStart` hook prints one line, e.g. "5 new notes on *Database transactions*: quiz ready, run /learning-curve". `SessionEnd` cannot show output. `/clear` ends a session; `/compact` does not.
 - **Format:** open-ended: key concepts, tradeoffs, project decisions, "what breaks if we switched to Y", "what would trigger replacing this".
 - **Principle:** if the dev can't answer, they shouldn't continue; tech debt grows where understanding is missing.
