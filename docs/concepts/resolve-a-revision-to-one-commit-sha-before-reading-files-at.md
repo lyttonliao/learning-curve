@@ -6,7 +6,7 @@ part: "tools"
 importance: 8
 rubric: {"usage": {"reason": "`code tree` and `code files`: 2 of 15.", "grade": 2}, "gap_cost": {"reason": "Headers naming `HEAD` or two different SHAs within one run: refs fail the hex-SHA check, or cite code that changed; caught at `notes --check`, fixed in `main`.", "grade": 2}, "centrality": {"reason": "Opens the code-digest section: pinning to one commit is what makes a line citation stable.", "grade": 2}, "level": {"reason": "Peeling with `^{commit}` and resolving a moving ref once are learned on the job with git plumbing.", "grade": 1}}
 session_ids: []
-sources: [{"kind": "code", "ref": "47ef354:learning_curve/code.py:L123-132"}, {"kind": "code", "ref": "47ef354:tests/test_code.py:L71-74"}, {"kind": "commit", "ref": "ba4bfb7"}]
+sources: [{"kind": "commit", "ref": "ba4bfb7"}, {"kind": "code", "ref": "aae0a6c:learning_curve/code.py:L217-226"}, {"kind": "code", "ref": "aae0a6c:tests/test_code.py:L81-84"}]
 tags: ["citations"]
 ---
 

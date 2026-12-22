@@ -6,7 +6,7 @@ part: "fundamentals"
 importance: 3
 rubric: {"usage": {"reason": "`blob_lines` runs in `code files`, `code refs`, and in `validate`, `adr` and `notes` when a code ref is checked, plus `pytest`: 6 of 15.", "grade": 2}, "gap_cost": {"reason": "A file with a form feed gets a ref the digest showed but the check rejects; `notes --check` fails at once, and the fix is one shared helper.", "grade": 1}, "centrality": {"reason": "A detail inside the code-digest section; the section's one-path principle is carried by ADR 0091.", "grade": 1}, "level": {"reason": "That `str.splitlines` splits on form feed and Unicode separators where `bytes.splitlines` does not is a tool gotcha experience does not reliably teach.", "grade": 1}}
 session_ids: []
-sources: [{"kind": "code", "ref": "47ef354:learning_curve/code.py:L17-28"}, {"kind": "code", "ref": "47ef354:tests/test_code.py:L35-39"}, {"kind": "commit", "ref": "7532653"}]
+sources: [{"kind": "commit", "ref": "7532653"}, {"kind": "code", "ref": "aae0a6c:learning_curve/code.py:L19-30"}, {"kind": "code", "ref": "aae0a6c:tests/test_code.py:L45-49"}]
 tags: ["citations", "single-source-of-truth"]
 ---
 

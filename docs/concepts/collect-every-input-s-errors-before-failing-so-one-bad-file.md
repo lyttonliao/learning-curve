@@ -6,7 +6,7 @@ part: "fundamentals"
 importance: 3
 rubric: {"usage": {"reason": "`code refs` and `notes` (its conflict pre-flight collects every concept's error): 2 of 15.", "grade": 2}, "gap_cost": {"reason": "A missing first file stops the run; the other files' bad refs appear only on later runs; a local fix.", "grade": 1}, "centrality": {"reason": "A detail of reporting errors to the model.", "grade": 1}, "level": {"reason": "Error accumulation versus fail-fast is learned shipping validators and CLIs.", "grade": 1}}
 session_ids: []
-sources: [{"kind": "code", "ref": "47ef354:learning_curve/code.py:L109-121"}, {"kind": "code", "ref": "47ef354:tests/test_code.py:L110-112"}, {"kind": "code", "ref": "47ef354:learning_curve/notes.py:L47-60"}, {"kind": "commit", "ref": "bbb3993"}]
+sources: [{"kind": "commit", "ref": "bbb3993"}, {"kind": "code", "ref": "aae0a6c:learning_curve/code.py:L191-203"}, {"kind": "code", "ref": "aae0a6c:tests/test_code.py:L188-191"}, {"kind": "code", "ref": "aae0a6c:learning_curve/notes.py:L48-61"}]
 tags: ["error-handling"]
 ---
 

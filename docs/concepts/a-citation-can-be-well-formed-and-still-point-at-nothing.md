@@ -6,7 +6,7 @@ part: "project"
 importance: 15
 rubric: {"usage": {"reason": "The marker and code-ref checks run in `validate`, `adr`, `notes` and `code refs`, plus `pytest`: 5 of 15.", "grade": 2}, "gap_cost": {"reason": "Refs pass the regex but cite lines that are not entries, or past a file's end; notes link to the wrong text, found only when someone follows a citation, and every note must be re-cited.", "grade": 3}, "centrality": {"reason": "The core of the anti-hallucination check: the LLM's citations must point at real entries.", "grade": 3}, "level": {"reason": "Format validation differs from referential validation; a mid engineer learns a valid shape can point at nothing.", "grade": 1}}
 session_ids: ["03bfbabe-f272-4cb9-9092-6cc7411f5dd5"]
-sources: [{"kind": "transcript", "ref": "03bfbabe-f272-4cb9-9092-6cc7411f5dd5:L146"}, {"kind": "transcript", "ref": "03bfbabe-f272-4cb9-9092-6cc7411f5dd5:L163"}, {"kind": "code", "ref": "47ef354:learning_curve/models.py:L80-96"}, {"kind": "code", "ref": "47ef354:tests/test_code.py:L77-84"}]
+sources: [{"kind": "transcript", "ref": "03bfbabe-f272-4cb9-9092-6cc7411f5dd5:L146"}, {"kind": "transcript", "ref": "03bfbabe-f272-4cb9-9092-6cc7411f5dd5:L163"}, {"kind": "code", "ref": "aae0a6c:learning_curve/models.py:L83-99"}, {"kind": "code", "ref": "aae0a6c:tests/test_code.py:L87-93"}]
 tags: ["citations", "llm"]
 ---
 
