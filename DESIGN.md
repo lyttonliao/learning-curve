@@ -176,7 +176,7 @@ No backend. The user's own Claude session is the model.
 | State | `.course/` (config, staged payloads, transcripts; gitignored), `docs/decisions/`, `docs/concepts/`, `docs/course/` |
 | Retrieval | None: the model reads whole digests (ADR 0031). Add search only when notes outgrow one request. |
 
-Dev-only: eval harness for chapter detection (precision/recall on ~50 labeled commit groups) and grader agreement (Cohen's kappa on ~30 hand-graded answers; below ~0.6 the strict gate is not trustworthy), run in GitHub Actions on prompt changes.
+Dev-only: eval harness for grader agreement (Cohen's kappa on ~30 hand-graded answers; below ~0.6 the strict gate is not trustworthy), run in GitHub Actions on prompt changes.
 
 ## 8. Dropped for now
 
@@ -216,7 +216,13 @@ Shipped: `Decision` and `Concept` models, `validate`, `adr` and `notes` CLIs, th
 6. **Live run + eval gate. Done.** First run kept 6 of 11 notes (5 were mechanics, now footnotes). The topic-first rerun (§1, §3, `doc` source kind) wrote all 9 outline chapters, 48 openings; a grader pass checked that each section teaches its concept before its notes, and its findings were fixed in every chapter. `code refs` passes on every opening. Findings fixed: an update keeps the note's misconception when it brings none (`alternatives` dropped); the `learning-curve` entry-point list is checked against the CLIs by a test. Still open: an update overwrites the explanation and rubric by design; code-lessons counts entry points from the tree per run, so its "N of M" can differ between runs.
 7. **Drift review on code change.** Done. `code drift` lists notes whose cited file changed since the ref's commit, with the diff (renames followed); `/drift` rules each unchanged (re-cite at `HEAD`, renamed names updated), changed (edit only the sentences made false, via `updates`) or gone (flag for the dev). An update's code refs replace the note's old ones (ADR 0100). Eval: on this repo's 6 code notes, 5 unchanged and 1 changed; in a throwaway clone with a rename, a fail-fast change and a deleted `--rev` resolution, a headless run got all 6 verdicts right. Its first run re-cited a moved test by shifting line numbers and landed on the neighbouring test, which still passed the ref check; the skill now locates blocks by content and review shows each ref's first line.
 
-**1b — Later:** chapter detection from commits, git-history backfill with `inferred` ADRs, `revisited` links.
+**1b — Concept harvest** (ADR 0101). Code and its history are read together, by area, never commit by commit. The output is concept notes, pooled and deduplicated, then ranked; the kept notes are grouped into topic chapters.
+
+1. **Evidence.** Code is the default anchor: a note cites the lines that show the concept. Transcripts, commits, ADRs and docs support it. The model also weighs concepts no line shows but the code depends on (a framework's internals, why one technology over its alternatives); such a note cites a non-code anchor (a doc, an ADR, a manifest entry) and is taught as context. A concept the code touches indirectly (a list's `key` prop for reconciliation) cites that code.
+2. **Holistic mode.** The whole codebase at `HEAD` with its git history, for an established codebase or mid-project adoption. Old transcripts only with an option.
+3. **Incremental mode.** The sessions and commits since the last harvest. After each session's batch, the model judges whether that work holds a concept vital to the codebase that no chapter teaches yet; if so, the plugin asks whether to harvest. No fixed count decides it, and a chapter has no minimum size: a short chapter is fine if its concepts are vital. A manual run first says whether enough material exists. Never one session at a time.
+4. **`revisited` links.** A refactor that reverses an earlier decision links on the original ADR.
+5. **Eval.** A holistic run on this repo, compared with the 9 hand-reviewed chapters.
 
 ### Later phases
 
@@ -231,17 +237,16 @@ Shipped: `Decision` and `Concept` models, `validate`, `adr` and `notes` CLIs, th
 
 1. **Pass threshold for `standard`.** Does it use one to trigger the gap report?
 2. **Escape-hatch N.** How many failures before it opens? Configurable?
-3. **Minimum chapter size.** In sections, commits, lines or decisions?
-4. **Retest intervals after failure.** Exact schedule?
-5. **ADR status transitions.** Who moves `provisional` → `accepted`, and sets `upgrade_trigger` for inferred ADRs?
-6. **Backfill scope.** How far back in git history, at what token budget?
-7. **Quiz records.** Where are answers, grades and concept states stored?
-8. **HTML site.** What triggers moving from Markdown?
-9. **Important fixes.** What makes a fix or enhancement worth a quiz, and where does it go?
-10. **Draining trigger.** Nothing prompts the user to run the review. Candidate: a `SessionStart` line, "N sessions staged — run /learning-curve".
-11. **Concept merging.** How does the extractor match a new concept to an existing note: title, tags, or the list of note titles?
-12. **Notes per session.** No cap yet. Set one at about twice the highest legitimate count once enough sessions are measured.
-13. **Quiz config.** Question count and pass thresholds per concept, chapter and quiz.
-14. **Review log.** Store each confirm, edit or reject from review (e.g. `.course/reviews.jsonl`) as eval data for the prompts.
-15. **Quiz readiness N.** How many notes at what importance make a category worth a quiz?
-16. **Doc citations.** How much of a general lesson needs a citation, and how is an uncited claim caught?
+3. **Retest intervals after failure.** Exact schedule?
+4. **ADR status transitions.** Who moves `provisional` → `accepted`, and sets `upgrade_trigger` for inferred ADRs?
+5. **Backfill scope.** How far back in git history, at what token budget?
+6. **Quiz records.** Where are answers, grades and concept states stored?
+7. **HTML site.** What triggers moving from Markdown?
+8. **Important fixes.** What makes a fix or enhancement worth a quiz, and where does it go?
+9. **Draining trigger.** Nothing prompts the user to run the review. Candidate: a `SessionStart` line, "N sessions staged — run /learning-curve".
+10. **Concept merging.** How does the extractor match a new concept to an existing note: title, tags, or the list of note titles?
+11. **Notes per session.** No cap yet. Set one at about twice the highest legitimate count once enough sessions are measured.
+12. **Quiz config.** Question count and pass thresholds per concept, chapter and quiz.
+13. **Review log.** Store each confirm, edit or reject from review (e.g. `.course/reviews.jsonl`) as eval data for the prompts.
+14. **Quiz readiness N.** How many notes at what importance make a category worth a quiz?
+15. **Doc citations.** How much of a general lesson needs a citation, and how is an uncited claim caught?
