@@ -1,0 +1,59 @@
+---
+name: drift
+description: Review concept notes whose cited code changed since they cited it, rule each lesson unchanged, changed or gone, and re-cite the kept ones at HEAD. Use when the user asks to check notes against the current code, find stale notes, or re-cite notes after a refactor.
+disable-model-invocation: true
+allowed-tools: Bash(uv run *), Bash(git status *), Bash(grep *)
+---
+
+# Drift review
+
+A code ref is pinned to a commit, so a note can go stale when its file changes (ADR 0092). The code gathers the diffs; you judge whether each note's lesson still holds. A diff alone does not answer that: a rename keeps the lesson, a changed tradeoff alters it, a deleted feature ends it.
+
+Run every command from the project root as:
+
+    uv run -q --project "${CLAUDE_PLUGIN_ROOT}" python -m learning_curve.<module> <args>
+
+## 1. Commit first
+
+New refs cite `HEAD`, so uncommitted edits cannot be cited. Run `git status --porcelain`. If it prints anything, tell the user which files are uncommitted and ask them to commit (or stash) and rerun. Stop.
+
+## 2. Find stale notes
+
+1. List the notes that cite code: `grep -l '"kind": "code"' docs/concepts/*.md`.
+2. Run `code drift <note>` on each, one at a time: every diff is the whole file's, and several notes often cite the same file. A note that prints nothing is current; skip it.
+3. On exit 1, show the errors and stop. A ref whose commit is gone (after a rebase) needs the user to re-cite it by hand.
+
+`code drift` prints `# <note>`, then for each changed file the note's refs into it, then the diff from the ref's commit to `HEAD`. A diff that starts with `rename from` / `rename to` is a moved file.
+
+## 3. Judge each note
+
+For each stale note, read the note and its diff, then run `code files <path>` for the file at `HEAD` (the new path if it moved), so the new line numbers come from the digest. Rule one verdict:
+
+- **Unchanged:** the code the note teaches is still there and still works the way the note says; it moved, was renamed, or the edits are elsewhere in the file. Example: `blob_lines` gained a docstring and shifted 3 lines down.
+- **Changed:** the code is there but the lesson no longer reads true: the tradeoff, the mechanism or the reason differs. Example: a check that failed on the first error now collects every error.
+- **Gone:** the code the note teaches no longer exists. Before ruling it, search the `HEAD` tree for the function, class or idea under another name or file (`code tree`, then `code files`): a file that was split or mostly rewritten shows as deleted, not renamed.
+
+Judge only from the diff, the `HEAD` code, commit messages, ADRs and DESIGN.md. Never invent a reason for a change.
+
+## 4. Stage updates
+
+For every unchanged or changed note, stage a concept with `updates: <slug>`. All of them go in one JSON list at `.course/staged/drift-<short sha of HEAD>.json`.
+
+- Copy `title`, `kind`, `category`, `part`, `rubric` and `tags` from the note's front matter, and `explanation` and `why_it_came_up` from its sections.
+- **Sources:** list every code location the lesson still needs, at `HEAD`, as `{"kind": "code", "ref": "<sha>:<path>:L<n>-<m>"}` from the `code files` header and markers. They replace all of the note's old code refs (ADR 0100): a location you leave out is lost. Transcript, commit and doc sources stay without being listed.
+- `session_ids` is `[]`; the note's sessions are kept. Omit `misconception`; the note's is kept.
+- **Changed only:** rewrite `explanation` and `why_it_came_up` to match the `HEAD` code, and regrade a rubric dimension only if the change moves it (state why in its reason).
+
+A gone note gets no payload. Never delete a note.
+
+Run `notes --check <file>` without `--session`. On errors, fix the payload from the digest and rerun.
+
+## 5. Review with the user
+
+Show one row per stale note: slug, verdict, and one line on what changed in the code. For a changed note, also show the old and new `explanation`. For a gone note, say what you searched for. The user can overrule a verdict, edit a rewrite or drop a note from the payload; rerun `notes --check` after every change. Write nothing before the user is done.
+
+## 6. Write
+
+Run `notes <file>` once. It writes all notes or none. If it fails, show the error and stop.
+
+Then run `code drift` on each written note: it must print nothing. End with a summary: the commit cited, each note's verdict, and the gone notes left for the user to delete or keep.

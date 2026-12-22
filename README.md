@@ -32,6 +32,7 @@ Phase 1 (code lessons) in progress. Working: session capture, decision and note 
 |---|---|
 | `/learning-curve` | Turns queued sessions into ADRs (`docs/decisions/`) and concept notes (`docs/concepts/`), reviewed by category |
 | `/code-lessons` | Builds course chapters from the committed code (`docs/course/`) |
+| `/drift` | Re-checks notes whose cited code changed: keeps, rewrites or flags each lesson |
 | `/select` | Picks which notes your course covers |
 | `decision` | Records one decision as an ADR; starts when you ask to log a decision |
 
