@@ -190,8 +190,37 @@ def drift(root: Path, note: Path) -> str:
     return "\n".join([f"# {note}", *changed]) if changed else ""
 
 
+def check_refs(root: Path, paths: Sequence[Path]) -> int:
+    """Check the code refs in each Markdown file; return 1 with every error as JSON, else 0."""
+    errors = []
+    for file in paths:
+        try:
+            text = file.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as e:
+            errors.append({"type": "value_error", "loc": [str(file)], "msg": str(e)})
+            continue
+        errors += [
+            {"type": "value_error", "loc": [str(file)], "msg": msg} for msg in refs(root, text)
+        ]
+    return fail(errors) if errors else 0
+
+
+def report_drift(root: Path, notes: Sequence[Path]) -> int:
+    """Print the drift report of every note; return 1 with every bad note as JSON, else 0."""
+    errors, reports = [], []
+    for note in notes:
+        try:
+            reports.append(drift(root, note))
+        except (OSError, ValueError) as e:
+            errors.append({"type": "value_error", "loc": [str(note)], "msg": str(e)})
+    if errors:
+        return fail(errors)
+    print("\n".join(report for report in reports if report), end="")
+    return 0
+
+
 def main(argv: Sequence[str]) -> int:
-    """Print the file tree or line-numbered files of `--root` at `--rev`.
+    """Run one `code` subcommand on `--root`, reading code at `--rev`.
 
     Returns 1 with JSON errors for a bad rev or path, the error shape every CLI here prints.
     """
@@ -215,30 +244,9 @@ def main(argv: Sequence[str]) -> int:
         return fail([{"type": "value_error", "loc": ["--root"], "msg": error}])
 
     if args.command == "refs":
-        errors = []
-        for file in args.files:
-            try:
-                text = file.read_text(encoding="utf-8")
-            except (OSError, UnicodeDecodeError) as e:
-                errors.append({"type": "value_error", "loc": [str(file)], "msg": str(e)})
-                continue
-            errors += [
-                {"type": "value_error", "loc": [str(file)], "msg": msg}
-                for msg in refs(args.root, text)
-            ]
-        return fail(errors) if errors else 0
-
+        return check_refs(args.root, args.files)
     if args.command == "drift":
-        errors, reports = [], []
-        for note in args.notes:
-            try:
-                reports.append(drift(args.root, note))
-            except (OSError, ValueError) as e:
-                errors.append({"type": "value_error", "loc": [str(note)], "msg": str(e)})
-        if errors:
-            return fail(errors)
-        print("\n".join(report for report in reports if report), end="")
-        return 0
+        return report_drift(args.root, args.notes)
 
     # resolve once, so every header cites the same commit even if HEAD moves mid-run
     rev = subprocess.run(
