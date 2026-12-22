@@ -87,3 +87,12 @@ Write all notes as one JSON list to `.course/staged/code-<sha>-concepts.json`, t
 4. Add the notes each section leads into (`docs/concepts/<slug>.md`) at the end of its In this repo part, above its footnotes, and rerun `code refs` on the changed openings.
 
 End with a summary: the commit read, the outline, the sources cited per chapter, the openings written, notes written per chapter, and what the user dropped.
+
+## Regenerate a chapter
+
+When the user asks to regenerate a chapter after the code changed, redo only that chapter:
+
+1. Step 1 (commit first) still applies.
+2. Rerun step 2 for the chapter's key files only, at `HEAD`.
+3. Skip steps 3 and 4: keep the chapter's sections and reuse each opening's `## Sources`. Research again only if the user asks or a section now needs a page it does not cite.
+4. Rewrite its openings as in step 5, keeping the links to supporting notes, then run its check and review. A rewrite replaces any edits the user made to those files: say so before writing.
