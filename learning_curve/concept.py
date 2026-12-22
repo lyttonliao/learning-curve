@@ -106,6 +106,9 @@ def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
         if new != stored:
             msg = f"update to {concept.updates!r} would move its {field} {stored!r} to "
             raise ValueError(f"{msg}{new!r}; reuse {stored!r}")
+    if any(s.kind == "code" for s in concept.sources):
+        # a code ref shows the code as it is now; a kept old one would report drift forever
+        sources = [s for s in sources if s.kind != "code"]
     merged = concept.model_copy(
         update={
             # a misconception is evidence of a gap; an update that omits it keeps the old one
@@ -121,9 +124,10 @@ def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
 def write_concept(concept: Concept, root: Path) -> Path:
     """Write `concept` to `<root>/docs/concepts/<slug>.md` and return the path.
 
-    A new concept never overwrites a note. A concept with `updates` rewrites the note, keeping
-    its `session_ids` and `sources`, and its misconception unless the update brings one. Every
-    other field, rubric included, comes from the new concept. Raises as `plan_concept` does.
+    A new concept never overwrites a note. A concept with `updates` rewrites the note, keeping its
+    `session_ids`, its `sources` (old code refs only if the update brings none) and its
+    misconception unless the update brings one. Every other field, rubric included, comes from
+    the new concept. Raises as `plan_concept` does.
     """
     path, text = plan_concept(concept, root)
     path.parent.mkdir(parents=True, exist_ok=True)
