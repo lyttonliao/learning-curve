@@ -19,13 +19,16 @@ Status = (
     Literal["provisional", "accepted"] | Annotated[str, Field(pattern=r"^superseded-by-\d{4}$")]
 )
 
-# Full-match patterns per source kind. Transcript groups: 1 = start line, 2 = end line or None.
+# Full-match patterns per source kind. Line-range kinds name groups `start` and `end` (or None).
 _SHAS = re.compile(r"[0-9a-fA-F]{4,40}(?:\s+[0-9a-fA-F]{4,40})*")
 _REF_PATTERNS: dict[str, re.Pattern[str]] = {
-    "transcript": re.compile(r"[\w-]+:L(\d+)(?:-(\d+))?"),
+    "transcript": re.compile(r"[\w-]+:L(?P<start>\d+)(?:-(?P<end>\d+))?"),
+    # shortcut: no colons or newlines in paths; upgrade if this repo ever has one.
+    "code": re.compile(r"[0-9a-fA-F]{7,40}:[^:\n]+:L(?P<start>[1-9]\d*)(?:-(?P<end>\d+))?"),
     "pr": re.compile(r"#\d+|https?://\S+"),
     "commit": _SHAS,
     "inferred": _SHAS,
+    "doc": re.compile(r"https?://[^\s#]+#\S+"),  # the fragment names the cited section
 }
 
 
@@ -39,12 +42,15 @@ class Option(Strict):
 class Source(Strict):
     """Evidence for a record.
 
-    `ref` format depends on `kind`: `<session_id>:L<n>[-<m>]` for a transcript, `#42` or a URL
-    for a pull request, one or more commit SHAs for a commit or when inferred from history.
+    `ref` format depends on `kind`: `<session_id>:L<n>[-<m>]` for a transcript,
+    `<sha>:<path>:L<n>[-<m>]` for code, `#42` or a URL for a pull request, one or more commit
+    SHAs for a commit or when inferred from history, a URL with a `#section` for a doc.
     """
 
-    kind: Literal["transcript", "pr", "commit", "inferred"]
+    kind: Literal["transcript", "code", "pr", "commit", "inferred", "doc"]
     ref: NonEmpty
+    # when a doc was read: pages change after they are cited; left out of dumps when unset
+    accessed: dt.date | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @model_validator(mode="after")
     def check_ref_matches_kind(self) -> Self:
@@ -52,7 +58,8 @@ class Source(Strict):
         match = _REF_PATTERNS[self.kind].fullmatch(self.ref)
         if not match:
             raise ValueError(f"ref {self.ref!r} is not a valid {self.kind} ref")
-        if self.kind == "transcript" and match[2] and int(match[2]) < int(match[1]):
+        end = match.groupdict().get("end")  # {} for kinds without line ranges
+        if end and int(end) < int(match["start"]):
             raise ValueError(f"ref {self.ref!r} has its line range reversed")
         return self
 
@@ -63,13 +70,39 @@ class Source(Strict):
         Reads `context={"markers": {session_id: set[int]}}`. Skipped without a context, so every
         CLI that loads a transcript ref must pass one.
         """
-        if not info.context or self.kind != "transcript":
+        markers = (info.context or {}).get("markers")
+        if markers is None or self.kind != "transcript":
             return self
         session, lines = self.ref.split(":L")  # safe: check_ref_matches_kind already ran
-        valid = info.context["markers"].get(session, set())
+        valid = markers.get(session, set())
         for n in lines.split("-"):
             if int(n) not in valid:
                 raise ValueError(f"ref {self.ref!r}: L{n} is not an entry in the digest")
+        return self
+
+    @model_validator(mode="after")
+    def check_code_ref_exists(self, info: ValidationInfo) -> Self:
+        """Require a code ref's file to exist at its commit, with its line range inside the file.
+
+        Reads `context={"line_count": Callable[[sha, path], int | None]}`, None meaning no such
+        file at that commit. Skipped without it, so every CLI that loads a code ref must pass one.
+        """
+        line_count = (info.context or {}).get("line_count")
+        if line_count is None or self.kind != "code":
+            return self
+        sha, path, lines = self.ref.split(":")  # safe: check_ref_matches_kind already ran
+        count = line_count(sha, path)
+        if count is None:
+            raise ValueError(f"ref {self.ref!r}: {path} does not exist at {sha}")
+        if int(lines[1:].split("-")[-1]) > count:  # last line cited: the end, or the only line
+            raise ValueError(f"ref {self.ref!r}: {path} has only {count} lines at {sha}")
+        return self
+
+    @model_validator(mode="after")
+    def check_accessed_only_for_doc(self) -> Self:
+        """Require `accessed` on a doc source, and only there."""
+        if (self.kind == "doc") != (self.accessed is not None):
+            raise ValueError("accessed is required for a doc source, and only for one")
         return self
 
 
@@ -144,9 +177,8 @@ class Concept(Strict):
     category: NonEmpty  # plain-language topic the user reviews and picks; shared across sessions
     part: Part  # what the lesson transfers to
     rubric: Rubric
-    session_ids: Annotated[list[NonEmpty], Field(min_length=1)]  # a concept can recur
+    session_ids: list[NonEmpty] = Field(default_factory=list)  # empty for code-only notes
     sources: Annotated[list[Source], Field(min_length=1)]
-    alternatives: list[Option] = Field(default_factory=list)
     misconception: NonEmpty | None = None
     tags: list[NonEmpty] = Field(default_factory=list)
     updates: Slug | None = None  # slug of the note this concept recurs in
@@ -156,7 +188,6 @@ class Concept(Strict):
         """Where the dev was weak, from fields already extracted; feeds quiz priority."""
         found = {
             "corrected": self.misconception is not None,
-            "alternative": bool(self.alternatives),
             "recurred": len(self.session_ids) > 1,
         }
         return {name for name, hit in found.items() if hit}

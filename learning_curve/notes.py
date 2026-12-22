@@ -7,8 +7,10 @@ from pathlib import Path
 
 from pydantic import TypeAdapter
 
-from learning_curve.cli import PayloadError, fail, load, session_markers
+from learning_curve.cli import PayloadError, load, session_markers
+from learning_curve.code import code_context
 from learning_curve.concept import plan_concept, write_concept
+from learning_curve.errors import fail
 from learning_curve.models import Concept
 
 
@@ -22,13 +24,15 @@ def main(argv: Sequence[str]) -> int:
     """
     parser = argparse.ArgumentParser(description="Write one session's concepts as notes.")
     parser.add_argument("file", nargs="?", help="JSON file; reads stdin if omitted")
-    parser.add_argument("--session", required=True, help="session id the concept comes from")
+    parser.add_argument("--session", help="session id the concept comes from; omit if code-only")
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="project root")
     parser.add_argument("--check", action="store_true", help="run every check, write nothing")
     args = parser.parse_args(argv)
 
     try:
-        context = session_markers(args.root, args.session)
+        # no --session: an empty marker set, so every transcript ref fails
+        markers = session_markers(args.root, args.session) if args.session else {"markers": {}}
+        context = {**code_context(args.root), **markers}
         concepts = load(TypeAdapter(list[Concept]), args.file, context=context)
     except PayloadError as e:
         return fail(e.errors)
@@ -36,7 +40,7 @@ def main(argv: Sequence[str]) -> int:
     missing = [
         {"type": "session_missing", "loc": [i, "session_ids"], "msg": f"lacks {args.session!r}"}
         for i, concept in enumerate(concepts)
-        if args.session not in concept.session_ids
+        if args.session and args.session not in concept.session_ids
     ]
     if missing:
         return fail(missing)
@@ -59,12 +63,16 @@ def main(argv: Sequence[str]) -> int:
         print("\n".join(str(p) for p in targets))
         return 0
 
-    written = []
-    for concept in concepts:
+    written: list[Path] = []
+    for i, concept in enumerate(concepts):
         try:
             written.append(write_concept(concept, args.root))
-        except OSError as e:  # disk or permission failure after pre-flight
-            return fail([{"type": "io_error", "loc": [], "msg": str(e)}])
+        # the disk changed after pre-flight (TOCTOU), or a disk or permission failure
+        except (OSError, ValueError) as e:
+            conflict = isinstance(e, (FileExistsError, FileNotFoundError, ValueError))
+            kind = "note_conflict" if conflict else "io_error"
+            done = ", ".join(str(p) for p in written) or "none"
+            return fail([{"type": kind, "loc": [i], "msg": f"{e}; already written: {done}"}])
 
     print("\n".join(str(p) for p in written))
     return 0

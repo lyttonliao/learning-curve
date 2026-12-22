@@ -50,6 +50,12 @@ def test_render_frontmatter_and_sections() -> None:
     assert "## Upgrade trigger" in text
 
 
+def test_render_doc_source_keeps_accessed() -> None:
+    doc = {"kind": "doc", "ref": "https://x.com/a#b", "accessed": "2026-12-17"}
+    text = render(Decision.model_validate({**GOOD, "source": doc}), 1)
+    assert 'source: {kind: "doc", ref: "https://x.com/a#b", accessed: 2026-12-17}' in text
+
+
 def test_render_omits_trigger_when_absent() -> None:
     payload = {**GOOD, "status": "accepted"}
     del payload["upgrade_trigger"]

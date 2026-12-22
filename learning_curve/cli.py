@@ -2,17 +2,14 @@
 
 import json
 import sys
-from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
 from pydantic import TypeAdapter, ValidationError
 
 from learning_curve.course import transcript_path
+from learning_curve.errors import Errors
 from learning_curve.transcript import digest, markers
-
-# Error dicts with `type`, `loc` and `msg`, the shape of Pydantic's `errors()`.
-Errors = Sequence[Mapping[str, object]]
 
 
 class PayloadError(Exception):
@@ -21,12 +18,6 @@ class PayloadError(Exception):
     def __init__(self, errors: Errors) -> None:
         super().__init__(f"{len(errors)} error(s)")
         self.errors = errors
-
-
-def fail(errors: Errors) -> int:
-    """Print `errors` as JSON and return exit code 1."""
-    print(json.dumps({"errors": errors}, indent=2))
-    return 1
 
 
 def load[T](adapter: TypeAdapter[T], file: str | None, context: dict[str, Any] | None = None) -> T:

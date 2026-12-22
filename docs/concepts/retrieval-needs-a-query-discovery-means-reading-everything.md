@@ -23,8 +23,3 @@ The dev proposed chunking plus RAG to find important concepts.
 ## Misconception
 
 Proposed RAG to find the important concepts; retrieval answers a query and cannot rank what nobody asked about.
-
-## Alternatives
-
-- **RAG**: Embed chunks; retrieve the nearest to a query.
-- **Map-reduce**: Read every chunk, emit notes, merge.

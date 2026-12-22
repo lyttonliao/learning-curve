@@ -19,7 +19,3 @@ Code shows what the pre-flight in `notes.py` does. Why it beat the alternatives 
 ## Why it came up
 
 The dev wanted courses for repos without transcripts.
-
-## Alternatives
-
-- **Code-only notes now**: Optional `session_ids` and a `code` source kind; deferred to Phase 1.

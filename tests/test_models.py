@@ -116,6 +116,8 @@ def test_bad_payload_rejected(patch: dict[str, Any], loc: tuple[int | str, ...],
         ("inferred", "A1b2c3d"),
         ("inferred", "a1b2 e4f5a6b"),
         ("commit", "4b86f14"),
+        ("code", "4b86f14:learning_curve/models.py:L12"),
+        ("code", "4b86f14:README.md:L3-9"),
     ],
 )
 def test_source_good_refs(kind: str, ref: str) -> None:
@@ -134,6 +136,11 @@ def test_source_good_refs(kind: str, ref: str) -> None:
         ("inferred", "hello"),
         ("inferred", "a1b2,e4f5"),
         ("commit", "hello"),
+        ("code", "learning_curve/models.py:L12"),
+        ("code", "4b86:models.py:L12"),
+        ("code", "4b86f14:models.py"),
+        ("code", "4b86f14:a:b.py:L12"),
+        ("code", "4b86f14:models.py:L0"),
     ],
 )
 def test_source_bad_refs(kind: str, ref: str) -> None:
@@ -141,14 +148,67 @@ def test_source_bad_refs(kind: str, ref: str) -> None:
         Source.model_validate({"kind": kind, "ref": ref})
 
 
-def test_source_reversed_range_rejected() -> None:
+@pytest.mark.parametrize(
+    ("kind", "ref"), [("transcript", "abc:L30-12"), ("code", "4b86f14:models.py:L30-12")]
+)
+def test_source_reversed_range_rejected(kind: str, ref: str) -> None:
     with pytest.raises(ValidationError, match="reversed"):
-        Source.model_validate({"kind": "transcript", "ref": "abc:L30-12"})
+        Source.model_validate({"kind": kind, "ref": ref})
+
+
+def fake_line_count(sha: str, path: str) -> int | None:
+    return 20 if path == "models.py" else None
+
+
+@pytest.mark.parametrize(
+    ("ref", "msg"),
+    [
+        ("4b86f14:other.py:L1", "does not exist"),
+        ("4b86f14:models.py:L21", "only 20 lines"),
+        ("4b86f14:models.py:L5-21", "only 20 lines"),
+    ],
+)
+def test_code_ref_checked_against_context(ref: str, msg: str) -> None:
+    context = {"line_count": fake_line_count}
+    with pytest.raises(ValidationError, match=msg):
+        Source.model_validate({"kind": "code", "ref": ref}, context=context)
+
+
+def test_code_ref_last_line_accepted() -> None:
+    ref = "4b86f14:models.py:L5-20"
+    Source.model_validate({"kind": "code", "ref": ref}, context={"line_count": fake_line_count})
 
 
 def test_source_unknown_kind_rejected() -> None:
     with pytest.raises(ValidationError, match="kind"):
         Source.model_validate({"kind": "bogus", "ref": "x"})
+
+
+@pytest.mark.parametrize(
+    "ref", ["https://code.claude.com/docs/en/hooks#hook-input", "http://example.com/a/b#2-3"]
+)
+def test_doc_ref_with_section_accepted(ref: str) -> None:
+    Source.model_validate({"kind": "doc", "ref": ref, "accessed": "2026-12-17"})
+
+
+@pytest.mark.parametrize(
+    "ref", ["https://code.claude.com/docs/en/hooks", "https://x.com/a#", "hooks#hook-input"]
+)
+def test_doc_ref_without_section_rejected(ref: str) -> None:
+    with pytest.raises(ValidationError, match="not a valid"):
+        Source.model_validate({"kind": "doc", "ref": ref, "accessed": "2026-12-17"})
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        {"kind": "doc", "ref": "https://x.com/a#b"},
+        {"kind": "commit", "ref": "4b86f14", "accessed": "2026-12-17"},
+    ],
+)
+def test_accessed_only_on_doc(source: dict[str, str]) -> None:
+    with pytest.raises(ValidationError, match="accessed is required"):
+        Source.model_validate(source)
 
 
 CONCEPT_GOOD: dict[str, Any] = {
@@ -166,7 +226,6 @@ CONCEPT_GOOD: dict[str, Any] = {
     },
     "session_ids": ["abc-123"],
     "sources": [{"kind": "transcript", "ref": "abc-123:L40-48"}],
-    "alternatives": [],
     "misconception": "Thought `.*` needed a match, so empty blocks would fail.",
     "tags": ["regex"],
     "updates": None,
@@ -197,7 +256,7 @@ def test_concept_round_trips() -> None:
         ({"category": "  "}, ("category",)),
         ({"part": "misc"}, ("part",)),
         ({"sources": []}, ("sources",)),
-        ({"session_ids": []}, ("session_ids",)),
+        ({"session_ids": []}, ()),  # a transcript source needs its session
         ({"explanation": "x" * 601}, ("explanation",)),
         ({"updates": "../secrets"}, ("updates",)),
         ({"updates": "Lazy-Regex"}, ("updates",)),
@@ -243,10 +302,6 @@ def test_rubric_importance_is_exposure_times_severity(
             },
         ),
         ({"misconception": None}, set()),
-        (
-            {"alternatives": [{"name": "greedy", "summary": "runs to the last tag"}]},
-            {"corrected", "alternative"},
-        ),
         ({"session_ids": ["abc-123", "def-456"]}, {"corrected", "recurred"}),
     ],
 )
@@ -255,6 +310,12 @@ def test_concept_signals(patch: dict[str, Any], signals: set[str]) -> None:
 
 
 MARKERS = {"markers": {"abc-123": {40, 48}}}
+
+
+def test_concept_code_only_needs_no_session() -> None:
+    code = [{"kind": "code", "ref": "4b86f14:learning_curve/models.py:L12"}]
+    concept = Concept.model_validate({**CONCEPT_GOOD, "session_ids": [], "sources": code})
+    assert concept.session_ids == []
 
 
 def test_concept_rejects_ref_from_another_session() -> None:

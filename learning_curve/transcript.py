@@ -1,10 +1,14 @@
 """Digest of a Claude Code transcript: the conversation text, keyed by raw line for citations."""
 
+import argparse
 import json
 import re
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
+
+from learning_curve.errors import fail
 
 _NOISE_PREFIXES = ("<command-name>", "<local-command")  # harness wrappers, not typed by anyone
 _MAX_ENTRY = 8000  # guards against pasted logs; no real entry has exceeded 7,500 chars
@@ -66,10 +70,17 @@ def markers(text: str) -> set[int]:
     return {int(n) for n in _MARKER.findall(text)}
 
 
-def main(argv: list[str]) -> None:
-    """Print the digest of the transcript file `argv[0]`."""
-    print(digest(Path(argv[0])))
+def main(argv: Sequence[str]) -> int:
+    """Print the digest of a transcript file; 1 with JSON errors if unreadable."""
+    parser = argparse.ArgumentParser(description="Print a transcript's digest.")
+    parser.add_argument("file", type=Path, help="transcript JSONL")
+    args = parser.parse_args(argv)
+    try:
+        print(digest(args.file))
+    except (OSError, UnicodeDecodeError) as e:
+        return fail([{"type": "io_error", "loc": [str(args.file)], "msg": str(e)}])
+    return 0
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

@@ -25,15 +25,6 @@ def test_render_concept() -> None:
     assert 'session_ids: ["abc-123"]\n' in out
     assert 'sources: [{"kind": "transcript", "ref": "abc-123:L40-48"}]' in out
     assert "## Misconception" in out
-    assert "## Alternatives" not in out
-
-
-def test_render_concept_lists_alternatives() -> None:
-    payload = {
-        **CONCEPT_GOOD,
-        "alternatives": [{"name": "greedy", "summary": "runs to the last tag"}],
-    }
-    assert "- **greedy**: runs to the last tag" in render_concept(Concept.model_validate(payload))
 
 
 def test_write_concept_creates_note(tmp_path: Path) -> None:
@@ -61,12 +52,39 @@ def test_read_front_round_trips() -> None:
     assert read_front(render_concept(concept)) == expected
 
 
+@pytest.mark.parametrize("note", ["# Title\n", "---\ntitle: x\n"])
+def test_read_front_rejects_note_without_front_matter(note: str) -> None:
+    with pytest.raises(ValueError, match="no front matter"):
+        read_front(note)
+
+
+def test_doc_source_round_trips_without_nulls() -> None:
+    doc = {"kind": "doc", "ref": "https://x.com/a#b", "accessed": "2026-12-17"}
+    concept = Concept.model_validate({**CONCEPT_GOOD, "sources": [*CONCEPT_GOOD["sources"], doc]})
+    text = render_concept(concept)
+    assert "null" not in text  # a transcript source keeps its old frontmatter shape
+    assert read_front(text)[1] == concept.sources
+
+
 def test_write_concept_update_merges_sessions_and_sources(tmp_path: Path) -> None:
     path = write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
     assert write_concept(Concept.model_validate(AGAIN), tmp_path) == path
     sessions, sources, _, _, _ = read_front(path.read_text(encoding="utf-8"))
     assert sessions == ["abc-123", "def-456"]
     assert [s.ref for s in sources] == ["abc-123:L40-48", "def-456:L7"]
+
+
+def test_write_concept_update_replaces_code_sources_only(tmp_path: Path) -> None:
+    transcript = CONCEPT_GOOD["sources"][0]
+    old, new = ({"kind": "code", "ref": f"{sha}:a.py:L1"} for sha in ("abc1234", "def5678"))
+    path = write_concept(
+        Concept.model_validate({**CONCEPT_GOOD, "sources": [transcript, old]}), tmp_path
+    )
+    write_concept(Concept.model_validate(AGAIN), tmp_path)  # brings no code: keeps the old ref
+    assert old["ref"] in path.read_text()
+    write_concept(Concept.model_validate({**AGAIN, "sources": [new]}), tmp_path)
+    sources = read_front(path.read_text(encoding="utf-8"))[1]
+    assert [s.ref for s in sources] == ["abc-123:L40-48", "def-456:L7", "def5678:a.py:L1"]
 
 
 def test_write_concept_update_needs_existing_note(tmp_path: Path) -> None:
@@ -76,10 +94,23 @@ def test_write_concept_update_needs_existing_note(tmp_path: Path) -> None:
 
 
 def test_write_concept_update_keeps_misconception(tmp_path: Path) -> None:
-    write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
-    concept = Concept.model_validate({**AGAIN, "misconception": None})
-    with pytest.raises(ValueError, match="Misconception"):
-        write_concept(concept, tmp_path)
+    path = write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
+    write_concept(Concept.model_validate({**AGAIN, "misconception": None}), tmp_path)
+    assert f"## Misconception\n\n{CONCEPT_GOOD['misconception']}\n" in path.read_text()
+
+
+def test_write_concept_update_replaces_misconception(tmp_path: Path) -> None:
+    path = write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
+    write_concept(Concept.model_validate({**AGAIN, "misconception": "A new one."}), tmp_path)
+    text = path.read_text()
+    assert "A new one." in text and CONCEPT_GOOD["misconception"] not in text
+
+
+def test_write_concept_update_ignores_heading_in_code_block(tmp_path: Path) -> None:
+    fenced = {"explanation": "A note shows:\n```\n## Misconception\n```", "misconception": None}
+    path = write_concept(Concept.model_validate({**CONCEPT_GOOD, **fenced}), tmp_path)
+    write_concept(Concept.model_validate({**AGAIN, **fenced}), tmp_path)
+    assert path.read_text().count("## Misconception") == 1  # only the one in the code block
 
 
 def test_write_concept_update_keeps_category(tmp_path: Path) -> None:

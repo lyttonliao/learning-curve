@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from learning_curve.concept import read_front
+from learning_curve.errors import fail
 from learning_curve.models import PARTS
 
 _COURSE_DIR = ".course"
@@ -36,10 +37,23 @@ def init(root: Path, level: str | None = None) -> None:
 
 
 def _picks(course: Path) -> dict[str, set[str]]:
-    """Return the reader's explicit picks, which beat the level default; no file, no picks."""
+    """Return the reader's explicit picks, which beat the level default; no file, no picks.
+
+    Raises:
+        ValueError: selection.json is not `{"checked": [slugs], "unchecked": [slugs]}`.
+    """
     path = course / "selection.json"
-    data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-    return {key: set(data.get(key, [])) for key in ("checked", "unchecked")}
+    hint = f"{path} is malformed; fix it, or delete it to drop every pick"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    except ValueError as e:  # JSONDecodeError and UnicodeDecodeError
+        raise ValueError(f"{hint}: {e}") from e
+    if not isinstance(data, dict):
+        raise ValueError(hint)
+    picks = {key: data.get(key, []) for key in ("checked", "unchecked")}
+    if not all(isinstance(v, list) and all(isinstance(s, str) for s in v) for v in picks.values()):
+        raise ValueError(hint)
+    return {key: set(slugs) for key, slugs in picks.items()}
 
 
 def outline(root: Path) -> list[tuple[str, str, str, bool]]:
@@ -61,7 +75,8 @@ def outline(root: Path) -> list[tuple[str, str, str, bool]]:
         user = json.loads(config.read_text(encoding="utf-8"))["level"]
     except (ValueError, KeyError, TypeError):  # bad JSON, no key, non-object top level
         user = -1  # not None: keeps `user` an int for the level comparison below
-    if user not in range(len(LEVELS)):
+    # type check: True and 1.0 compare equal to 1, so `in range` alone accepts them
+    if type(user) is not int or user not in range(len(LEVELS)):
         raise ValueError(f"{config} has no valid level; {hint}")
     rows = []
     picks = _picks(root / _COURSE_DIR)
@@ -161,7 +176,8 @@ def pending(root: Path) -> list[str]:
         OSError, ValueError: a queued session's start time cannot be read (see `_started_at`).
     """
     ids = [e["session_id"] for e in _read_queue(_queue_path(root / _COURSE_DIR))]
-    return sorted(ids, key=lambda sid: _started_at(root, sid))
+    # dedupe in queue order: two hooks racing past session_end's queued check append an id twice
+    return sorted(dict.fromkeys(ids), key=lambda sid: _started_at(root, sid))
 
 
 def done(root: Path, ids: Sequence[str]) -> None:
@@ -198,11 +214,11 @@ def session_end(payload: dict[str, str]) -> None:
         f.write(("\n" if torn else "") + json.dumps(entry) + "\n")
 
 
-def main(argv: Sequence[str]) -> None:
+def main(argv: Sequence[str]) -> int:
     """Run one subcommand: `init`, `session-end`, `queue`, `done`, `list`, `check` or `uncheck`.
 
-    `session-end` never raises, so a broken hook cannot disturb session exit. Other failures
-    raise and set the exit code.
+    `session-end` always returns 0, so a broken hook cannot disturb session exit. Other
+    failures return 1 with JSON errors.
     """
     parser = argparse.ArgumentParser(description="Manage the .course/ session queue.")
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="project root")
@@ -225,7 +241,18 @@ def main(argv: Sequence[str]) -> None:
                 f"{stamp} learning-curve: session-end failed: {type(e).__name__}: {e}",
                 file=sys.stderr,
             )
-        return
+        return 0
+    try:
+        run(args)
+    except OSError as e:
+        return fail([{"type": "io_error", "loc": [], "msg": str(e)}])
+    except ValueError as e:
+        return fail([{"type": "value_error", "loc": [], "msg": str(e)}])
+    return 0
+
+
+def run(args: argparse.Namespace) -> None:
+    """Run every subcommand but `session-end`; failures raise for `main` to report."""
     if args.command == "init":
         init(args.root, args.level)
     elif args.command == "queue":
@@ -243,4 +270,4 @@ def main(argv: Sequence[str]) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

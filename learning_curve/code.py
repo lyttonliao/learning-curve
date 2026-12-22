@@ -1,0 +1,239 @@
+"""Digest of a repo at one commit: the file tree, then line-numbered files the model picks."""
+
+import argparse
+import re
+import subprocess
+import sys
+from collections.abc import Sequence
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+from pydantic import ValidationError
+
+from learning_curve.concept import read_front
+from learning_curve.errors import fail
+from learning_curve.models import Source
+
+
+def blob_lines(root: Path, sha: str, path: str) -> list[bytes] | None:
+    """Return the lines of `path` at commit `sha` in `root`, or None if no such file.
+
+    The single source of line numbers for both the digest and the code-ref check.
+    """
+    # cat-file blob, not show: show prints a directory listing for a tree and exits 0
+    blob = subprocess.run(
+        ["git", "-C", str(root), "cat-file", "blob", f"{sha}:{path}"],
+        capture_output=True,
+        check=False,
+    )
+    return blob.stdout.splitlines() if blob.returncode == 0 else None
+
+
+def diff_since(root: Path, sha: str, path: str) -> str:
+    """Return the diff of `path` from commit `sha` to HEAD, empty if it did not change.
+
+    Follows a rename, so a moved file does not read as a deleted one.
+    """
+
+    def diff(*args: str) -> str:
+        out = subprocess.run(
+            ["git", "-C", str(root), "diff", "--no-ext-diff", "--no-color", "--find-renames"]
+            + [*args],
+            capture_output=True,
+            check=True,
+        )
+        return out.stdout.decode(errors="replace")
+
+    # git pairs a rename only when it sees both paths, so look for the new one in the whole tree
+    renames = diff("--name-status", "--diff-filter=R", "-z", sha, "HEAD").split("\0")
+    moved = dict(zip(renames[1::3], renames[2::3], strict=False))  # status, old, new, repeated
+    paths = [path, moved[path]] if path in moved else [path]
+    # top: refs are relative to the repo root; literal: `[id].tsx` is a name, not a glob
+    return diff(sha, "HEAD", "--", *(f":(top,literal){p}" for p in paths))
+
+
+def repo_error(root: Path) -> str | None:
+    """Return why code refs cannot be checked in `root` (no git, not a repo), or None."""
+    try:
+        check = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--git-dir"], capture_output=True, check=False
+        )
+    except FileNotFoundError:
+        return "git not found; code refs are checked against git history"
+    return None if check.returncode == 0 else f"{root} is not a git repository"
+
+
+def code_context(root: Path) -> dict[str, Any]:
+    """Build the validation context that checks code refs against `root`'s git history.
+
+    Checks the repo on the first code ref, not up front, so a payload with none needs no git.
+    """
+    repo = cache(lambda: repo_error(root))
+
+    def line_count(sha: str, path: str) -> int | None:
+        if error := repo():
+            raise ValueError(error)  # ValueError, so Pydantic reports it as a JSON error
+        lines = blob_lines(root, sha, path)
+        return None if lines is None else len(lines)
+
+    return {"line_count": line_count}
+
+
+_MAX_CHARS = 100_000  # one model read; past it the model asks for fewer files
+
+
+def tree(root: Path, sha: str) -> str:
+    """Return every path tracked at commit `sha`, one per line."""
+    return subprocess.run(
+        ["git", "-C", str(root), "ls-tree", "-r", "--name-only", sha],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+
+
+def files(root: Path, sha: str, paths: Sequence[str]) -> str:
+    """Return each file at `sha` under a `<sha>:<path>` header, its lines as `L<n> <text>`.
+
+    Header plus line number is the code ref, so every line is citable.
+
+    Raises:
+        ValueError: a path with no file or a binary file at `sha` or output past `_MAX_CHARS`.
+    """
+    out = []
+    for path in paths:
+        lines = blob_lines(root, sha, path)
+        if lines is None:
+            raise ValueError(f"{path} does not exist at {sha}")
+        if any(b"\0" in line for line in lines):  # git's own binary heuristic
+            raise ValueError(f"{path} is binary at {sha}")
+        numbered = (f"L{n} {line.decode(errors='replace')}" for n, line in enumerate(lines, 1))
+        out.append("\n".join([f"{sha}:{path}", *numbered]))
+    text = "\n\n".join(out)
+    if len(text) > _MAX_CHARS:
+        raise ValueError(f"{len(text):,} chars is over {_MAX_CHARS:,}; ask for fewer files")
+    return text
+
+
+# Every token ending in `:L<n>` is a candidate, except a full transcript ref (UUID session id),
+# so Source rejects any malformed code ref loudly. Guessing what a malformed ref looks like
+# failed: zsh `$SHA:<path>` can eat the `:`, uppercase the SHA (`:u`) or replace it (`:h`, `:e`).
+# A whole backtick span may hold a path with spaces; outside backticks, whitespace ends a token.
+_REF_CANDIDATE = re.compile(r"`([^`\n]*:L\d+(?:-\d*)?)`|([^\s`()\[\]\"']*:L\d+(?:-\d*)?)")
+_TRANSCRIPT_REF = re.compile(
+    r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:L\d+(?:-\d+)?"
+)
+
+
+def refs(root: Path, text: str) -> list[str]:
+    """Return one error message per code ref in `text` that fails the `Source` check."""
+    context = code_context(root)
+    errors = []
+    for match in _REF_CANDIDATE.finditer(text):
+        ref = match[1] or match[2]
+        if _TRANSCRIPT_REF.fullmatch(ref):
+            continue
+        try:
+            Source.model_validate({"kind": "code", "ref": ref}, context=context)
+        except ValidationError as e:
+            errors.append(e.errors()[0]["msg"])
+    return errors
+
+
+def drift(root: Path, note: Path) -> str:
+    """Return `note`'s path, then each cited file that changed since: its refs and its diff.
+
+    Empty if none changed.
+
+    Raises:
+        OSError: the note cannot be read.
+        ValueError: the note has bad front matter, or a code ref that does not resolve.
+    """
+    sources = read_front(note.read_text(encoding="utf-8"))[1]
+    context = code_context(root)
+    cited: dict[tuple[str, str], list[str]] = {}  # one diff per file, however many refs
+    for source in sources:
+        if source.kind == "code":
+            # read_front checks only the format; a commit last to a rebase would crash the diff
+            Source.model_validate(source.model_dump(), context=context)
+            sha, path, _ = source.ref.split(":")
+            cited.setdefault((sha, path), []).append(source.ref)
+    changed = [
+        "\n".join([*file_refs, diff])
+        for (sha, path), file_refs in cited.items()
+        if (diff := diff_since(root, sha, path))
+    ]
+    return "\n".join([f"# {note}", *changed]) if changed else ""
+
+
+def main(argv: Sequence[str]) -> int:
+    """Print the file tree or line-numbered files of `--root` at `--rev`.
+
+    Returns 1 with JSON errors for a bad rev or path, the error shape every CLI here prints.
+    """
+    parser = argparse.ArgumentParser(description="Digest a repo at one commit.")
+    parser.add_argument("--root", type=Path, default=Path.cwd(), help="repo root")
+    parser.add_argument("--rev", default="HEAD", help="commit to read; shown as its short SHA")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("tree", help="list every tracked path")
+    sub.add_parser("files", help="print files line-numbered").add_argument("paths", nargs="+")
+    sub.add_parser("refs", help="check code refs in Markdown files").add_argument(
+        "files", nargs="+", type=Path
+    )
+    sub.add_parser("drift", help="show what changed in the code each note cites").add_argument(
+        "notes", nargs="+", type=Path
+    )
+    args = parser.parse_args(argv)
+    if error := repo_error(args.root):
+        return fail([{"type": "value_error", "loc": ["--root"], "msg": error}])
+
+    if args.command == "refs":
+        errors = []
+        for file in args.files:
+            try:
+                text = file.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError) as e:
+                errors.append({"type": "value_error", "loc": [str(file)], "msg": str(e)})
+                continue
+            errors += [
+                {"type": "value_error", "loc": [str(file)], "msg": msg}
+                for msg in refs(args.root, text)
+            ]
+        return fail(errors) if errors else 0
+
+    if args.command == "drift":
+        errors, reports = [], []
+        for note in args.notes:
+            try:
+                reports.append(drift(args.root, note))
+            except (OSError, ValueError) as e:
+                errors.append({"type": "value_error", "loc": [str(note)], "msg": str(e)})
+        if errors:
+            return fail(errors)
+        print("\n".join(report for report in reports if report), end="")
+        return 0
+
+    # resolve once, so every header cites the same commit even if HEAD moves mid-run
+    rev = subprocess.run(
+        ["git", "-C", str(args.root), "rev-parse", "--short", f"{args.rev}^{{commit}}"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if rev.returncode != 0:
+        return fail([{"type": "value_error", "loc": ["--rev"], "msg": rev.stderr.strip()}])
+    sha = rev.stdout.strip()
+
+    if args.command == "tree":
+        print(tree(args.root, sha), end="")
+        return 0
+    try:
+        print(files(args.root, sha, args.paths))
+    except ValueError as e:
+        return fail([{"type": "value_error", "loc": ["paths"], "msg": str(e)}])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

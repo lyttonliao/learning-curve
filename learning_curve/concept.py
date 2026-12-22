@@ -18,7 +18,7 @@ def render_concept(concept: Concept) -> str:
         f"importance: {concept.rubric.importance}",
         f"rubric: {json.dumps(concept.rubric.model_dump(), ensure_ascii=False)}",
         f"session_ids: [{', '.join(yaml_str(s) for s in concept.session_ids)}]",
-        f"sources: {json.dumps([s.model_dump() for s in concept.sources])}",
+        f"sources: {json.dumps([s.model_dump(mode='json') for s in concept.sources])}",
         f"tags: [{', '.join(yaml_str(t) for t in concept.tags)}]",
         "---",
     ]
@@ -36,17 +36,17 @@ def render_concept(concept: Concept) -> str:
     ]
     if concept.misconception:
         body += ["## Misconception", "", concept.misconception, ""]
-    if concept.alternatives:
-        options = [f"- **{o.name}**: {o.summary}" for o in concept.alternatives]
-        body += ["## Alternatives", "", *options, ""]
     return "\n".join([*front, "", *body])
 
 
 def read_front(note: str) -> tuple[list[str], list[Source], str, str, Rubric]:
     """Return `session_ids`, `sources`, `category`, `part`, and `rubric` from
-    a note rendered by `render_concept`. Raises `ValueError` if a front-matter key is missing,
-    `ValidationError` if the rubric lacks `level`."""
-    lines = note.split("---\n")[1].splitlines()
+    a note rendered by `render_concept`. Raises `ValueError` if the note has no front matter or
+    a front-matter key is missing, `ValidationError` if the rubric lacks `level`."""
+    parts = note.split("---\n")
+    if len(parts) < 3:  # opening and closing `---`
+        raise ValueError("note has no front matter between `---` lines")
+    lines = parts[1].splitlines()
     # every value was written as JSON by render_concept, so json.loads parses it; no YAML parser
     front = {key: value for key, _, value in (line.partition(": ") for line in lines)}
     missing = {"session_ids", "sources", "rubric", "category", "part"} - front.keys()
@@ -63,14 +63,32 @@ def read_front(note: str) -> tuple[list[str], list[Source], str, str, Rubric]:
     )
 
 
+def _section(note: str, heading: str) -> str | None:
+    """Return the text under `heading` in `note`, or None; headings in code blocks don't count."""
+    body: list[str] | None = None
+    fenced = False
+    for line in note.splitlines():
+        if line.startswith("```"):
+            fenced = not fenced
+        elif not fenced and line.startswith("## "):
+            if body is not None:
+                break
+            body = [] if line == heading else None
+            continue
+        if body is not None:
+            body.append(line)
+    if body is None:
+        return None
+    return "\n".join(body).strip() or None
+
+
 def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
     """Return the path and text `write_concept` would write; writes nothing.
 
     Raises:
         FileExistsError: a new concept's slug is taken.
         FileNotFoundError: `updates` names no note.
-        ValueError: the update would drop the note's misconception or alternatives, or change
-            its category or part.
+        ValueError: the update would change the note's category or part.
     """
     directory = root / "docs" / "concepts"
     if concept.updates is None:
@@ -88,14 +106,13 @@ def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
         if new != stored:
             msg = f"update to {concept.updates!r} would move its {field} {stored!r} to "
             raise ValueError(f"{msg}{new!r}; reuse {stored!r}")
-    for section, kept in (
-        ("## Misconception", concept.misconception),
-        ("## Alternatives", concept.alternatives),
-    ):
-        if f"\n{section}\n" in old and not kept:
-            raise ValueError(f"update to {concept.updates!r} would drop its {section[3:]}")
+    if any(s.kind == "code" for s in concept.sources):
+        # a code ref shows the code as it is now; a kept old one would report drift forever
+        sources = [s for s in sources if s.kind != "code"]
     merged = concept.model_copy(
         update={
+            # a misconception is evidence of a gap; an update that omits it keeps the old one
+            "misconception": concept.misconception or _section(old, "## Misconception"),
             # list, not set: keeps citation order, old refs first
             "session_ids": [*sessions, *(s for s in concept.session_ids if s not in sessions)],
             "sources": [*sources, *(s for s in concept.sources if s not in sources)],
@@ -107,9 +124,10 @@ def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
 def write_concept(concept: Concept, root: Path) -> Path:
     """Write `concept` to `<root>/docs/concepts/<slug>.md` and return the path.
 
-    A new concept never overwrites a note. A concept with `updates` rewrites the note, keeping
-    its `session_ids` and `sources`. Every other field, rubric included, comes from the new
-    concept. Raises as `plan_concept` does.
+    A new concept never overwrites a note. A concept with `updates` rewrites the note, keeping its
+    `session_ids`, its `sources` (old code refs only if the update brings none) and its
+    misconception unless the update brings one. Every other field, rubric included, comes from
+    the new concept. Raises as `plan_concept` does.
     """
     path, text = plan_concept(concept, root)
     path.parent.mkdir(parents=True, exist_ok=True)

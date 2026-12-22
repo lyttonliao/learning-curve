@@ -1,7 +1,9 @@
 import json
 from pathlib import Path
 
-from learning_curve.transcript import _clip, _text, digest, markers
+import pytest
+
+from learning_curve.transcript import _clip, _text, digest, main, markers
 
 
 def test_text_string_passes_through() -> None:
@@ -107,3 +109,8 @@ def test_digest_every_entry_type(tmp_path: Path) -> None:
 def test_markers_ignores_line_inside_an_entry() -> None:
     text = "L2 user: why?\nL3 is not an entry\n\nL5 assistant: because"
     assert markers(text) == {2, 5}
+
+
+def test_main_reports_missing_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main([str(tmp_path / "gone.jsonl")]) == 1
+    assert '"type": "io_error"' in capsys.readouterr().out
