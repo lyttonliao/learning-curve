@@ -27,7 +27,7 @@ New refs cite `HEAD`, so uncommitted edits cannot be cited. Run `git status --po
 
 ## 3. Judge each note
 
-For each stale note, read the note and its diff, then run `code files <path>` for the file at `HEAD` (the new path if it moved), so the new line numbers come from the digest. Rule one verdict:
+For each stale note, read the note and its diff, then run `code files <path>` for the file at `HEAD` (the new path if it moved), so the new line numbers come from the digest. Find each cited block there by its content (the function, class or test name and its body), never by shifting the old line numbers: an edit above it moves it by an amount you cannot see in the diff. Rule one verdict:
 
 - **Unchanged:** the code the note teaches is still there and still works the way the note says; it moved, was renamed, or the edits are elsewhere in the file. Example: `blob_lines` gained a docstring and shifted 3 lines down.
 - **Changed:** the code is there but the lesson no longer reads true: the tradeoff, the mechanism or the reason differs. Example: a check that failed on the first error now collects every error.
@@ -42,6 +42,7 @@ For every unchanged or changed note, stage a concept with `updates: <slug>`. All
 - Copy `title`, `kind`, `category`, `part`, `rubric` and `tags` from the note's front matter, and `explanation` and `why_it_came_up` from its sections.
 - **Sources:** list every code location the lesson still needs, at `HEAD`, as `{"kind": "code", "ref": "<sha>:<path>:L<n>-<m>"}` from the `code files` header and markers. They replace all of the note's old code refs (ADR 0100): a location you leave out is lost. Transcript, commit and doc sources stay without being listed.
 - `session_ids` is `[]`; the note's sessions are kept. Omit `misconception`; the note's is kept.
+- **Unchanged:** keep `explanation` and `why_it_came_up` verbatim, except an identifier the code renamed: update its name, and nothing else.
 - **Changed only:** in `explanation` and `why_it_came_up`, edit only the sentences the change made false; keep every other sentence verbatim. Regrade a rubric dimension only if the change moves it (state why in its reason).
 
 A gone note gets no payload. Never delete a note.
@@ -50,7 +51,7 @@ Run `notes --check <file>` without `--session`. On errors, fix the payload from 
 
 ## 5. Review with the user
 
-Show one row per stale note: slug, verdict, and one line on what changed in the code. For a changed note, also show the old and new `explanation`. For a gone note, say what you searched for. The user can overrule a verdict, edit a rewrite or drop a note from the payload; rerun `notes --check` after every change. Write nothing before the user is done.
+Show one row per stale note: slug, verdict, and one line on what changed in the code. Under it, list each new code ref with the first line it cites, so a ref that lands on the wrong function shows. For a changed note, also show the old and new `explanation`. For a gone note, say what you searched for. The user can overrule a verdict, edit a rewrite or drop a note from the payload; rerun `notes --check` after every change. Write nothing before the user is done.
 
 ## 6. Write
 
