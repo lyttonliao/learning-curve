@@ -116,6 +116,29 @@ def files(root: Path, sha: str, paths: Sequence[str]) -> str:
     return text
 
 
+def history(root: Path, sha: str, paths: Sequence[str]) -> str:
+    """Return the message of every commit up to `sha` that touched `paths`, newest first.
+
+    Each commit is `<sha> <date> <subject>`, then its body: the reason lives in bodies.
+
+    Raises:
+        ValueError: no commit touches `paths`, or output past `_MAX_CHARS`.
+    """
+    text = subprocess.run(
+        ["git", "-C", str(root), "log", "--format=%h %as %s%n%b", sha, "--"]
+        + [f":(top,literal){p}" for p in paths],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    if not text:
+        raise ValueError(f"no commit up to {sha} touches {','.join(paths)}")
+    # shortcut: rejects past the cap; ADR 0102's signal filter replaces this next commit
+    if len(text) > _MAX_CHARS:
+        raise ValueError(f"{len(text):,} chars is over {_MAX_CHARS:,}; ask for fewer paths")
+    return text
+
+
 # Every token ending in `:L<n>` is a candidate, except a full transcript ref (UUID session id),
 # so Source rejects any malformed code ref loudly. Guessing what a malformed ref looks like
 # failed: zsh `$SHA:<path>` can eat the `:`, uppercase the SHA (`:u`) or replace it (`:h`, `:e`).
@@ -184,6 +207,9 @@ def main(argv: Sequence[str]) -> int:
     sub.add_parser("drift", help="show what changed in the code each note cites").add_argument(
         "notes", nargs="+", type=Path
     )
+    sub.add_parser("history", help="print messages of commits that touch paths").add_argument(
+        "paths", nargs="+"
+    )
     args = parser.parse_args(argv)
     if error := repo_error(args.root):
         return fail([{"type": "value_error", "loc": ["--root"], "msg": error}])
@@ -225,13 +251,22 @@ def main(argv: Sequence[str]) -> int:
         return fail([{"type": "value_error", "loc": ["--rev"], "msg": rev.stderr.strip()}])
     sha = rev.stdout.strip()
 
+    if args.command == "history":
+        try:
+            print(history(args.root, sha, args.paths), end="")
+        except ValueError as e:
+            return fail([{"type": "value_error", "loc": ["paths"], "msg": str(e)}])
+        return 0
+
     if args.command == "tree":
         print(tree(args.root, sha), end="")
         return 0
+
     try:
         print(files(args.root, sha, args.paths))
     except ValueError as e:
         return fail([{"type": "value_error", "loc": ["paths"], "msg": str(e)}])
+
     return 0
 
 
