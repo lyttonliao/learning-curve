@@ -2,7 +2,7 @@
 number: 102
 title: "Holistic mode reads all commit messages by area, diffs on demand"
 date: 2026-12-22
-status: "accepted"
+status: "superseded-by-0103"
 source: {kind: "commit", ref: "4a02c0d"}
 ---
 
