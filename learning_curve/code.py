@@ -116,27 +116,37 @@ def files(root: Path, sha: str, paths: Sequence[str]) -> str:
     return text
 
 
-def history(root: Path, sha: str, paths: Sequence[str]) -> str:
-    """Return the message of every commit up to `sha` that touched `paths`, newest first.
+def history(root: Path, sha: str, paths: Sequence[str], page: int = 1) -> str:
+    """Return page `page` of the messages of every commit up to `sha` that touched `paths`.
 
-    Each commit is `<sha> <date> <subject>`, then its body: the reason lives in bodies.
+    Newest first; each commit is `<sha> <date> <subject>`, then its body: the reasons live in
+    bodies. Pages split at commit boundaries under `_MAX_CHARS`, so no commit is cut or dropped.
 
     Raises:
-        ValueError: no commit touches `paths`, or output past `_MAX_CHARS`.
+        ValueError: no commit touches `paths`, or `page` is past the last page.
     """
-    text = subprocess.run(
-        ["git", "-C", str(root), "log", "--format=%h %as %s%n%b", sha, "--"]
+    log = subprocess.run(
+        ["git", "-C", str(root), "log", "-z", "--format=%h %as %s%n%b", sha, "--"]
         + [f":(top,literal){p}" for p in paths],
         capture_output=True,
         text=True,
         check=True,
     ).stdout
-    if not text:
-        raise ValueError(f"no commit up to {sha} touches {','.join(paths)}")
-    # shortcut: rejects past the cap; ADR 0102's signal filter replaces this next commit
-    if len(text) > _MAX_CHARS:
-        raise ValueError(f"{len(text):,} chars is over {_MAX_CHARS:,}; ask for fewer paths")
-    return text
+    commits = [commit for commit in log.split("\0") if commit]
+    if not commits:
+        raise ValueError(f"no commit up to {sha} touches {', '.join(paths)}")
+    pages: list[list[str]] = [[]]
+    size = 0
+    for commit in commits:
+        # a single commit past the cap gets a page to itself rather than being cut
+        if pages[-1] and size + len(commit) > _MAX_CHARS:
+            pages.append([])
+            size = 0
+        pages[-1].append(commit)
+        size += len(commit) + 1
+    if not 1 <= page <= len(pages):
+        raise ValueError(f"page {page} is past the last page, {len(pages)}")
+    return f"page {page} of {len(pages)}\n\n" + "\n".join(pages[page - 1])
 
 
 # Every token ending in `:L<n>` is a candidate, except a full transcript ref (UUID session id),
@@ -236,9 +246,9 @@ def main(argv: Sequence[str]) -> int:
     sub.add_parser("drift", help="show what changed in the code each note cites").add_argument(
         "notes", nargs="+", type=Path
     )
-    sub.add_parser("history", help="print messages of commits that touch paths").add_argument(
-        "paths", nargs="+"
-    )
+    hist = sub.add_parser("history", help="print messages of commits that touch paths")
+    hist.add_argument("paths", nargs="+")
+    hist.add_argument("--page", type=int, default=1, help="page to print; the header says how many")
     args = parser.parse_args(argv)
     if error := repo_error(args.root):
         return fail([{"type": "value_error", "loc": ["--root"], "msg": error}])
@@ -261,7 +271,7 @@ def main(argv: Sequence[str]) -> int:
 
     if args.command == "history":
         try:
-            print(history(args.root, sha, args.paths), end="")
+            print(history(args.root, sha, args.paths, args.page), end="")
         except ValueError as e:
             return fail([{"type": "value_error", "loc": ["paths"], "msg": str(e)}])
         return 0

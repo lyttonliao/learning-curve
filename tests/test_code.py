@@ -233,22 +233,29 @@ def test_history_prints_bodies_of_commits_touching_paths_newest_first(tmp_path: 
     assert "only b" not in text
 
 
-def test_history_rejects_untouched_path_and_past_cap(
+def test_history_pages_at_commit_boundaries(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    sha = commit_file(tmp_path, "a.py", "x\n")
+    sha = commit_file(tmp_path, "a.py", "1\n", "one")
     with pytest.raises(ValueError, match="no commit up to"):
         history(tmp_path, sha, ["nope"])
+    commit_file(tmp_path, "a.py", "2\n", "two")
+    sha = commit_file(tmp_path, "a.py", "3\n", "three")
     monkeypatch.setattr(code, "_MAX_CHARS", 5)
-    with pytest.raises(ValueError, match="ask for fewer paths"):
-        history(tmp_path, sha, ["a.py"])
+    page = history(tmp_path, sha, ["a.py"], 2)
+    assert page.startswith("page 2 of 3\n\n")
+    assert page.endswith(" two\n")
+    with pytest.raises(ValueError, match="past the last page, 3"):
+        history(tmp_path, sha, ["a.py"], 4)
 
 
 def test_main_history_reads_up_to_rev(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     first = commit_file(tmp_path, "a.py", "1\n", "old")
     commit_file(tmp_path, "a.py", "2\n", "new")
-    assert main(["--root", str(tmp_path), "--rev", first, "history", "a.py"]) == 0
-    assert capsys.readouterr().out.split(" ", 2)[2] == "old\n\n"
+    assert main(["--root", str(tmp_path), "--rev", first, "history", "a.py", "--page", "1"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("page 1 of 1\n\n")
+    assert out.endswith(" old\n")
 
 
 def write_note(path: Path, *refs: str) -> str:
