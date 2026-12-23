@@ -31,11 +31,11 @@ The digest reads committed code only, so uncommitted edits are invisible and can
 
 Launch one subagent per area with the `Agent` tool, in parallel. A subagent sees only its prompt and shares the filesystem, so its prompt carries everything it needs: the commit `<sha>`, the area's paths, the entry-point list, the existing notes list from step 2, the reader level (step 8.1), the command form above, and the rules below. Each subagent:
 
-1. Runs `code files <path>...` for its area's files at `--rev <sha>`, grouping calls under 100,000 chars.
-2. Runs `code history --rev <sha> <path>...` for the area, then every page the `page N of M` header names. Where a message hints at a reason, it may read that commit's diff with `git show <sha> -- <path>`.
+1. Runs `code --rev <sha> files <path>...` for its area's files, grouping calls under 100,000 chars. `--rev` goes before the subcommand. It never reads the bodies of `docs/course/` or `docs/concepts/`: openings and notes are outputs of this run, not evidence (only a matched note's front matter, for its `part`).
+2. Runs `code --rev <sha> history <path>...` for the area, then every page the `page N of M` header names (`--page N`). Where a message hints at a reason, it may read that commit's diff with `git show <sha> -- <path>`.
 3. Finds the concepts the code relies on: the techniques it repeats, the libraries and platform features it uses, the reasons its history states. Also concepts no line shows but the code depends on, such as a framework's internals or why one technology over its alternatives; weigh whether an engineer on this repo needs them.
 4. Writes candidate concept notes, following the rules in step 4, as one JSON list to `.course/staged/harvest-<sha>-<area>.json`, then runs `notes --check <file>` without `--session` and fixes the payload until it passes. A note it cannot pass without inventing something is dropped.
-5. Matches each candidate against the existing notes list: a candidate that teaches the same concept as an existing note gets `updates: <slug>`, keeping its `category` and `part`.
+5. Matches each candidate against the existing notes list: a candidate that teaches the same concept as an existing note gets `updates: <slug>`, keeping its `category` and `part`. A concept an existing note already covers is still a candidate, re-cited at `<sha>`, never skipped: the outline is built from candidates, so a skipped concept is a lost topic.
 6. Returns, in at most 15 lines: the staged file, one line per note (title, category, `updates` if any), and any decision a commit states with its alternatives, as a candidate for `/decision`. Subagents never write notes, ADRs or openings.
 
 If a subagent fails or returns nothing, rerun it once; then tell the user which area is missing and go on.
@@ -55,7 +55,7 @@ Follow the concept note rules, rubric and examples in `${CLAUDE_PLUGIN_ROOT}/ski
 ## 5. Aggregate and review notes
 
 1. Read every staged file. Merge candidates from different areas that teach the same concept into one note, joining their sources; keep the clearest explanation. Where two areas mapped one concept to different existing notes, pick the one that teaches it and point `updates` there.
-2. Drop what step 8's footnote rule (3.3) covers, then rank the rest by the rubric. A concept is worth teaching if it is vital to this codebase, whatever its size.
+2. Drop what step 8's footnote rule (3.3) covers, then rank the rest by the rubric. A concept is worth teaching if it is vital to this codebase, whatever its size. Regrade `centrality` across the whole pool and the existing notes of each category: a subagent sees one area, so it cannot apply the rubric's cap on 3s.
 3. Write the merged list to `.course/staged/code-<sha>-concepts.json` and run `notes --check <file>`. On errors, fix the payload from the cited code and rerun. For an `already exists` conflict, set that note's `updates` to the existing slug and rerun.
 4. Review as in `/learning-curve` §5 step 2: one row per category (name, note count, new or existing, two or three example titles). The user can rename, merge or drop categories, or open one to edit or drop single notes. A category that already has notes on disk cannot be renamed or merged away. For each note the user opens, show its cited lines, so they can judge whether the lesson is real or the rationale invented. Rerun `notes --check` after every change. List the subagents' candidate decisions for `/decision`. Write nothing before the user is done.
 
@@ -79,7 +79,7 @@ Research one chapter at a time, just before its openings, not the whole outline 
 
 ## 8. Openings
 
-Teach before quizzing (DESIGN §3 "Openings"): a chapter opens with the why, each section with the concept and how the repo uses it. Write them from the kept notes, the code they cite, the ADRs and the sources from step 7. Run `code files --rev <sha>` for the files a section explains; the subagents' reads are not in your context.
+Teach before quizzing (DESIGN §3 "Openings"): a chapter opens with the why, each section with the concept and how the repo uses it. Write them from the kept notes, the code they cite, the ADRs and the sources from step 7. Run `code --rev <sha> files` for the files a section explains; the subagents' reads are not in your context.
 
 1. **Reader level.** Read `level` from `.course/config.json` (0 beginner, 1 mid, 2 senior, 3 staff+; missing means 1). Explain only what a reader at that level would not already know; do not explain the language or the stack's basics to a senior.
 2. **Chapter opening**, `docs/course/<chapter>/chapter.md`: the topic and why an engineer working on this repo needs it, what the topic is made of, and the sections in reading order, marking which ones the repo uses.
