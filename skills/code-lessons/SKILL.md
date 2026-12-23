@@ -36,7 +36,7 @@ Launch one subagent per area with the `Agent` tool, in parallel. A subagent sees
 3. Finds the concepts the code relies on: the techniques it repeats, the libraries and platform features it uses, the reasons its history states. Also concepts no line shows but the code depends on, such as a framework's internals or why one technology over its alternatives; weigh whether an engineer on this repo needs them.
 4. Writes candidate concept notes, following the rules in step 4, as one JSON list to `.course/staged/harvest-<sha>-<area>.json`, then runs `notes --check <file>` without `--session` and fixes the payload until it passes. A note it cannot pass without inventing something is dropped.
 5. Matches each candidate against the existing notes list: a candidate that teaches the same concept as an existing note gets `updates: <slug>`, keeping its `category` and `part`. A concept an existing note already covers is still a candidate, re-cited at `<sha>`, never skipped: the outline is built from candidates, so a skipped concept is a lost topic.
-6. Returns, in at most 15 lines: the staged file, one line per note (title, category, `updates` if any), and any decision a commit states with its alternatives, as a candidate for `/decision`. Subagents never write notes, ADRs or openings.
+6. Stages every candidate. Returns only: the staged file's path, whether `notes --check` passed, and any decision a commit states with its alternatives, as a candidate for `/decision`. The notes themselves are read from the staged file in step 5. Subagents never write notes, ADRs or openings.
 
 If a subagent fails or returns nothing, rerun it once; then tell the user which area is missing and go on.
 
