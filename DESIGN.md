@@ -136,7 +136,7 @@ Model grades are checked by blind graders in `evals/`. Numbers per run in `evals
 
 ## 5. Quizzes
 
-- **When:** once enough material builds up. A category is quiz-ready when it holds N notes not yet quizzed at or above an importance threshold (open question 13), counted in code.
+- **When:** once enough material builds up. A category is quiz-ready when it holds N notes not yet quizzed at or above an importance threshold (open question 12), counted in code.
 - **Prompt:** a `SessionStart` hook prints one line, e.g. "5 new notes on *Database transactions*: quiz ready, run /learning-curve". `SessionEnd` cannot show output. `/clear` ends a session; `/compact` does not.
 - **Format:** open-ended: key concepts, tradeoffs, project decisions, "what breaks if we switched to Y", "what would trigger replacing this".
 - **Principle:** if the dev can't answer, they shouldn't continue; tech debt grows where understanding is missing.
@@ -219,7 +219,7 @@ Shipped: `Decision` and `Concept` models, `validate`, `adr` and `notes` CLIs, th
 **1b — Concept harvest** (ADR 0101). Code and its history are read together, by area, never commit by commit. The output is concept notes, pooled and deduplicated, then ranked; the kept notes are grouped into topic chapters.
 
 1. **Evidence.** Code is the default anchor: a note cites the lines that show the concept. Transcripts, commits, ADRs and docs support it. The model also weighs concepts no line shows but the code depends on (a framework's internals, why one technology over its alternatives); such a note cites a non-code anchor (a doc, an ADR, a manifest entry) and is taught as context. A concept the code touches indirectly (a list's `key` prop for reconciliation) cites that code.
-2. **Holistic mode.** The whole codebase at `HEAD` with its git history, for an established codebase or mid-project adoption. Old transcripts only with an option. One subagent per area reads that area's code (`code files`) and its history (`code history`) and stages candidate notes; the main agent pools, merges and ranks them (ADR 0103). History is every commit message at full depth, nothing filtered, paged at commit boundaries under the 100,000-char digest cap; the subagent pulls a diff (`git show <sha> -- <path>`) only where a message hints at a reason.
+2. **Holistic mode.** The whole codebase at `HEAD` with its git history, for an established codebase or mid-project adoption. Old transcripts only with an option. One subagent per area reads that area's code (`code files`) and its history (`code history`) and stages candidate notes; the main agent pools, merges and ranks them (ADR 0103). History is every commit message at full depth, nothing filtered, paged at commit boundaries under the 100,000-char digest cap; the subagent pulls a diff (`git show <sha> -- <path>`) only where a message hints at a reason. Each subagent gets the existing notes' titles and categories and marks a candidate that teaches the same concept as `updates: <slug>`; the main agent merges duplicates across areas and settles two areas pointing one concept at different notes. Process: `skills/code-lessons/SKILL.md`.
 3. **Incremental mode.** The sessions and commits since the last harvest. After each session's batch, the model judges whether that work holds a concept vital to the codebase that no chapter teaches yet; if so, the plugin asks whether to harvest. No fixed count decides it, and a chapter has no minimum size: a short chapter is fine if its concepts are vital. A manual run first says whether enough material exists. Never one session at a time.
 4. **`revisited` links.** A refactor that reverses an earlier decision links on the original ADR.
 5. **Eval.** A holistic run on this repo, compared with the 9 hand-reviewed chapters.
@@ -243,9 +243,8 @@ Shipped: `Decision` and `Concept` models, `validate`, `adr` and `notes` CLIs, th
 6. **HTML site.** What triggers moving from Markdown?
 7. **Important fixes.** What makes a fix or enhancement worth a quiz, and where does it go?
 8. **Draining trigger.** Nothing prompts the user to run the review. Candidate: a `SessionStart` line, "N sessions staged — run /learning-curve".
-9. **Concept merging.** How does the extractor match a new concept to an existing note: title, tags, or the list of note titles?
-10. **Notes per session.** No cap yet. Set one at about twice the highest legitimate count once enough sessions are measured.
-11. **Quiz config.** Question count and pass thresholds per concept, chapter and quiz.
-12. **Review log.** Store each confirm, edit or reject from review (e.g. `.course/reviews.jsonl`) as eval data for the prompts.
-13. **Quiz readiness N.** How many notes at what importance make a category worth a quiz?
-14. **Doc citations.** How much of a general lesson needs a citation, and how is an uncited claim caught?
+9. **Notes per session.** No cap yet. Set one at about twice the highest legitimate count once enough sessions are measured.
+10. **Quiz config.** Question count and pass thresholds per concept, chapter and quiz.
+11. **Review log.** Store each confirm, edit or reject from review (e.g. `.course/reviews.jsonl`) as eval data for the prompts.
+12. **Quiz readiness N.** How many notes at what importance make a category worth a quiz?
+13. **Doc citations.** How much of a general lesson needs a citation, and how is an uncited claim caught?
