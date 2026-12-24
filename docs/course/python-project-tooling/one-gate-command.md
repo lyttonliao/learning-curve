@@ -2,11 +2,38 @@
 
 ## The concept
 
-A gate is the check a change must pass before it counts as done. Making it **one command** matters more than which tools it runs: a developer, a CI job and an AI agent all run the same thing, so "it passed" means the same to each. The mypy docs make the point for type checking: run it the same way everywhere, with a script or an existing test tool, and in CI ([Using mypy with an existing codebase § Run mypy consistently and prevent regressions](https://mypy.readthedocs.io/en/stable/existing_code.html#run-mypy-consistently-and-prevent-regressions)). A gate extends that to every check.
+A developer runs the tests, an agent runs mypy, a reviewer runs nothing, and each calls the change done. "It passed" means something only when everyone ran the same checks.
 
-Order matters. Cheap, fixing steps first: a formatter rewrites code, so the linter after it never reports what formatting would fix. Then the fast static checks. The slowest, the tests, last. `&&` between steps stops at the first failure, so the output is one problem, not five.
+A gate is one command line whose steps are joined by `&&`. The shell runs each step only if the step before it exited 0 ([Bash Reference Manual § Lists of Commands](https://www.gnu.org/software/bash/manual/html_node/Lists.html#Lists)), and the line's exit status is that of the last step it ran. So the line succeeds only if every step did, and it stops at the first failure. On the scratch file from [ruff](ruff.md):
 
-A gate is only as strong as its use. It works when "done" means "the gate passed", for people and for agents.
+```
+$ ruff format r.py && ruff check --output-format concise r.py && mypy --strict r.py && echo "tests ran"; echo "exit $?"
+1 file reformatted
+r.py:1:8: F401 [*] `os` imported but unused
+r.py:5:15: UP045 [*] Use `X | None` for type annotations
+r.py:5:35: B006 Do not use mutable data structures for argument defaults
+Found 3 errors.
+[*] 2 fixable with `--fix` (1 unsafe fix available with `--fix --unsafe-fixes`).
+exit 1
+```
+
+mypy and the tests never started. The output holds one step's problems, and the 1 tells a script or an agent to stop.
+
+**One line: everyone runs the same command.** A developer, a CI job and an agent then mean the same thing by "passed". The mypy docs give that advice for type checking: the same version, the same config, the same files, run in CI ([Using mypy with an existing codebase § Run mypy consistently and prevent regressions](https://mypy.readthedocs.io/en/stable/existing_code.html#run-mypy-consistently-and-prevent-regressions)). A gate extends it to every check.
+
+**Stops at the first failure: order the steps fixing, then fast, then slow.** The formatter goes first, so the linter never reports what it would fix. The fast static checks go next, the tests last, so a typo fails in a fraction of a second, not after the suite. Here, with warm caches: `ruff check` 0.06 s, `mypy` 0.16 s, `pytest` 2.4 s.
+
+**Fixing steps write: a passing gate can leave a diff.** `ruff format` rewrites files on disk and exits 0, so the change to commit includes its rewrite. Where nothing may change the files, such as CI, `ruff format --check` reports instead and fails:
+
+```
+$ ruff format --check r.py; echo "exit $?"
+unformatted: File would be reformatted
+...
+1 file would be reformatted
+exit 1
+```
+
+This repo's gate is the one line in the README that every commit must pass (`6c3f50b:README.md:L56`).
 
 ## In this repo
 
@@ -41,4 +68,5 @@ Every `uv run` uses the locked tool versions (see [`uv` and lock files](uv-and-l
 
 ## Sources
 
-- [Using mypy with an existing codebase § Run mypy consistently and prevent regressions](https://mypy.readthedocs.io/en/stable/existing_code.html#run-mypy-consistently-and-prevent-regressions), accessed 2026-12-18
+- [Bash Reference Manual § Lists of Commands](https://www.gnu.org/software/bash/manual/html_node/Lists.html#Lists), accessed 2026-12-24
+- [Using mypy with an existing codebase § Run mypy consistently and prevent regressions](https://mypy.readthedocs.io/en/stable/existing_code.html#run-mypy-consistently-and-prevent-regressions), accessed 2026-12-24

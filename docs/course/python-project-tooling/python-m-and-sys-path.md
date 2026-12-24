@@ -2,6 +2,8 @@
 
 ## The concept
 
+A command that imports the project works from the repo folder and fails with `ModuleNotFoundError` from any other. Nothing in the code changed; where Python looked for it did.
+
 `import pkg` works only if Python finds `pkg` in one of the folders listed in `sys.path`, the *module search path*. Python builds that list at startup, and its first entry depends on how you started the program ([The initialization of the `sys.path` module search path](https://docs.python.org/3.12/library/sys_path_init.html#sys-path-init)):
 
 - `python pkg/b.py` (a file): the first entry is the folder holding the script, `pkg/`;
@@ -20,14 +22,14 @@ ModuleNotFoundError: No module named 'pkg'
 
 Run as a file, Python looks for `pkg` inside `pkg/` and misses it. Run with `-m`, it looks in the current folder, which holds `pkg/`. `-m` itself means: "search `sys.path` for the named module and execute its contents as the `__main__` module" ([Command line § -m](https://docs.python.org/3.12/using/cmdline.html#cmdoption-m)).
 
-**`-m` still depends on where you run it.** From another folder, the current directory no longer holds `pkg/`:
+**First entry: `-m` still depends on the current folder.** From another folder, the current directory no longer holds `pkg/`:
 
 ```
 $ cd elsewhere && python -m pkg.b
 Error while finding module specification for 'pkg.b' (ModuleNotFoundError: No module named 'pkg')
 ```
 
-To import a package from anywhere, put it on `sys.path` for good by installing it. An *editable install* adds a `.pth` file to `site-packages`; a `.pth` file is a *path configuration file*, whose lines "are additional items (one per line) to be added to `sys.path`" at startup ([site § Site-specific configuration hook](https://docs.python.org/3.12/library/site.html#site-site-specific-configuration-hook)). In this repo's `.venv`, `_editable_impl_learning_curve.pth` holds one line, the repo folder, so from any directory:
+**Later entries: install the package to import it from anywhere.** Installing puts it on `sys.path` for good. An *editable install* adds a `.pth` file to `site-packages`; a `.pth` file is a *path configuration file*, whose lines "are additional items (one per line) to be added to `sys.path`" at startup ([site § Site-specific configuration hook](https://docs.python.org/3.12/library/site.html#site-site-specific-configuration-hook)). In this repo's `.venv`, `_editable_impl_learning_curve.pth` holds one line, the repo folder, so from any directory:
 
 ```
 $ uv run -q --project ~/work/learning-curve python -c 'import learning_curve; print(learning_curve.__file__)'

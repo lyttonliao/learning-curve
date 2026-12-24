@@ -2,11 +2,75 @@
 
 ## The concept
 
-mypy checks type hints statically, without running the code. By default it skips functions without annotations, so a codebase can be partly typed. `--strict` "enables a defined subset of optional error-checking flags", mostly "checks for inadvertent type unsoundness", including `--disallow-untyped-defs` and `--disallow-any-generics` ([The mypy command line § --strict](https://mypy.readthedocs.io/en/stable/command_line.html#cmdoption-mypy-strict)). Under strict, every function needs annotations and `list` without a type argument is an error. The exact flag list can change between mypy versions.
+A wrong type shows up only when the line that misuses it runs, and tests run some paths, not all. A type checker reads every path without running any of them.
 
-Libraries with runtime magic need help. Pydantic builds `__init__` from field annotations at run time. Plain mypy synthesizes that `__init__` but types it strictly: it reports errors on calls Pydantic would accept by converting the input, and it misses an unannotated field. Pydantic's docs show this with `Model(age=42, list_of_ints=[1, '2', b'3'])`. Pydantic's mypy plugin teaches mypy the generated signatures ([Pydantic: Mypy](https://docs.pydantic.dev/latest/integrations/mypy/#_top)).
+mypy gives every expression a type, starting from the annotations and inferring the rest. Where there is no annotation, the type is `Any`, which every operation accepts. By default mypy does not check the body of an unannotated function at all: it "will not type check dynamically typed functions" ([mypy: Getting started § Dynamic vs static typing](https://mypy.readthedocs.io/en/stable/getting_started.html#dynamic-vs-static-typing)). Two functions with the same bug, one annotated:
 
-Type checking pays off when it is consistent: the mypy docs advise everyone run the same mypy version with the same config on the same files, and run it in CI ([Using mypy with an existing codebase § Run mypy consistently and prevent regressions](https://mypy.readthedocs.io/en/stable/existing_code.html#run-mypy-consistently-and-prevent-regressions)).
+```
+$ cat m.py
+def total(prices):
+    return sum(prices) + "tax"
+
+
+def add(x: int) -> int:
+    return x + "1"
+$ mypy m.py
+m.py:6: error: Unsupported operand types for + ("int" and "str")  [operator]
+Found 1 error in 1 file (checked 1 source file)
+```
+
+mypy reported `add` and passed `total`. With no annotations, `total` was never checked.
+
+**Annotations: `--strict` makes every function annotated.** Strict turns on a set of flags, among them `--disallow-untyped-defs` ([The mypy command line § --strict](https://mypy.readthedocs.io/en/stable/command_line.html#cmdoption-mypy-strict)). On the same file it reports what default mode skipped:
+
+```
+$ mypy --strict m.py
+m.py:1: error: Function is missing a type annotation  [no-untyped-def]
+m.py:6: error: Unsupported operand types for + ("int" and "str")  [operator]
+```
+
+It flags the missing annotation, not the bug inside: the bug shows once `total` is annotated. The set of flags strict turns on can change between mypy versions.
+
+**`Any`: one untyped value turns off checking downstream.** Anything derived from an `Any` is `Any` too ([mypy: Dynamically typed code § Operations on Any values](https://mypy.readthedocs.io/en/stable/dynamic_typing.html#operations-on-any-values)). `json.loads` returns `Any`, so even strict mode passes the bad addition and catches only the return:
+
+```
+$ cat a.py
+import json
+
+
+def count(raw: str) -> int:
+    data = json.loads(raw)
+    return data["n"] + "x"
+$ mypy --strict a.py
+a.py:6: error: Returning Any from function declared to return "int"  [no-any-return]
+```
+
+Data read from outside, such as JSON, a file or an environment variable, needs a type at the point it enters: a model that validates it, or a `cast` the code can defend.
+
+**Generated code: a library that builds code at run time needs a plugin.** mypy sees only the code as written. Pydantic builds a model's `__init__` from its fields at run time, and converts input, so `level="2"` becomes `2`. Without the plugin mypy rejects a call Pydantic accepts. Both config files set `strict = True`; the second adds `plugins = pydantic.mypy`:
+
+```
+$ cat p.py
+from pydantic import BaseModel
+
+
+class Note(BaseModel):
+    title: str
+    level: int
+
+
+Note(title="x", level="2")
+Note(title="x")
+$ mypy --config-file strict.ini p.py
+p.py:9: error: Argument "level" to "Note" has incompatible type "str"; expected "int"  [arg-type]
+p.py:10: error: Missing named argument "level" for "Note"  [call-arg]
+$ mypy --config-file strict-plugin.ini p.py
+p.py:10: error: Missing named argument "level" for "Note"  [call-arg]
+```
+
+The plugin writes the `__init__` signature for mypy and types each field as `Any` in it, unless `init_typed` is set, because Pydantic converts input ([Pydantic: Mypy § init_typed](https://docs.pydantic.dev/latest/integrations/mypy/#init_typed)). A missing field is still an error.
+
+This repo runs strict with the Pydantic plugin, on the code and the tests (`6c3f50b:pyproject.toml:L26-28`).
 
 ## In this repo
 
@@ -38,9 +102,12 @@ The type-checker is part of "done", not an optional extra; see [One gate command
 
 - `load[T]` uses the Python 3.12 type parameter syntax (PEP 695), so the floor cannot drop below 3.12.
 - The lock pins mypy 2.4.1; the cited docs are for 2.5.0.
+- mypy checks against the Python that runs it unless `--python-version` says otherwise ([The mypy command line § --python-version](https://mypy.readthedocs.io/en/stable/command_line.html#cmdoption-mypy-python-version)). Here that is 3.14, not the 3.12 floor; see [`uv` and lock files](uv-and-lock-files.md).
 
 ## Sources
 
-- [The mypy command line § --strict](https://mypy.readthedocs.io/en/stable/command_line.html#cmdoption-mypy-strict), accessed 2026-12-18
-- [Pydantic: Mypy](https://docs.pydantic.dev/latest/integrations/mypy/#_top), accessed 2026-12-18
-- [Using mypy with an existing codebase § Run mypy consistently and prevent regressions](https://mypy.readthedocs.io/en/stable/existing_code.html#run-mypy-consistently-and-prevent-regressions), accessed 2026-12-18
+- [mypy: Getting started § Dynamic vs static typing](https://mypy.readthedocs.io/en/stable/getting_started.html#dynamic-vs-static-typing), accessed 2026-12-24
+- [The mypy command line § --strict](https://mypy.readthedocs.io/en/stable/command_line.html#cmdoption-mypy-strict), accessed 2026-12-24
+- [mypy: Dynamically typed code § Operations on Any values](https://mypy.readthedocs.io/en/stable/dynamic_typing.html#operations-on-any-values), accessed 2026-12-24
+- [Pydantic: Mypy § init_typed](https://docs.pydantic.dev/latest/integrations/mypy/#init_typed), accessed 2026-12-24
+- [The mypy command line § --python-version](https://mypy.readthedocs.io/en/stable/command_line.html#cmdoption-mypy-python-version), accessed 2026-12-24

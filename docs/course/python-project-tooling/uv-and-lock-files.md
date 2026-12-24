@@ -2,15 +2,52 @@
 
 ## The concept
 
-`pyproject.toml` states broad requirements, such as `pydantic>=2.14.3`. A lock file records "the exact resolved versions that are installed in the project environment"; uv writes it as `uv.lock`, cross-platform, and it "should be checked into version control" so every machine installs the same set ([uv: Structure and files § The lockfile](https://docs.astral.sh/uv/concepts/projects/layout/#the-lockfile)).
+`pyproject.toml` says `pydantic>=2.14.3`, and every Pydantic released since satisfies it. Two machines that install on different days can run different code, and the tests passed on only one of them.
 
-`uv run <command>` runs a command in the project's environment, a `.venv` next to `pyproject.toml` ([§ The project environment](https://docs.astral.sh/uv/concepts/projects/layout/#the-project-environment)). Before running, it locks and syncs: "when `uv run` is used, the project is locked and synced before invoking the requested command" ([Locking and syncing § Automatic lock and sync](https://docs.astral.sh/uv/concepts/projects/sync/#automatic-lock-and-sync)). `--locked` turns an out-of-date lock file into an error instead of an update.
+uv turns ranges into one environment in three steps. It *resolves*: it picks one version of every package, direct and transitive, that fits every range, for every Python that `requires-python` allows. It *locks*: it writes the pick to `uv.lock`, one file for every OS and Python ([uv: Resolution § Universal resolution](https://docs.astral.sh/uv/concepts/resolution/#universal-resolution)). It *syncs*: it makes `.venv` hold exactly the locked set. `uv run` does all three before every command ([uv: Locking and syncing § Automatic lock and sync](https://docs.astral.sh/uv/concepts/projects/sync/#automatic-lock-and-sync)). In a scratch project whose lock held attrs 26.1.0, narrowing the range in `pyproject.toml` was enough:
 
-Whether the project itself is installed depends on `[build-system]`: without one, uv installs only the dependencies; with one, it builds and installs the project into the environment ([Configuring projects § Build systems](https://docs.astral.sh/uv/concepts/projects/config/#build-systems)). Only an installed package is importable from outside its own directory.
+```
+$ grep attrs pyproject.toml
+    "attrs>=23,<25",
+$ uv run python -c 'import attrs; print(attrs.__version__)'
+Uninstalled 1 package in 3ms
+Installed 1 package in 2ms
+24.3.0
+$ git diff --stat
+ pyproject.toml | 2 +-
+ uv.lock        | 8 ++++----
+```
 
-`requires-python` sets the oldest Python the project supports. uv runs "the first Python version that is compatible with the requirement" ([Python versions § Project Python versions](https://docs.astral.sh/uv/concepts/python-versions/#project-python-versions)), and picks only dependency versions that support the same range ([Configuring projects § Python version requirement](https://docs.astral.sh/uv/concepts/projects/config/#python-version-requirement)). For a plugin, that floor is one every user must meet: this repo sets `requires-python = ">=3.12"` (`6c3f50b:pyproject.toml:L4`).
+No install step ran. `uv run` saw that the lock no longer fit the ranges, resolved again, rewrote `uv.lock`, and downgraded the environment before it ran the command.
 
-Example: `pyproject.toml` allows any Pydantic from 2.14.3 up. Without a lock file, a user installing next year might get 2.20 and behavior the tests never saw. With `uv.lock`, they get 2.14.3 until someone updates the lock.
+**Lock: commit `uv.lock`.** The lock is the only record of what the resolve step picked; `pyproject.toml` alone resolves again, to whatever is newest that day. uv says the lock "should be checked into version control" ([uv: Structure and files § The lockfile](https://docs.astral.sh/uv/concepts/projects/layout/#the-lockfile)). In the scratch project, `attrs>=23` resolved to 26.1.0 today; a clone without the lock gets whatever is newest when it runs.
+
+**Sync: use `--locked` where the lock must not move.** A plain `uv run` updates a stale lock, as above. `--locked` makes it an error instead:
+
+```
+$ uv run --locked python -c 1; echo "exit $?"
+error: The lockfile at `uv.lock` needs to be updated, but `--locked` was provided. To update the lockfile, run `uv lock`.
+exit 2
+```
+
+The lock counts as stale only when it no longer fits `pyproject.toml`: a new dependency, or a range that excludes a locked version. A range that still includes it changes nothing ([§ Checking the lockfile](https://docs.astral.sh/uv/concepts/projects/sync/#checking-the-lockfile)).
+
+**Resolve: `requires-python` is a floor every pick must support.** The lock covers every Python from the floor up, so a low floor splits it. With `requires-python = ">=3.7"`, `uv add attrs` locked three versions, each with a marker: 24.2.0 for Python below 3.8, 25.3.0 for 3.8, 26.1.0 for 3.9 and up. By default uv picks the newest version for each supported Python ([uv: Resolution § Multi-version resolution](https://docs.astral.sh/uv/concepts/resolution/#multi-version-resolution)).
+
+**Sync: the floor is not the interpreter.** uv runs "the first Python version that is compatible with the requirement" ([uv: Python versions § Project Python versions](https://docs.astral.sh/uv/concepts/python-versions/#project-python-versions)), and among the Pythons it manages it prefers newer ones ([§ Discovery of Python versions](https://docs.astral.sh/uv/concepts/python-versions/#discovery-of-python-versions)). This repo requires 3.12, and its `.venv` runs 3.14:
+
+```
+$ grep requires-python pyproject.toml
+requires-python = ">=3.12"
+$ uv run python -c 'import sys; print(sys.version.split()[0])'
+3.14.7
+```
+
+The gate's tests run on 3.14; a user on 3.12 runs code no test ran on 3.12. A `.python-version` file or `--python` picks the interpreter instead.
+
+**Sync: the project itself is installed only with a build system.** Without `[build-system]`, uv installs the dependencies and not the project; with one, it builds and installs the project into `.venv` ([uv: Configuring projects § Build systems](https://docs.astral.sh/uv/concepts/projects/config/#build-systems)). Only an installed package imports from outside its own folder; [`python -m` and `sys.path`](python-m-and-sys-path.md) shows why.
+
+This repo runs every hook command in the plugin's own environment, so uv locks and syncs the plugin's `pyproject.toml`, not the user's project (`6c3f50b:hooks/hooks.json:L8`).
 
 ## In this repo
 
@@ -49,9 +86,11 @@ Decision: **require Python 3.12, not 3.14** ([ADR 0001](../../decisions/0001-req
 
 ## Sources
 
-- [uv: Structure and files § The lockfile](https://docs.astral.sh/uv/concepts/projects/layout/#the-lockfile), accessed 2026-12-18
-- [uv: Structure and files § The project environment](https://docs.astral.sh/uv/concepts/projects/layout/#the-project-environment), accessed 2026-12-18
-- [uv: Locking and syncing § Automatic lock and sync](https://docs.astral.sh/uv/concepts/projects/sync/#automatic-lock-and-sync), accessed 2026-12-18
-- [uv: Configuring projects § Build systems](https://docs.astral.sh/uv/concepts/projects/config/#build-systems), accessed 2026-12-18
-- [uv: Python versions § Project Python versions](https://docs.astral.sh/uv/concepts/python-versions/#project-python-versions), accessed 2026-12-23
-- [uv: Configuring projects § Python version requirement](https://docs.astral.sh/uv/concepts/projects/config/#python-version-requirement), accessed 2026-12-23
+- [uv: Resolution § Universal resolution](https://docs.astral.sh/uv/concepts/resolution/#universal-resolution), accessed 2026-12-24
+- [uv: Locking and syncing § Automatic lock and sync](https://docs.astral.sh/uv/concepts/projects/sync/#automatic-lock-and-sync), accessed 2026-12-24
+- [uv: Locking and syncing § Checking the lockfile](https://docs.astral.sh/uv/concepts/projects/sync/#checking-the-lockfile), accessed 2026-12-24
+- [uv: Structure and files § The lockfile](https://docs.astral.sh/uv/concepts/projects/layout/#the-lockfile), accessed 2026-12-24
+- [uv: Resolution § Multi-version resolution](https://docs.astral.sh/uv/concepts/resolution/#multi-version-resolution), accessed 2026-12-24
+- [uv: Python versions § Project Python versions](https://docs.astral.sh/uv/concepts/python-versions/#project-python-versions), accessed 2026-12-24
+- [uv: Python versions § Discovery of Python versions](https://docs.astral.sh/uv/concepts/python-versions/#discovery-of-python-versions), accessed 2026-12-24
+- [uv: Configuring projects § Build systems](https://docs.astral.sh/uv/concepts/projects/config/#build-systems), accessed 2026-12-24
