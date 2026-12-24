@@ -102,7 +102,7 @@ The type-checker is part of "done", not an optional extra; see [One gate command
 
 - `load[T]` uses the Python 3.12 type parameter syntax (PEP 695), so the floor cannot drop below 3.12.
 - The lock pins mypy 2.4.1; the cited docs are for 2.5.0.
-- mypy checks against the Python that runs it unless `--python-version` says otherwise ([The mypy command line § --python-version](https://mypy.readthedocs.io/en/stable/command_line.html#cmdoption-mypy-python-version)). Here that is 3.14, not the 3.12 floor; see [`uv` and lock files](uv-and-lock-files.md).
+- mypy checks against the Python that runs it unless `--python-version` says otherwise ([The mypy command line § --python-version](https://mypy.readthedocs.io/en/stable/command_line.html#cmdoption-mypy-python-version)). uv runs 3.14 here, so this repo sets `python_version = "3.12"` to check against the floor (commit `ca44f16`); the tests still run on 3.14, see [`uv` and lock files](uv-and-lock-files.md).
 
 ## Sources
 
