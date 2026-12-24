@@ -2,13 +2,23 @@
 
 ## The concept
 
-A process has two output streams. The guidelines' rule: primary output, and anything machine-readable, goes to **stdout**, "where piping sends things by default"; log messages and errors go to **stderr**, so that in a pipeline they reach the user and are "not fed into the next command" ([Command Line Interface Guidelines § The Basics](https://clig.dev/#the-basics)). For structure, output JSON when asked (`--json`), since JSON carries more structure than plain text ([§ Output](https://clig.dev/#output)).
+A command prints both its result and its complaints. When its output feeds another program, that program must get only the result, while a person still sees the complaints.
 
-In Python, `print()` writes to `sys.stdout`, and `print(..., file=sys.stderr)` to `sys.stderr` ([sys § sys.stderr](https://docs.python.org/3.12/library/sys.html#sys.stderr)). A shell separates them with redirects: `2>>log` appends stderr to a file while stdout continues down the pipe.
+Every process has two output streams: *stdout* (file descriptor 1) and *stderr* (file descriptor 2). A terminal shows both, mixed. A pipe `|` or a `>` redirect takes stdout only; `2>` takes stderr. So output that looks like one block on screen is two streams, and only one goes down the pipe:
 
-The rule assumes a consumer that splits the streams. When the consumer reads one stream, and the errors are data it acts on, the split can cost more than it saves.
+```
+$ python -c 'import sys; print("data"); print("oops", file=sys.stderr)' | wc -l
+oops
+       1
+```
 
-Example: `validate payload.json | jq .title`. On success stdout holds the normalized decision, and `jq` reads it. Errors on stderr would show on the terminal and give `jq` an empty input.
+`wc` counted one line, `data`. `oops` went to stderr, which the pipe skipped, so it reached the terminal instead. The rules below decide which stream each kind of output belongs on.
+
+**Data on stdout, messages on stderr.** Primary output and anything machine-readable go to stdout, "where piping sends things by default"; log messages and errors go to stderr, so they reach the user and are "not fed into the next command" ([Command Line Interface Guidelines § The Basics](https://clig.dev/#the-basics)). In Python, `print()` writes to `sys.stdout` and `print(..., file=sys.stderr)` to `sys.stderr` ([sys § sys.stderr](https://docs.python.org/3.12/library/sys.html#sys.stderr)).
+
+**Machine-readable output is structured.** Output JSON when a program will read it: it carries more structure than plain text ([Command Line Interface Guidelines § Output](https://clig.dev/#output)). `validate payload.json | jq .title` works because stdout holds nothing but the JSON.
+
+**The rule assumes a reader that splits the streams.** When the reader takes one stream and acts on the errors, as a model does when it fixes a payload, errors on stderr cost more than they save. Then the errors are data, and they go on stdout.
 
 ## In this repo
 

@@ -2,15 +2,31 @@
 
 ## The concept
 
-Three ways to pass input to a command ([Command Line Interface Guidelines § Arguments and flags](https://clig.dev/#arguments-and-flags)):
+A command that does one job grows a second one, and the caller needs a way to say which job, and how. The choice decides which combinations of input a caller can type, including ones that mean nothing.
 
-- **Arguments**: positional, order matters (`cp foo bar`).
-- **Flags**: named, order does not matter (`--recursive`, `--file foo.txt`). The guidelines say to prefer flags to args: clearer, and easier to extend without breaking callers.
-- **Subcommands**: a verb that selects a whole mode, each with its own arguments (`git commit`, `docker container create`). They suit a tool that does several related things and share flags, help and configuration across them ([§ Subcommands](https://clig.dev/#subcommands)).
+The shell hands the program a list of words, `argv`; a parser in the program decides what each word means. A positional *argument* means something by its place (`cp foo bar`). A *flag* means something by its name, in any order (`--recursive`). A *subcommand* is a first word that picks which parser reads the rest (`git commit`, `docker container create`) ([Command Line Interface Guidelines § Arguments and flags](https://clig.dev/#arguments-and-flags)). Because each subcommand has its own parser, a word one job does not take is an error, not a silently ignored extra:
 
-The test between a flag and a subcommand: does the option change *how* the command does its one job, or *which* job it does? `--verbose` changes how. `commit` vs `push` changes which, and each job takes different inputs. A flag that changes the job lets callers type combinations that mean nothing.
+```
+$ python -m learning_curve.course queue s1
+python3 -m learning_curve.course: error: unrecognized arguments: s1
+$ echo $?
+2
+```
 
-In Python, `argparse.ArgumentParser.add_subparsers()` returns an object whose `add_parser(name)` gives each subcommand its own parser ([argparse § Sub-commands](https://docs.python.org/3.12/library/argparse.html#sub-commands)). The docs: splitting is "a particularly good idea when a program performs several different functions which require different kinds of command-line arguments".
+`queue` takes no ids, so its parser rejects `s1`; `done s1` would accept it. The rules below follow from who parses which word.
+
+**A flag changes how the job runs; a subcommand changes which job.** `--verbose` keeps the job and changes its manner. `commit` and `push` are different jobs with different inputs, so each gets its own parser and its own arguments ([Command Line Interface Guidelines § Subcommands](https://clig.dev/#subcommands)). A flag that switches the job lets callers type combinations that mean nothing.
+
+**An option on the top parser is shared, and it goes before the subcommand.** The top parser reads words until the subcommand, then hands the rest over. `--rev` belongs to `code` itself, so after `tree` nobody reads it:
+
+```
+$ python -m learning_curve.code tree --rev HEAD
+python3 -m learning_curve.code: error: unrecognized arguments: --rev HEAD
+```
+
+`code --rev HEAD tree` works, and so does `--rev` for every other subcommand.
+
+**In Python, `add_subparsers` builds one parser per job.** `argparse.ArgumentParser.add_subparsers()` returns an object whose `add_parser(name)` gives each subcommand its own parser, "a particularly good idea when a program performs several different functions which require different kinds of command-line arguments" ([argparse § Sub-commands](https://docs.python.org/3.12/library/argparse.html#sub-commands)). This repo's `course` declares seven, each with only the arguments its job takes (`de2a08d:learning_curve/course.py:L210-217`).
 
 ## In this repo
 

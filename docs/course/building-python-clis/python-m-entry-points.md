@@ -2,20 +2,29 @@
 
 ## The concept
 
-`python -m <module>` searches `sys.path` for the module and runs it as `__main__`; given a package, it runs `<pkg>/__main__.py` ([Command line and environment § -m](https://docs.python.org/3.12/using/cmdline.html#cmdoption-m)). Inside the module, `__name__` is `'__main__'` when run this way and the module's own name when imported.
+Each command here is a Python module that must do two jobs: run as a command, and be imported by a test that calls its functions. Importing must not run the command.
 
-That is what the `if __name__ == '__main__':` block is for: code that should run only as a script, such as parsing `sys.argv`, stays out of imports, so a test can import the module without running it. The docs' advice: put as few statements as possible in that block, and keep the behavior in a function named `main` ([__main__ § Idiomatic usage](https://docs.python.org/3.12/library/__main__.html#idiomatic-usage)):
+Python gives every module a `__name__`. The module Python was started with gets `'__main__'`; a module that is imported gets its own name ([__main__ § `__name__ == '__main__'`](https://docs.python.org/3.12/library/__main__.html#name-main)). The same file sees a different value depending on how it was loaded. With `mod.py` holding `print("__name__ =", __name__)`:
 
 ```
-def main() -> int:
-    ...
-    return 0
-
-if __name__ == '__main__':
-    sys.exit(main())
+$ python mod.py
+__name__ = __main__
+$ python -c 'import mod'
+__name__ = mod
 ```
 
-`-m` vs a script path: `python -m pkg.mod` runs the module with the package importable, so absolute imports such as `from pkg.other import x` resolve. `python pkg/mod.py` puts `pkg/` on the path instead, and those imports can fail.
+So a check on `__name__` tells a module whether it is the command or a library. `python -m <module>` starts a module by name, so it gets `'__main__'` too; how `-m` finds the module is in [`python -m` and `sys.path`](../python-project-tooling/python-m-and-sys-path.md).
+
+**Guard the command code with `if __name__ == "__main__":`.** Code under the guard, such as reading `sys.argv`, runs only when the module is the command. A test imports the module and nothing runs.
+
+**Keep the guarded block to one line.** Put the behavior in a function named `main` and leave as few statements as possible under the guard ([__main__ § Idiomatic usage](https://docs.python.org/3.12/library/__main__.html#idiomatic-usage)):
+
+```
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
+```
+
+**Pass `argv` to `main`; do not read `sys.argv` inside it.** `main(argv)` takes the arguments as a parameter, so a test calls `main(["--check", "payload.json"])` the way the shell would, without changing global state.
 
 ## In this repo
 
@@ -23,8 +32,7 @@ if __name__ == '__main__':
 
 | Module | Run as | Code |
 |---|---|---|
-| `learning_curve.validate`, `adr`, `notes`, `code` | `python -m learning_curve.<module>` | `if __name__ == "__main__": sys.exit(main(sys.argv[1:]))` |
-| `learning_curve.course`, `transcript` | same | `main(sys.argv[1:])`, no `sys.exit` |
+| `learning_curve.validate`, `adr`, `notes`, `code`, `course`, `transcript` | `python -m learning_curve.<module>` | `if __name__ == "__main__": sys.exit(main(sys.argv[1:]))` (`6c3f50b:learning_curve/course.py:L272-273`) |
 
 There is no `learning_curve/__main__.py`: each command is one module.
 
@@ -50,4 +58,5 @@ Decision: **a build system, not a `PYTHONPATH` prefix** ([ADR 0034](../../decisi
 ## Sources
 
 - [Command line and environment § -m](https://docs.python.org/3.12/using/cmdline.html#cmdoption-m), accessed 2026-12-18
+- [__main__ § `__name__ == '__main__'`](https://docs.python.org/3.12/library/__main__.html#name-main), accessed 2026-12-24
 - [__main__ § Idiomatic usage](https://docs.python.org/3.12/library/__main__.html#idiomatic-usage), accessed 2026-12-18

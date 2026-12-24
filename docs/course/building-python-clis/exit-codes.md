@@ -2,13 +2,26 @@
 
 ## The concept
 
-A process ends with an integer status. Zero means success and any non-zero value failure, "by shells and the like"; Unix programs generally use 2 for command-line syntax errors and 1 for every other error ([sys § sys.exit](https://docs.python.org/3.12/library/sys.html#sys.exit)). Scripts read the status to decide what to do next, so the guidelines say to return it correctly and to map non-zero codes to the most important failure modes ([Command Line Interface Guidelines § The Basics](https://clig.dev/#the-basics)).
+A script, a hook or a model runs a command and must decide what to do next: go on, retry, or stop. Reading the output to find out is slow and fragile, so every process also hands back a number.
 
-In Python, `sys.exit(n)` raises `SystemExit`; it exits only when nothing catches it. `sys.exit(None)` is the same as 0, and `sys.exit("message")` prints the message to stderr and exits 1. `argparse` exits 2 on a usage error.
+The exit status the shell keeps in `$?` ([How the shell runs a command line](shell-pitfalls.md)) is the program's answer to "did it work?". Zero means success; any other value means failure. By convention 2 means the command line was wrong and 1 means any other error ([sys § sys.exit](https://docs.python.org/3.12/library/sys.html#sys.exit)). The number is the program's own choice, not the shell's:
 
-Where the exit happens matters for testing. A function that calls `sys.exit` deep inside forces a test to catch `SystemExit`. A `main` that *returns* the code and lets one line at the top call `sys.exit(main(...))` keeps everything below it testable as a plain function.
+```
+$ python -c 'import sys; sys.exit("boom")'; echo "exit $?"
+boom
+exit 1
+$ python -m learning_curve.validate --nosuch; echo "exit $?"
+python3 -m learning_curve.validate: error: unrecognized arguments: --nosuch
+exit 2
+```
 
-Example: `validate bad.json; echo $?` prints the errors, then `1`. A skill can tell "fix and rerun" (1) from "you typed the command wrong" (2) without parsing text.
+`sys.exit("boom")` printed the message and chose 1; `argparse` chose 2 for a usage error. The rules below are about who chooses the number, and how many numbers a caller needs.
+
+**Return the status correctly; scripts branch on it.** `&&` runs the next command only after a 0, and a hook or Claude's Bash tool reads the same number ([Command Line Interface Guidelines § The Basics](https://clig.dev/#the-basics)). A command that prints an error and exits 0 tells every caller it worked.
+
+**Choose the number in one place, at the top.** `sys.exit(n)` raises `SystemExit`, which ends the program only if nothing catches it. A `main` that returns the number, and one line `sys.exit(main(...))` that exits with it, keeps everything below testable as a plain function: a test asserts `main([...]) == 1` with no subprocess.
+
+**Use one failure code when the caller reads the body anyway.** Distinct codes help a caller that branches without parsing output. Here the caller is a model that reads the JSON error body, whose `type` names the failure (`json_invalid`, `value_error`, `io_error`), so every failure is 1 ([ADR 0005](../../decisions/0005-validation-errors-print-as-json-on-stdout.md)).
 
 ## In this repo
 
