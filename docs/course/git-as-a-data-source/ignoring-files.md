@@ -2,15 +2,9 @@
 
 ## The concept
 
-A `.gitignore` file lists files git should leave untracked: `git status` does not offer them and `git add .` skips them. It affects only untracked files; "files already tracked by Git are not affected" ([gitignore § Description](https://git-scm.com/docs/gitignore#_description)). An ignored file therefore never reaches the repo, and nobody who clones it gets a copy.
+Some files must stay out of the repo, such as one reader's course state; others must get in, such as the notes. A rule that matches the wrong set works on your machine and fails only on a fresh clone.
 
-**Where a rule applies depends on its slashes** ([gitignore § Pattern format](https://git-scm.com/docs/gitignore#_pattern_format)):
-
-- a slash at the start or in the middle *anchors* the pattern: it matches only relative to the folder holding that `.gitignore`;
-- no slash, or only a trailing one, lets the pattern match at any depth below that folder;
-- a trailing slash matches directories only.
-
-`git check-ignore -v <path>` prints the rule that ignores a path, or nothing if none does ([git-check-ignore § Description](https://git-scm.com/docs/git-check-ignore#_description)). In a scratch repo holding `.course/staged/queue.jsonl`, with each rule in turn as the root `.gitignore`:
+Before git tracks a new path, it checks the path against the rules in `.gitignore` files; a match leaves it untracked, so `git status` does not list it and `git add .` skips it. Each rule is a pattern read relative to the folder its `.gitignore` sits in, and its slashes decide where it matches ([gitignore § Pattern format](https://git-scm.com/docs/gitignore#_pattern_format)): a slash at the start or in the middle *anchors* it to that folder; no slash, or only a trailing one, matches at any depth; a trailing slash matches folders only. `git check-ignore -v <path>` prints the rule that ignores a path, and exits 1 if none does ([git-check-ignore § Description](https://git-scm.com/docs/git-check-ignore#_description)). In a scratch repo holding `.course/staged/queue.jsonl`, with each rule in turn as the root `.gitignore`:
 
 ```
 $ echo 'staged/queue.jsonl' > .gitignore
@@ -21,7 +15,9 @@ $ git check-ignore -v .course/staged/queue.jsonl
 .gitignore:1:queue.jsonl	.course/staged/queue.jsonl
 ```
 
-`staged/queue.jsonl` has a middle slash, so it means `<root>/staged/queue.jsonl` and misses the file. `queue.jsonl` has none and matches at any depth. Put `staged/` in `.course/.gitignore` instead, and it anchors at `.course/`, next to the files it covers:
+The longer, more specific rule missed. Its middle slash anchored it to the root, so it meant `<root>/staged/queue.jsonl`. The bare name had no slash and matched at any depth.
+
+**Anchoring: put a rule in the `.gitignore` next to its files.** `staged/` in `.course/.gitignore` anchors at `.course/`, covers only that folder, and moves with it:
 
 ```
 $ echo 'staged/' > .course/.gitignore
@@ -29,7 +25,7 @@ $ git check-ignore -v .course/staged/queue.jsonl
 .course/.gitignore:1:staged/	.course/staged/queue.jsonl
 ```
 
-**A rule that matches too much fails silently.** The file still exists on your machine, so every local run works. Only a fresh clone shows it missing. With `/docs` in the root `.gitignore`, a scratch repo's ADR is ignored, and `git status` lists `docs/` nowhere:
+**Matching: a rule that matches too much fails silently.** The ignored file still exists locally, so every local run works. With `/docs` in the root `.gitignore`, a scratch repo's ADR is ignored, and `git status` does not list `docs/` at all:
 
 ```
 $ echo '/docs' > .gitignore
@@ -40,15 +36,22 @@ $ git status --short
 ?? .gitignore
 ```
 
-This repo uses both sides. Per-reader files stay out: `course init` writes `.course/.gitignore` (`6c3f50b:learning_curve/course.py:L31-33`):
+Run `git check-ignore -v` on a file that must ship before trusting a new rule.
+
+**Tracking: a rule never untracks a file.** The check runs only for untracked paths; "files already tracked by Git are not affected" ([gitignore § Description](https://git-scm.com/docs/gitignore#_description)). With the ADR committed, then `docs/` added to `.gitignore`:
 
 ```
-(course / ".gitignore").write_text(
-    "transcripts/\nstaged/\nconfig.json\nselection.json\n", encoding="utf-8"
-)
+$ git check-ignore -v docs/decisions/0001-x.md; echo "exit $?"
+exit 1
+$ git check-ignore -v --no-index docs/decisions/0001-x.md
+.gitignore:1:docs/	docs/decisions/0001-x.md
+$ echo y >> docs/decisions/0001-x.md; git status --short
+ M docs/decisions/0001-x.md
 ```
 
-Course content must get in: concept notes live in `docs/concepts/`, not in ignored `.course/`.
+The rule matches (`--no-index` skips the tracked check), yet the file stays tracked and its edits still show. To stop tracking it, `git rm --cached` it ([git-rm § --cached](https://git-scm.com/docs/git-rm#Documentation/git-rm.txt---cached)).
+
+This repo keeps per-reader files out with a `.gitignore` that `course init` writes inside `.course/` (`6c3f50b:learning_curve/course.py:L31-33`), and keeps notes in `docs/concepts/`, outside it.
 
 ## In this repo
 
@@ -82,6 +85,7 @@ The repo has hit the silent failure twice. Its first `.gitignore` held `/docs`, 
 
 ## Sources
 
-- [gitignore § Description](https://git-scm.com/docs/gitignore#_description), accessed 2026-12-23
-- [gitignore § Pattern format](https://git-scm.com/docs/gitignore#_pattern_format), accessed 2026-12-23
-- [git-check-ignore § Description](https://git-scm.com/docs/git-check-ignore#_description), accessed 2026-12-23
+- [gitignore § Description](https://git-scm.com/docs/gitignore#_description), accessed 2026-12-24
+- [gitignore § Pattern format](https://git-scm.com/docs/gitignore#_pattern_format), accessed 2026-12-24
+- [git-check-ignore § Description](https://git-scm.com/docs/git-check-ignore#_description), accessed 2026-12-24
+- [git-rm § --cached](https://git-scm.com/docs/git-rm#Documentation/git-rm.txt---cached), accessed 2026-12-24

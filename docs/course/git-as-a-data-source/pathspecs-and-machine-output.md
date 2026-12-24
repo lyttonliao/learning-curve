@@ -2,11 +2,9 @@
 
 ## The concept
 
-A program talks to git in two directions: paths go in, records come out. Git's defaults for both are made for a person at a terminal, and both break on file names the program did not choose.
+A program hands git paths and parses what git prints back. A Next.js route named `app/[id].tsx`, or a file named `café.py`, breaks both directions.
 
-**Paths in: pathspecs.** Paths after `--` limit a command to part of the repo: `git log -- learning_curve/code.py` lists only the commits that changed that file. Git calls such a path a **pathspec**, and a pathspec is a pattern, not a filename: `*`, `?` and `[...]` are wildcards, as in a shell glob ([gitglossary § pathspec](https://git-scm.com/docs/gitglossary#Documentation/gitglossary.txt-pathspec)).
-
-That breaks on a real filename that holds one of those characters. Next.js names a route file `app/[id].tsx`, and git reads `[id]` as "one `i` or one `d`". In a scratch repo holding `app/[id].tsx`, `app/i.tsx`, `app/d.tsx` and `app/page.tsx`:
+Git's command line and output are made for a person at a terminal. A path after `--` is a *pathspec*, and a pathspec is a pattern, not a filename: `*`, `?` and `[...]` are wildcards, as in a shell glob ([gitglossary § pathspec](https://git-scm.com/docs/gitglossary#Documentation/gitglossary.txt-pathspec)). Output is one record per line, with "unusual" names quoted ([git-diff § -z](https://git-scm.com/docs/git-diff#Documentation/git-diff.txt--z)). In a scratch repo holding `app/[id].tsx`, `app/i.tsx`, `app/d.tsx` and `app/page.tsx`:
 
 ```
 $ git ls-files -- 'app/[id].tsx'
@@ -15,12 +13,9 @@ app/d.tsx
 app/i.tsx
 ```
 
-A **magic word**, written as `:(word)` in front of the pattern, changes how it matches (same section). Two fix this:
+Asked about one file, git answered for three: it read `[id]` as "one `i` or one `d`".
 
-- `literal`: wildcards are plain characters.
-- `top`: the path counts from the repo root, not from the directory the command runs in.
-
-Run from inside `app/`, the root-relative path alone matches nothing; with both magic words it matches the one file:
+**Paths in: prefix every path with `:(top,literal)`.** A *magic word*, written `:(word)` before the pattern, changes how it matches (same section). `literal` makes wildcards plain characters; `top` counts the path from the repo root, not from the folder the command runs in. Run from inside `app/`, the root-relative path alone matches nothing; with both words it matches the one file:
 
 ```
 $ cd app
@@ -29,18 +24,7 @@ $ git ls-files -- ':(top,literal)app/[id].tsx'
 [id].tsx
 ```
 
-This repo writes every path it passes to git this way (`6c3f50b:learning_curve/code.py:L130`):
-
-```
-+ [f":(top,literal){p}" for p in paths],
-```
-
-**Records out: `-z`.** A program reads git's output as records: one commit per record from `git log`, one changed path per record from `git diff --name-status`. By default each record ends with a newline. Two things break that:
-
-- a record can hold a newline itself: a commit body spans lines, and a file name can contain one;
-- git quotes "unusual" names, such as one with a non-ASCII letter, so the printed name is not the real one ([git-diff § -z](https://git-scm.com/docs/git-diff#Documentation/git-diff.txt--z)).
-
-`-z` fixes both: git prints the real names and ends each record with NUL, the byte `\0` ([git-log § -z](https://git-scm.com/docs/git-log#Documentation/git-log.txt--z)). No name and no commit message can hold NUL; git refuses one in a message ("a NUL byte in commit log message not allowed"). In a scratch repo holding `café.py` and a file named `a`, a newline, then `b.py`:
+**Records out: ask for `-z`.** A newline cannot end a record when a commit body spans lines and a file name can hold one, and a quoted name is not the real name. `-z` prints real names and ends each record with NUL, the byte `\0` ([git-log § -z](https://git-scm.com/docs/git-log#Documentation/git-log.txt--z)). No path and no commit message can hold NUL: `git commit` refuses one with "a NUL byte in commit log message not allowed". In a scratch repo holding `café.py` and a file named `a`, a newline, then `b.py`:
 
 ```
 $ git ls-tree -r --name-only HEAD
@@ -50,11 +34,9 @@ $ git ls-tree -r --name-only -z HEAD | od -c | head -1
 0000000    a  \n   b   .   p   y  \0   c   a   f   é  **   .   p   y  \0
 ```
 
-This repo splits `git log -z` on NUL, so each item is one whole commit, body included (`6c3f50b:learning_curve/code.py:L135`):
+Without `-z`, the first name came back quoted with an escape; with it, each name is its real bytes up to `\0`.
 
-```
-commits = [commit for commit in log.split("\0") if commit]
-```
+This repo passes every path as `:(top,literal)` (`6c3f50b:learning_curve/code.py:L130`) and splits `git log -z` on NUL, one whole commit per item (`6c3f50b:learning_curve/code.py:L135`).
 
 ## In this repo
 
@@ -90,6 +72,6 @@ Two tests pin each half. One commits a body `why a` under the subject `first a` 
 
 ## Sources
 
-- [gitglossary § pathspec](https://git-scm.com/docs/gitglossary#Documentation/gitglossary.txt-pathspec), accessed 2026-12-23
-- [git-log § -z](https://git-scm.com/docs/git-log#Documentation/git-log.txt--z), accessed 2026-12-23
-- [git-diff § -z](https://git-scm.com/docs/git-diff#Documentation/git-diff.txt--z), accessed 2026-12-23
+- [gitglossary § pathspec](https://git-scm.com/docs/gitglossary#Documentation/gitglossary.txt-pathspec), accessed 2026-12-24
+- [git-log § -z](https://git-scm.com/docs/git-log#Documentation/git-log.txt--z), accessed 2026-12-24
+- [git-diff § -z](https://git-scm.com/docs/git-diff#Documentation/git-diff.txt--z), accessed 2026-12-24

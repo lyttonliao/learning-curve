@@ -1,26 +1,26 @@
 # Git as a data source
 
-learning-curve reads code through git, not through the working tree. `code tree` and `code files` print a repo as it stood at one commit; `code history` prints the messages of the commits that touched an area; `code drift` diffs a note's cited file from its pinned commit to `HEAD`; `code refs` checks every `<sha>:<path>:L<n>` against the blob at that commit. A model reads that output and cites it, so a wrong answer from git becomes a wrong citation in a committed note. This chapter is about asking git questions from a program and getting answers that are exact.
+learning-curve cites code as `<sha>:<path>:L<n>`, and a model writes those citations from what the `code` commands print. If git's answer is wrong, the citation is wrong, and it is committed into a note. This chapter is about asking git questions from a program and getting exact answers.
 
-## What the topic is made of
+## The model
 
-Each section answers one question a program asks git, and the trap in the obvious way to ask it:
+Git stores a project as objects named by a hash of their contents: a *blob* holds a file, a *tree* lists a folder, a *commit* points at one tree plus its message. Names such as `HEAD` point at commits and move; a hash never does. A program asks git about these objects in three steps. It names a commit and a path. It passes paths, which git reads as patterns. It reads back records that git formats for a terminal unless asked otherwise. Git keeps no record of changes: a diff or a log compares two snapshots and infers what changed, renames included. What enters a snapshot at all is decided earlier, by the ignore rules.
 
-| Question | Trap | Section |
+| Part of the model | Question | Section |
 |---|---|---|
-| What did this file hold at that commit? | A name like `HEAD` moves; a command can answer for a directory as if it were a file | Reading a commit |
-| Which paths, and where does one record end? | A path is read as a pattern; messages and paths can hold newlines | Pathspecs and machine output |
-| What changed since, and why? | A diff limited to one path cannot see its rename; the reason is in the body, not the subject | History and renames |
-| Which files reach the repo at all? | An ignore rule that matches more, or less, than meant | Ignoring files |
+| Objects and names | What did this file hold at that commit? | Reading a commit |
+| Paths in, records out | Which paths, and where does one record end? | Pathspecs and machine output |
+| Comparing snapshots | What changed since, and why? | History and renames |
+| What enters a snapshot | Which files reach the repo at all? | Ignoring files |
 
-The common thread: use the commands git makes for scripts, pass names git cannot reinterpret, and test against a real throwaway repo. Each trap shows only on input the happy path never has, such as a file named `[id].tsx`.
+Each trap in this chapter shows only on input the happy path never has, such as a file named `[id].tsx`, so every section tests against a throwaway repo.
 
 ## Sections
 
-1. [Reading a commit](reading-a-commit.md) (used)
-2. [Pathspecs and machine output](pathspecs-and-machine-output.md) (used)
-3. [History and renames](history-and-renames.md) (used)
-4. [Ignoring files](ignoring-files.md) (used)
+1. [Reading a commit](reading-a-commit.md) (used): objects and names.
+2. [Pathspecs and machine output](pathspecs-and-machine-output.md) (used): paths in, records out.
+3. [History and renames](history-and-renames.md) (used): comparing snapshots.
+4. [Ignoring files](ignoring-files.md) (used): what enters a snapshot.
 
 ## Sources
 

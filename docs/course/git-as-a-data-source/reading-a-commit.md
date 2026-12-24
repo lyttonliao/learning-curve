@@ -2,31 +2,32 @@
 
 ## The concept
 
-Git stores a project as three kinds of objects ([Pro Git § Tree Objects](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects#_tree_objects)):
+A note cites line 48 of `learning_curve/code.py`, and a week later that line holds other code. A citation needs a name for the file that cannot change, and a read that fails when the name points at the wrong thing.
 
-- a **blob** holds one file's contents;
-- a **tree** is a directory listing: names, each pointing at a blob or at another tree;
-- a **commit** points at one tree, the whole project as it was saved, plus the author, date and message.
+Git stores three kinds of object ([Pro Git § Tree Objects](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects#_tree_objects)). A *blob* holds one file's contents. A *tree* lists a folder: names, each pointing at a blob or another tree. A *commit* points at one tree, the whole project, plus author, date and message. Each object is named by a hash of its contents, its *SHA*, so the same SHA always means the same bytes. `<sha>:<path>` walks from a commit down its trees, and where the walk stops decides what it names:
 
-Each object is named by a hash of its contents, its SHA. So a commit SHA always means the same files: `6c3f50b:learning_curve/code.py` holds the same lines forever.
+```
+$ git cat-file -t 6c3f50b
+commit
+$ git cat-file -t 6c3f50b:learning_curve
+tree
+$ git cat-file -t 6c3f50b:learning_curve/code.py
+blob
+```
 
-**Names move, SHAs do not.** `HEAD`, a branch or a tag points at a commit, and moves when someone commits. A program that reads "the file at `HEAD`" twice can read two different commits. So turn the name into a SHA once, and use the SHA from then on:
+One syntax reached all three kinds. Nothing in `6c3f50b:learning_curve` says it is a folder; only the object it reaches does.
+
+**Names: resolve a moving name to a SHA once.** `HEAD`, a branch or a tag points at a commit and moves with every new commit, so a program that reads "the file at `HEAD`" twice can read two commits. `rev-parse` with `^{commit}` turns the name into a SHA and fails on anything that is not a commit ([gitrevisions § `<rev>^{<type>}`](https://git-scm.com/docs/gitrevisions#Documentation/gitrevisions.txt-revtypeegv0998commit)):
 
 ```
 $ git rev-parse --short 'HEAD^{commit}'
-6c3f50b
-$ git rev-parse --short 'HEAD:learning_curve^{commit}'
+c05b203
+$ git rev-parse --short 'HEAD:learning_curve^{commit}'; echo "exit $?"
 fatal: Needed a single revision
+exit 128
 ```
 
-`^{commit}` means "this must be a commit": a tag is followed to its commit, and anything else, such as the directory `HEAD:learning_curve`, is an error ([gitrevisions § `<rev>^{<type>}`](https://git-scm.com/docs/gitrevisions#Documentation/gitrevisions.txt-revtypeegv0998commit)).
-
-**`<sha>:<path>` can name a directory.** It names "the blob or tree at the given path" ([gitrevisions § `<rev>:<path>`](https://git-scm.com/docs/gitrevisions#Documentation/gitrevisions.txt-revpathegHEADREADMEmasterREADME)), so `6c3f50b:learning_curve` is a tree. Which command reads it then matters, and git has two kinds ([Pro Git § Plumbing and Porcelain](https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain#_plumbing_porcelain)):
-
-- **porcelain**: the commands people type, such as `git show` and `git log`. Their output is made to read well and may change between versions.
-- **plumbing**: low-level commands built for scripts, such as `git cat-file` and `git rev-parse`. Their output is meant to stay stable ([git § Low-level commands (plumbing)](https://git-scm.com/docs/git#_low_level_commands_plumbing)).
-
-`git show` prints whatever it is given, a directory listing included ([git-show § Description](https://git-scm.com/docs/git-show#_description)), and exits 0. `git cat-file blob` takes the type you expect and fails on anything else ([git-cat-file § `<type>`](https://git-scm.com/docs/git-cat-file#Documentation/git-cat-file.txt-type)):
+**Path: read a file with a command that checks the type.** `<sha>:<path>` names "the blob or tree at the given path" ([gitrevisions § `<rev>:<path>`](https://git-scm.com/docs/gitrevisions#Documentation/gitrevisions.txt-revpathegHEADREADMEmasterREADME)). Git has two kinds of command ([Pro Git § Plumbing and Porcelain](https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain#_plumbing_porcelain)): *porcelain*, made for people, such as `git show`, whose output may change between versions; and *plumbing*, made for scripts, such as `git cat-file`, whose output is meant to stay stable ([git § Low-level commands (plumbing)](https://git-scm.com/docs/git#_low_level_commands_plumbing)). `git show` prints whatever it is given, a folder listing included ([git-show § Description](https://git-scm.com/docs/git-show#_description)). `git cat-file blob` takes the type you expect and fails on any other ([git-cat-file § `<type>`](https://git-scm.com/docs/git-cat-file#Documentation/git-cat-file.txt-type)):
 
 ```
 $ git show 6c3f50b:learning_curve | head -3; echo "exit ${pipestatus[1]}"
@@ -39,13 +40,9 @@ fatal: git cat-file 6c3f50b:learning_curve: bad file
 exit 128
 ```
 
-A program that checks only `git show`'s exit code reads a directory listing as a file.
+A program that checks only `git show`'s exit status reads a folder listing as a file.
 
-This repo does both: it resolves `--rev` once with `rev-parse ... ^{commit}` (`6c3f50b:learning_curve/code.py:L263`) and reads every file with `cat-file blob` (`6c3f50b:learning_curve/code.py:L26`):
-
-```
-["git", "-C", str(root), "cat-file", "blob", f"{sha}:{path}"],
-```
+This repo resolves `--rev` once with `rev-parse` and `^{commit}` (`6c3f50b:learning_curve/code.py:L263`) and reads every file with `cat-file blob` (`6c3f50b:learning_curve/code.py:L26`).
 
 ## In this repo
 
@@ -88,11 +85,11 @@ The pinned SHA is [ADR 0090](../../decisions/0090-pin-a-code-ref-to-a-commit.md)
 
 ## Sources
 
-- [Pro Git § Tree Objects](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects#_tree_objects), accessed 2026-12-23
-- [git-rev-parse § --short](https://git-scm.com/docs/git-rev-parse#Documentation/git-rev-parse.txt---shortlength), accessed 2026-12-23
-- [gitrevisions § `<rev>^{<type>}`](https://git-scm.com/docs/gitrevisions#Documentation/gitrevisions.txt-revtypeegv0998commit), accessed 2026-12-23
-- [gitrevisions § `<rev>:<path>`](https://git-scm.com/docs/gitrevisions#Documentation/gitrevisions.txt-revpathegHEADREADMEmasterREADME), accessed 2026-12-23
-- [Pro Git § Plumbing and Porcelain](https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain#_plumbing_porcelain), accessed 2026-12-23
-- [git § Low-level commands (plumbing)](https://git-scm.com/docs/git#_low_level_commands_plumbing), accessed 2026-12-23
-- [git-show § Description](https://git-scm.com/docs/git-show#_description), accessed 2026-12-23
-- [git-cat-file § `<type>`](https://git-scm.com/docs/git-cat-file#Documentation/git-cat-file.txt-type), accessed 2026-12-23
+- [Pro Git § Tree Objects](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects#_tree_objects), accessed 2026-12-24
+- [git-rev-parse § --short](https://git-scm.com/docs/git-rev-parse#Documentation/git-rev-parse.txt---shortlength), accessed 2026-12-24
+- [gitrevisions § `<rev>^{<type>}`](https://git-scm.com/docs/gitrevisions#Documentation/gitrevisions.txt-revtypeegv0998commit), accessed 2026-12-24
+- [gitrevisions § `<rev>:<path>`](https://git-scm.com/docs/gitrevisions#Documentation/gitrevisions.txt-revpathegHEADREADMEmasterREADME), accessed 2026-12-24
+- [Pro Git § Plumbing and Porcelain](https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain#_plumbing_porcelain), accessed 2026-12-24
+- [git § Low-level commands (plumbing)](https://git-scm.com/docs/git#_low_level_commands_plumbing), accessed 2026-12-24
+- [git-show § Description](https://git-scm.com/docs/git-show#_description), accessed 2026-12-24
+- [git-cat-file § `<type>`](https://git-scm.com/docs/git-cat-file#Documentation/git-cat-file.txt-type), accessed 2026-12-24

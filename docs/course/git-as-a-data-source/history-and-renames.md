@@ -2,14 +2,12 @@
 
 ## The concept
 
-Code shows what a program does now. History answers two other questions: what changed since a given commit, and why it changed.
+Drift review asks what changed in a cited file since its commit, and why. A file that moved must not read as deleted, and the reason for a change is in no line of code.
 
-**Git stores snapshots, not renames.** Each commit holds a whole tree (see [Reading a commit](reading-a-commit.md)). Moving `old.py` to `new.py` leaves, in the next tree, one path gone and one path added; nothing records the move. `git diff` works out renames afterwards. With `--find-renames`, it pairs a deleted file with an added file whose contents are similar enough, by default when at least 50% of the file is unchanged ([git-diff § --find-renames](https://git-scm.com/docs/git-diff#Documentation/git-diff.txt---find-renamesn), [gitdiffcore § diffcore-rename](https://git-scm.com/docs/gitdiffcore#_diffcore_rename_for_detecting_renames_and_copies)).
-
-**It pairs only the paths the diff can see.** A pathspec limits the files first, and rename detection runs on what is left ([gitdiffcore § The chain of operation](https://git-scm.com/docs/gitdiffcore#_the_chain_of_operation)). In a scratch repo, commit `aeba7e1` holds `old.py` with lines `1` to `4`; the next commit moves it to `new.py` and changes line 4 to `four`. Asking about the old path alone shows a deletion, because `new.py` is outside the diff:
+Git stores snapshots, not changes: each commit holds a whole tree ([Reading a commit](reading-a-commit.md)). A diff compares two trees and works the changes out afterwards, renames included. Moving `old.py` to `new.py` leaves one path gone and one added; with `--find-renames`, git pairs a deleted file with an added one whose contents are similar enough, by default at least 50% unchanged ([git-diff § --find-renames](https://git-scm.com/docs/git-diff#Documentation/git-diff.txt---find-renamesn), [gitdiffcore § diffcore-rename](https://git-scm.com/docs/gitdiffcore#_diffcore_rename_for_detecting_renames_and_copies)). A path after `--` limits the files before that pairing runs ([gitdiffcore § The chain of operation](https://git-scm.com/docs/gitdiffcore#_the_chain_of_operation)). In a scratch repo, commit `59e1e69` holds `old.py` with lines `1` to `4`; the next commit moves it to `new.py` and changes line 4 to `four`:
 
 ```
-$ git diff --find-renames aeba7e1 HEAD -- old.py
+$ git diff --find-renames 59e1e69 HEAD -- old.py
 diff --git a/old.py b/old.py
 deleted file mode 100644
 ...
@@ -19,10 +17,12 @@ deleted file mode 100644
 -4
 ```
 
-Asking about both paths lets git pair them and show only the real change:
+The diff says the file was deleted. `new.py` was outside the pathspec, so there was nothing to pair `old.py` with.
+
+**Pairing: let the diff see both paths.** Name the old and the new path together, and git pairs them and shows only the real change:
 
 ```
-$ git diff --find-renames aeba7e1 HEAD -- old.py new.py
+$ git diff --find-renames 59e1e69 HEAD -- old.py new.py
 diff --git a/old.py b/new.py
 similarity index 54%
 rename from old.py
@@ -33,14 +33,14 @@ rename to new.py
 +four
 ```
 
-To learn the new name when you only know the old one, diff the whole tree and keep only renames:
+When only the old name is known, diff the whole tree and keep only renames, to learn the new one:
 
 ```
-$ git diff --find-renames --name-status --diff-filter=R aeba7e1 HEAD
+$ git diff --find-renames --name-status --diff-filter=R 59e1e69 HEAD
 R054	old.py	new.py
 ```
 
-**The reason is in the commit body.** A commit message is a short subject line, a blank line, then a body. Pro Git passes on the Git project's rule that the body should "include your motivation for the change and contrast its implementation with previous behavior" ([Pro Git § Commit Guidelines](https://git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project#_commit_guidelines)). `git log --oneline` prints only the subject, so it drops the reason. In this repo:
+**Why: read the commit body, not the subject.** A commit message is a subject line, a blank line, then a body. Pro Git passes on the Git project's rule that the body should "include your motivation for the change and contrast its implementation with previous behavior" ([Pro Git § Commit Guidelines](https://git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project#_commit_guidelines)). `--oneline` prints the subject only:
 
 ```
 $ git log --oneline -1 a5285dc
@@ -50,20 +50,9 @@ a5285dc 2026-12-21 fix(code): follow renames in diff_since
 A pathspec limited to the old path hides the new one, so git showed a moved file as deleted and drift review could rule its lesson gone.
 ```
 
-The subject says what changed; only the body says why, and no line of code says it.
+The subject says what changed; only the body says why.
 
-This repo does both. `diff_since` looks up the new name in the whole tree, then diffs old and new paths together (`6c3f50b:learning_curve/code.py:L48-53`):
-
-```
-# git pairs a rename only when it sees both paths, so look for the new one in the whole tree
-renames = diff("--name-status", "--diff-filter=R", "-z", sha, "HEAD").split("\0")
-```
-
-`history` prints every commit's body, not just its subject (`6c3f50b:learning_curve/code.py:L129`):
-
-```
-["git", "-C", str(root), "log", "-z", "--format=%h %as %s%n%b", sha, "--"]
-```
+This repo's `diff_since` finds the new name in the whole tree, then diffs both paths together (`6c3f50b:learning_curve/code.py:L48-53`), and `history` prints every commit's body with `%b` (`6c3f50b:learning_curve/code.py:L129`).
 
 ## In this repo
 
@@ -99,7 +88,7 @@ That split is [ADR 0092](../../decisions/0092-drift-review-code-gathers-the-diff
 
 ## Sources
 
-- [git-diff § --find-renames](https://git-scm.com/docs/git-diff#Documentation/git-diff.txt---find-renamesn), accessed 2026-12-23
-- [gitdiffcore § diffcore-rename](https://git-scm.com/docs/gitdiffcore#_diffcore_rename_for_detecting_renames_and_copies), accessed 2026-12-23
-- [gitdiffcore § The chain of operation](https://git-scm.com/docs/gitdiffcore#_the_chain_of_operation), accessed 2026-12-23
-- [Pro Git § Commit Guidelines](https://git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project#_commit_guidelines), accessed 2026-12-23
+- [git-diff § --find-renames](https://git-scm.com/docs/git-diff#Documentation/git-diff.txt---find-renamesn), accessed 2026-12-24
+- [gitdiffcore § diffcore-rename](https://git-scm.com/docs/gitdiffcore#_diffcore_rename_for_detecting_renames_and_copies), accessed 2026-12-24
+- [gitdiffcore § The chain of operation](https://git-scm.com/docs/gitdiffcore#_the_chain_of_operation), accessed 2026-12-24
+- [Pro Git § Commit Guidelines](https://git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project#_commit_guidelines), accessed 2026-12-24
