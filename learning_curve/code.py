@@ -86,11 +86,11 @@ _MAX_CHARS = 100_000  # one model read; past it the model asks for fewer files
 def tree(root: Path, sha: str) -> str:
     """Return every path tracked at commit `sha`, one per line."""
     return subprocess.run(
-        ["git", "-C", str(root), "ls-tree", "-r", "--name-only", sha],
+        ["git", "-C", str(root), "ls-tree", "-r", "--name-only", "-z", sha],
         capture_output=True,
         text=True,
         check=True,
-    ).stdout
+    ).stdout.replace("\0", "\n")  # -z: real names, not "caf\303\251.py"
 
 
 def files(root: Path, sha: str, paths: Sequence[str]) -> str:

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from learning_curve import code
-from learning_curve.code import code_context, diff_since, files, history, main, refs
+from learning_curve.code import code_context, diff_since, files, history, main, refs, tree
 from learning_curve.concept import render_concept
 from learning_curve.models import Concept
 
@@ -77,6 +77,11 @@ def test_main_tree_and_short_sha(tmp_path: Path, capsys: pytest.CaptureFixture[s
     assert main(["--root", str(tmp_path), "files", "d/a.py"]) == 0
     header = capsys.readouterr().out.splitlines()[0]
     assert sha.startswith(header.removesuffix(":d/a.py"))
+
+
+def test_tree_prints_non_ascii_path_unquoted(tmp_path: Path) -> None:
+    sha = commit_file(tmp_path, "café.py", "x\n")
+    assert tree(tmp_path, sha) == "café.py\n"
 
 
 def test_main_rejects_tree_rev(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
