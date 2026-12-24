@@ -10,6 +10,7 @@ Every other chapter's code runs inside an environment that four tools set up and
 | `ruff` | One code style; a chosen set of lint rules | `cad193a:pyproject.toml:L20-24` |
 | `mypy` | Type errors caught before run time, under `--strict` | `cad193a:pyproject.toml:L26-28` |
 | The gate | All of the above, plus the tests, in one command | `cad193a:README.md:L47` |
+| `python -m` | The package imports from any folder, once installed | `6c3f50b:pyproject.toml:L9-11` |
 
 ## Sections
 
@@ -17,6 +18,7 @@ Every other chapter's code runs inside an environment that four tools set up and
 2. [ruff](ruff.md) (used)
 3. [mypy strict](mypy-strict.md) (used)
 4. [One gate command](one-gate-command.md) (used)
+5. [`python -m` and `sys.path`](python-m-and-sys-path.md) (used)
 
 ## Sources
 
