@@ -2,17 +2,78 @@
 
 ## The concept
 
-A fixture is the arrange step of a test, as a function. A test names a fixture as a parameter; pytest calls the fixture and passes its result in ([About fixtures § What fixtures are](https://docs.pytest.org/en/stable/explanation/fixtures.html#what-fixtures-are)). Custom fixtures are functions decorated with `@pytest.fixture`. pytest also ships built-in fixtures ([Fixtures reference § Built-in fixtures](https://docs.pytest.org/en/stable/reference/fixtures.html#built-in-fixtures)); three cover most tests of file-writing code:
+Every test needs a world to run in: a folder of files, a patched setting, captured output. Built by hand in each test, the setup repeats, and what one test leaves behind changes what the next one sees.
 
-| Fixture | Gives the test | Undone after |
-|---|---|---|
-| `tmp_path` | "a temporary directory unique to each test function", as a `pathlib.Path` ([§ The tmp_path fixture](https://docs.pytest.org/en/stable/how-to/tmp_path.html#the-tmp-path-fixture)) | Kept for a few runs, then removed |
-| `monkeypatch` | `setattr`, `setenv`, `chdir` and more; "all modifications will be undone after the requesting test function or fixture has finished" ([How to monkeypatch](https://docs.pytest.org/en/stable/how-to/monkeypatch.html#how-to-monkeypatch-mock-modules-and-environments)) | Each test |
-| `capsys` | `readouterr()`, returning `out` and `err` captured from `sys.stdout` and `sys.stderr` ([§ Accessing captured output](https://docs.pytest.org/en/stable/how-to/capture-stdout-stderr.html#accessing-captured-output-from-a-test-function)) | Each test |
+pytest builds that world from the test's signature. It collects functions named `test_*`, reads each one's parameter names, and fills every name from one of two places: a `@pytest.mark.parametrize` argument, or a *fixture* of that name, a function marked `@pytest.fixture` that pytest runs and whose result it passes in ([How to use fixtures § "Requesting" fixtures](https://docs.pytest.org/en/stable/how-to/fixtures.html#requesting-fixtures)). A name with neither is an error, even when a module global of that name exists:
 
-A plain helper function is the other option for setup. A fixture earns its keep when setup needs teardown, caching or sharing across files; a helper that only builds data is simpler to read and call with arguments.
+```
+GOOD = {"title": "Use uv"}
 
-**Parametrize** runs one test over many inputs: `@pytest.mark.parametrize("test_input,expected", [...])` runs the test once per tuple, and a failure names the case that failed ([§ Parametrizing test functions](https://docs.pytest.org/en/stable/how-to/parametrize.html#pytest-mark-parametrize-parametrizing-test-functions)).
+def test_title(GOOD):
+    assert GOOD["title"]
+```
+
+```
+E       fixture 'GOOD' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, ..., monkeypatch, ..., tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+```
+
+`GOOD` is a plain global, which a test reads by name in its body. As a parameter it asked pytest for a fixture called `GOOD`, and there is none.
+
+**Arrange: built-in fixtures give each test a fresh copy.** pytest ships several ([Fixtures reference § Built-in fixtures](https://docs.pytest.org/en/stable/reference/fixtures.html#built-in-fixtures)); three cover most tests of file-writing code. `tmp_path` is an empty directory per test ([§ The tmp_path fixture](https://docs.pytest.org/en/stable/how-to/tmp_path.html#the-tmp-path-fixture)); `monkeypatch` sets attributes and environment variables and undoes every change after the test ([How to monkeypatch](https://docs.pytest.org/en/stable/how-to/monkeypatch.html#how-to-monkeypatch-mock-modules-and-environments)); `capsys` captures `sys.stdout` and `sys.stderr` for `readouterr()` ([§ Accessing captured output](https://docs.pytest.org/en/stable/how-to/capture-stdout-stderr.html#accessing-captured-output-from-a-test-function)). Two cases that each write a file and list the folder:
+
+```
+@pytest.mark.parametrize("name", ["a", "b"])
+def test_fresh_dir(tmp_path, name):
+    (tmp_path / name).write_text("x")
+    print(sorted(p.name for p in tmp_path.iterdir()))
+```
+
+```
+['a']
+['b']
+```
+
+The second case did not see the first case's file: each case got its own directory.
+
+**Arrange: parametrize turns one function into one test per case.** The names in the decorator's first argument are filled in order from each case ([How to parametrize § Parametrizing test functions](https://docs.pytest.org/en/stable/how-to/parametrize.html#pytest-mark-parametrize-parametrizing-test-functions)). Each case passes or fails alone, under an id: generated from the values, or set with `pytest.param(..., id=...)`, a keyword, not one more value:
+
+```
+@pytest.mark.parametrize(
+    ("patch", "loc"),
+    [({"title": " "}, "title"), pytest.param({"status": "x"}, "status", id="bad-status")],
+)
+```
+
+```
+test_ids.py::test_rejects[patch0-title] PASSED
+test_ids.py::test_rejects[bad-status] PASSED
+```
+
+**Clean up: a fixture's code after `yield` runs after the test**, pass or fail ([How to use fixtures § yield fixtures](https://docs.pytest.org/en/stable/how-to/fixtures.html#yield-fixtures-recommended)):
+
+```
+@pytest.fixture
+def repo(tmp_path):
+    print("arrange")
+    yield tmp_path
+    print("cleanup")
+
+def test_uses_repo(repo):
+    print("act and assert")
+```
+
+```
+test_ids.py::test_uses_repo arrange
+act and assert
+PASSEDcleanup
+```
+
+pytest printed `PASSED` before `cleanup`: the result was settled, then the fixture resumed.
+
+**Filled by name, a fixture takes no arguments from the test.** Setup that differs per call, such as a repo holding a given file, is a plain helper the test calls with arguments, passing it a built-in fixture when it needs one. Write a fixture when setup needs cleanup or is shared unchanged across many tests.
+
+This repo has no custom fixture. Its tests request the built-ins and hand them to helpers, as in `sha = commit_file(tmp_path, "d/a.py", "1\n2\n3\n")` (`6c3f50b:tests/test_code.py:L34`).
 
 ## In this repo
 
@@ -65,13 +126,15 @@ The split: many fast cases against a fake for the rule, a few cases against real
 ## Footnotes
 
 - `test_models.py` is the heaviest user of parametrize, 13 decorators, with `pytest.param(..., id="2-blank-title")` so a failing case has a readable name (`d5c19cd:tests/test_models.py:L43-51`).
-- `commit_file` passes `user.name`, `user.email` and `commit.gpgsign=false` with `-c` so a commit works on any machine (`d5c19cd:tests/test_code.py:L12-17`).
+- `tmp_path` directories are kept for the last three runs, then removed ([§ Temporary directory location and retention](https://docs.pytest.org/en/stable/how-to/tmp_path.html#temporary-directory-location-and-retention)), so a failed test's files can be inspected afterward.
 
 ## Sources
 
-- [About fixtures § What fixtures are](https://docs.pytest.org/en/stable/explanation/fixtures.html#what-fixtures-are), accessed 2026-12-18
+- [How to use fixtures § "Requesting" fixtures](https://docs.pytest.org/en/stable/how-to/fixtures.html#requesting-fixtures), accessed 2026-12-24
+- [How to use fixtures § yield fixtures](https://docs.pytest.org/en/stable/how-to/fixtures.html#yield-fixtures-recommended), accessed 2026-12-24
 - [Fixtures reference § Built-in fixtures](https://docs.pytest.org/en/stable/reference/fixtures.html#built-in-fixtures), accessed 2026-12-18
-- [How to use temporary directories § The tmp_path fixture](https://docs.pytest.org/en/stable/how-to/tmp_path.html#the-tmp-path-fixture), accessed 2026-12-18
-- [How to monkeypatch/mock modules and environments](https://docs.pytest.org/en/stable/how-to/monkeypatch.html#how-to-monkeypatch-mock-modules-and-environments), accessed 2026-12-18
-- [How to capture stdout/stderr output § Accessing captured output from a test function](https://docs.pytest.org/en/stable/how-to/capture-stdout-stderr.html#accessing-captured-output-from-a-test-function), accessed 2026-12-18
-- [How to parametrize § Parametrizing test functions](https://docs.pytest.org/en/stable/how-to/parametrize.html#pytest-mark-parametrize-parametrizing-test-functions), accessed 2026-12-18
+- [How to use temporary directories § The tmp_path fixture](https://docs.pytest.org/en/stable/how-to/tmp_path.html#the-tmp-path-fixture), accessed 2026-12-24
+- [How to use temporary directories § Temporary directory location and retention](https://docs.pytest.org/en/stable/how-to/tmp_path.html#temporary-directory-location-and-retention), accessed 2026-12-24
+- [How to monkeypatch/mock modules and environments](https://docs.pytest.org/en/stable/how-to/monkeypatch.html#how-to-monkeypatch-mock-modules-and-environments), accessed 2026-12-24
+- [How to capture stdout/stderr output § Accessing captured output from a test function](https://docs.pytest.org/en/stable/how-to/capture-stdout-stderr.html#accessing-captured-output-from-a-test-function), accessed 2026-12-24
+- [How to parametrize § Parametrizing test functions](https://docs.pytest.org/en/stable/how-to/parametrize.html#pytest-mark-parametrize-parametrizing-test-functions), accessed 2026-12-24
