@@ -64,7 +64,25 @@ This hook comes from the hello@inline plugin.
 
 **Event names and matchers are exact and case-sensitive.** `bash` never matches the `Bash` tool ([Automate actions with hooks § Hook not firing](https://code.claude.com/docs/en/hooks-guide#hook-not-firing)). A tool from the plugin's own MCP server is matched by its full name, `mcp__plugin_<plugin>_<server>__<tool>` ([§ Environment, quoting, and matching MCP tools](https://code.claude.com/docs/en/plugins/components#environment-quoting-and-matching-mcp-tools)).
 
-**A shell-form command needs its paths quoted.** A `command` with no `args` runs through a shell, so wrap `${CLAUDE_PLUGIN_ROOT}` paths in double quotes, as `hello` does, to keep a path with spaces one word. With `args`, each element is passed as one argument and needs no quoting. The hook process also gets `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PLUGIN_DATA` in its environment (same section).
+**For more than allow or block, exit 0 and print JSON.** An exit code can only block or stay silent; a JSON object on stdout can also allow, ask the user, change the tool's input or add context for Claude ([§ JSON output](https://code.claude.com/docs/en/hooks#json-output)). On `PreToolUse` the decision goes inside `hookSpecificOutput` ([§ PreToolUse decision control](https://code.claude.com/docs/en/hooks#pretooluse-decision-control)). Print nothing else on stdout, or Claude Code cannot read the object. A Python handler that denies `rm -rf` and says why:
+
+```
+call = json.load(sys.stdin)
+if "rm -rf" in call["tool_input"].get("command", ""):
+    print(json.dumps({"hookSpecificOutput": {
+        "hookEventName": "PreToolUse",
+        "permissionDecision": "deny",
+        "permissionDecisionReason": "rm -rf is blocked; delete files one by one",
+    }}))
+```
+
+Registered on `Bash` and run headless with `claude -p --model haiku`, asked to run `rm -rf junk`:
+
+```
+The `rm -rf junk` command was blocked by a pre-tool hook ("rm -rf is blocked; delete files one by one"), so I ran `rmdir junk` instead, which removed the directory.
+```
+
+The reason reaches Claude, and Claude acts on it: here it found another command that did the same job. A hook guards the commands it matches, not the intent behind them.
 
 **Only exit 2 blocks, and only where the event can block.** Exit 1 is a non-blocking error: the action goes ahead. On `PreToolUse`, a hook that times out does not block the call either, so a stalled hook is no gate ([§ Timeouts](https://code.claude.com/docs/en/hooks#timeouts)), unless the hook sets `"onFailure": "block"`: then a hook that fails to start, crashes or times out blocks the action ([§ Block the action when a hook fails](https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails)). `SessionEnd` has no decision control at all: it cannot stop a session from ending, and its JSON output is discarded ([§ SessionEnd input](https://code.claude.com/docs/en/hooks#sessionend-input)).
 
@@ -136,6 +154,7 @@ Why a hook at all: capture has to run at every session end with no one asking. A
 
 ## Footnotes
 
+- A shell-form `command` (no `args`) runs through a shell: A `command` with no `args` runs through a shell, so wrap `${CLAUDE_PLUGIN_ROOT}` paths in double quotes, as `hello` does, to keep a path with spaces one word. With `args`, each element is passed as one argument and needs no quoting. The hook process also gets `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PLUGIN_DATA` in its environment ([Hooks reference § Hook handler fields](https://code.claude.com/docs/en/hooks#hook-handler-fields)).
 - `[$$]` is the shell's process id, so lines from two sessions ending at once can be paired.
 - `rc=$?` is read first, before any other command, which would overwrite `$?` (`6c3f50b:hooks/hooks.json:L8`).
 - A torn last line in the queue gets a newline before the next entry (`6c3f50b:learning_curve/course.py:L211-214`).
@@ -144,6 +163,9 @@ Why a hook at all: capture has to run at every session end with no one asking. A
 
 ## Sources
 
+- [Hooks reference § JSON output](https://code.claude.com/docs/en/hooks#json-output), accessed 2026-12-27
+- [Hooks reference § PreToolUse decision control](https://code.claude.com/docs/en/hooks#pretooluse-decision-control), accessed 2026-12-27
+- [Hooks reference § Hook handler fields](https://code.claude.com/docs/en/hooks#hook-handler-fields), accessed 2026-12-27
 - [Hooks reference § Configuration](https://code.claude.com/docs/en/hooks#configuration), accessed 2026-12-27
 - [Hooks reference § How a hook resolves](https://code.claude.com/docs/en/hooks#how-a-hook-resolves), accessed 2026-12-27
 - [Hooks reference § Common input fields](https://code.claude.com/docs/en/hooks#common-input-fields), accessed 2026-12-27
