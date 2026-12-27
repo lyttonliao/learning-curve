@@ -1,29 +1,27 @@
 # Trusting LLM output
 
-learning-curve's skills ask a model to read a transcript or a codebase and propose records: ADRs and concept notes. The model is good at judgment (what mattered, how to say it) and unreliable at the rest: it can emit malformed JSON, drop a required field, or cite a line that does not say what it claims. Everything the repo writes goes through code that checks the model's output before it lands on disk. This chapter is that boundary.
+A program that hands work to a language model gets back text it did not write and cannot predict. Even with a schema enforced, a reply can miss its shape "in rare cases" ([Structured outputs § How structured outputs work](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#how-it-works)), and a reply that has the shape can still state what its input never said. Model output is untrusted input, and has to be checked before the program acts on it.
 
-## What the topic is made of
+## The model
 
-Four ideas, each catching a different failure:
+The model proposes; code decides. A reply passes four gates before it is used. Its **shape** is fixed by a schema the program owns, sent with the request or written into the prompt. Its **content** is validated against that schema and the program's rules, and every error goes back to the model as its next prompt, until it passes or a retry budget runs out. Each **claim** carries a pointer into the evidence the model was given: code checks that the pointer lands on something real, and a reader checks that what is there supports the claim. A pointer into **code** names a commit, so it cannot drift as the file changes, and a drift review catches the claims the code has since outgrown.
 
-| Failure | Idea | Where it is caught |
+| Part of the model | Question | Section |
 |---|---|---|
-| Output is not the shape the program needs | Structured output | A schema the output must match |
-| Output has the shape but breaks a rule | Validate, then retry | Validation errors fed back to the model |
-| A claim has no support | Grounding claims in citations | Every record cites where it came from, and code checks the citation exists |
-| A code citation drifts as the code changes | Citing code at a commit | Refs pinned to an immutable commit |
+| Shape | How does the program get fields, not prose? | Structured output |
+| Content, and the loop | What happens when a reply fails the check? | Validate, then retry |
+| Claims | How does a reader know a claim came from the input? | Grounding claims in citations |
+| Pointers into code | How does a code citation keep pointing at the lines it meant? | Citing code at a commit |
 
-The split under all four: the model proposes, code decides. Without schema enforcement, Anthropic's docs say, a program can "get invalid JSON, missing fields, inconsistent types, or other schema violations, even with careful prompting" ([Structured outputs § Why use structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs)); this repo's skills run inside Claude Code, not through that API feature, so it handles those violations itself.
+learning-curve's skills ask a model to read a transcript or a codebase and stage ADRs and concept notes as JSON. Every record goes through a CLI that validates it, checks each citation against the digest or git, and prints its errors as JSON for the model's retry; nothing reaches `docs/` until it passes. The Pydantic side of those checks is [Data validation with Pydantic](../data-validation-with-pydantic/chapter.md); this chapter is the boundary they enforce.
 
 ## Sections
 
-1. [Structured output](structured-output.md) (used): a schema the model writes to.
-2. [Validate, then retry](validate-then-retry.md) (used): turning validation errors into the model's next attempt.
-3. [Grounding claims in citations](grounding-claims-in-citations.md) (used): every record names its evidence.
-4. [Citing code at a commit](citing-code-at-a-commit.md) (used): git refs that never move.
-
-Pydantic, the library behind the checks, gets its own chapter next.
+1. [Structured output](structured-output.md) (used): shape.
+2. [Validate, then retry](validate-then-retry.md) (used): content, and the loop.
+3. [Grounding claims in citations](grounding-claims-in-citations.md) (used): claims.
+4. [Citing code at a commit](citing-code-at-a-commit.md) (used): pointers into code.
 
 ## Sources
 
-- [Structured outputs § Why use structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#why-use-structured-outputs), accessed 2026-12-18
+- [Structured outputs § How structured outputs work](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#how-it-works), accessed 2026-12-27
