@@ -64,6 +64,16 @@ def replace_file(path: Path, text: str) -> None:
 
 **Put the temporary file next to the target.** `os.replace` "may fail if src and dst are on different filesystems" ([os § os.replace](https://docs.python.org/3.12/library/os.html#os.replace)), and the system temp directory can be one. `dir=path.parent` keeps both names on one filesystem. A temp file left by a kill, like `.settings.aepl04vo` above, is harmless to readers; delete strays on the next run if they pile up.
 
+**The new file keeps the temporary file's permissions, so copy the old mode.** The rename moves the temporary file into place, mode and all, and `tempfile` creates it "readable and writable only by the creating user ID" ([tempfile § mkstemp](https://docs.python.org/3.12/library/tempfile.html#tempfile.mkstemp)). Replacing a `0644` file with the recipe above leaves it `0600`, so a service that read it as another user now gets "Permission denied". Read the old mode first and set it on the temporary file before the rename:
+
+```
+mode = stat.S_IMODE(path.stat().st_mode) if path.exists() else 0o644
+...
+os.chmod(f.name, mode)  # inside the try, after fsync
+```
+
+Run against a `0644` file, the recipe without `chmod` left it `0o600`; with it, the file stayed `0o644`.
+
 ## In this repo
 
 The repo has no write-aside helper: every whole-file rewrite is in place. The one that matters is `course done`, which rewrites the session queue, and its code says so in a `shortcut:` comment; the risk is also listed under Known issues (`6c3f50b:README.md:L62`).
@@ -99,6 +109,7 @@ The repo has no write-aside helper: every whole-file rewrite is in place. The on
 
 ## Sources
 
+- [tempfile § mkstemp](https://docs.python.org/3.12/library/tempfile.html#tempfile.mkstemp), accessed 2026-12-27
 - [io § BufferedWriter](https://docs.python.org/3.12/library/io.html#io.BufferedWriter), accessed 2026-12-27
 - [io § IOBase.close](https://docs.python.org/3.12/library/io.html#io.IOBase.close), accessed 2026-12-27
 - [write(2) § Notes](https://man7.org/linux/man-pages/man2/write.2.html#NOTES), accessed 2026-12-27
