@@ -70,7 +70,7 @@ FileNotFoundError: [Errno 2] No such file or directory: 'no-such-tool'
 
 Catch `FileNotFoundError` where a missing tool is something the user can fix, and say which tool.
 
-**Capture the child's output, or it lands in yours.** Without `capture_output`, the child writes to the parent's streams:
+**The child inherits your streams, environment and working directory, so pass what it must not share.** Without `capture_output`, the child writes to the parent's streams:
 
 ```
 $ python -c 'import subprocess; subprocess.run(["git", "-C", "repo", "cat-file", "blob", "HEAD:nope.py"]); print("result: fine")'
@@ -79,6 +79,19 @@ result: fine
 ```
 
 A reader of this program's output sees a `fatal:` line next to a result that is fine.
+
+Stdin is inherited too. A child that reads stdin, such as a script asking `input('Password: ')`, stops and waits for whoever is at your terminal. `stdin=subprocess.DEVNULL` gives it an empty input, so the read fails at once:
+
+```
+r = subprocess.run(["python3", "-c", "input('Password: ')"], stdin=subprocess.DEVNULL, capture_output=True, text=True)
+print(r.returncode, r.stderr.strip().splitlines()[-1])
+```
+
+```
+1 EOFError: EOF when reading a line
+```
+
+The environment and the working directory are the parent's unless `env=` or `cwd=` replaces them; `env=` replaces the whole environment, it does not add to it ([subprocess § Popen constructor](https://docs.python.org/3.12/library/subprocess.html#popen-constructor)). With `GREETING=hi` set in the parent, `sh -c 'echo "[$GREETING]" $(pwd)'` prints `[hi] /…/open`; with `env={"PATH": os.environ["PATH"]}, cwd="/tmp"` it prints `[] /private/tmp`.
 
 **Set a timeout on a child that may hang.** Without one, `run` waits forever. With one, the child is killed and the caller gets an exception it can report:
 
@@ -119,11 +132,14 @@ The same pattern guards `--rev`: a bad rev is the user's typo, so `main` resolve
 
 ## Footnotes
 
+- A negative `returncode` means a signal ended the child: `-N` for signal `N` ([subprocess § CompletedProcess.returncode](https://docs.python.org/3.12/library/subprocess.html#subprocess.CompletedProcess.returncode)). A child killed with `kill -9` returns `-9`, so treat any nonzero status, not only positive ones, as a failure.
 - `test_refs_reports_missing_git` sets `PATH` to empty with `monkeypatch.setenv`, so the `FileNotFoundError` branch runs without uninstalling git (`6c3f50b:tests/test_code.py:L147-151`).
 - `blob_lines` uses `git cat-file blob`, not `git show`: `show` prints a directory listing for a tree and exits 0 (`6c3f50b:learning_curve/code.py:L24`).
 
 ## Sources
 
+- [subprocess § Popen constructor](https://docs.python.org/3.12/library/subprocess.html#popen-constructor), accessed 2026-12-27
+- [subprocess § CompletedProcess.returncode](https://docs.python.org/3.12/library/subprocess.html#subprocess.CompletedProcess.returncode), accessed 2026-12-27
 - [subprocess § Using the subprocess Module](https://docs.python.org/3.12/library/subprocess.html#using-the-subprocess-module), accessed 2026-12-27
 - [subprocess § Frequently Used Arguments](https://docs.python.org/3.12/library/subprocess.html#frequently-used-arguments), accessed 2026-12-27
 - [subprocess § run](https://docs.python.org/3.12/library/subprocess.html#subprocess.run), accessed 2026-12-27
