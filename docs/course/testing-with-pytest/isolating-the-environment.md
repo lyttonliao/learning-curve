@@ -2,30 +2,66 @@
 
 ## The concept
 
-A test that passes on your machine and fails in CI, or on a colleague's laptop, read something it never set: your git config, your `PATH`, a module-level setting another test changed.
+A test that passes on your machine and fails in CI, or passes alone and fails after another test, read something it never set: your git config, an environment variable, a module setting another test changed.
 
-Code reads process-wide state at the moment it runs: environment variables, config files found through them (git reads `~/.gitconfig` and `/etc/gitconfig` on every command), and module globals, looked up by name at each call. A test controls only the state it replaces, and `monkeypatch` replaces it for one test and restores it after ([How to monkeypatch](https://docs.pytest.org/en/stable/how-to/monkeypatch.html#how-to-monkeypatch-mock-modules-and-environments)). In a brand-new repo, under a home directory whose `.gitconfig` turns on commit signing, as many developers' do:
+### What isolation is
+
+A test is isolated when its result depends only on what it arranges. Code reads more than its arguments: environment variables, config files found through them or through the home directory, the working directory, and module attributes it looks up by name at each call. All of that is process-wide, so it comes from the machine, or from whichever test ran before. Isolating a test takes four stages:
+
+1. **Find** the state the code reads that the test did not set.
+2. **Replace** it for this test only, with pytest's `monkeypatch` fixture: `setenv` and `delenv` for environment variables, `setattr` for module attributes, `chdir` for the working directory ([How to monkeypatch](https://docs.pytest.org/en/stable/how-to/monkeypatch.html#how-to-monkeypatch-mock-modules-and-environments)).
+3. **Act.** The code under test runs against the replacement.
+4. **Restore.** When the test ends, `monkeypatch` undoes every change it made, so the next test sees the original.
+
+Code that reads one environment variable, tested twice, setting it with `monkeypatch`:
+
+```
+# settings.py
+def mode() -> str:
+    return os.environ.get("APP_MODE", "prod")
+
+# test_env_mp.py
+def test_debug_mode(monkeypatch):
+    monkeypatch.setenv("APP_MODE", "debug")
+    assert mode() == "debug"
+
+def test_default_mode():
+    assert mode() == "prod"
+```
+
+```
+test_env_mp.py::test_debug_mode PASSED
+test_env_mp.py::test_default_mode PASSED
+```
+
+The same first test with `os.environ["APP_MODE"] = "debug"` skips stage 4, and the second test fails, though nothing in it changed:
+
+```
+test_env.py::test_debug_mode PASSED
+test_env.py::test_default_mode FAILED
+E       AssertionError: assert 'debug' == 'prod'
+```
+
+Run alone, `pytest test_env.py::test_default_mode` passes. A test that fails only after another test is the mark of a leak.
+
+**What `mock.patch` adds and leaves out.** `unittest.mock.patch` replaces a name too, and undoes it when its `with` block or decorated function exits; with no replacement given, it puts in a `MagicMock` that records its calls ([unittest.mock § patch](https://docs.python.org/3/library/unittest.mock.html#unittest.mock.patch)). Its undo is tied to the block, not the test, and it has no `setenv` or `chdir`. Both follow the same rule for which name to replace (the second rule below).
+
+### Rules
+
+**Config files: point the tool at none (find, replace).** Many tools read per-user config from the home directory on every run. git reads `~/.gitconfig`, so a developer's `commit.gpgsign = true` reaches every commit a test makes. In a fresh repo, under a home directory with that setting and no gpg:
 
 ```
 $ git init -q repo && echo x > repo/a.py && git -C repo add a.py
 $ git -C repo commit -qm seed
+error: cannot run gpg: No such file or directory
 error: gpg failed to sign the data:
 (no gpg output)
 fatal: failed to write commit object
 ```
 
-The repo had no config of its own. The signing came from the user's global file, which every git command in a test reads too.
+`GIT_CONFIG_GLOBAL=/dev/null` stops git reading the user's file ([git § GIT_CONFIG_GLOBAL](https://git-scm.com/docs/git#Documentation/git.txt-GITCONFIGGLOBAL)), and `GIT_CONFIG_NOSYSTEM=1` the system one ([git § GIT_CONFIG_NOSYSTEM](https://git-scm.com/docs/git#Documentation/git.txt-GITCONFIGNOSYSTEM)). The commit's author name and email came from the same file, so pass them on the command line: `git -c user.name=t -c user.email=t@example.com commit -qm seed` then succeeds.
 
-**Config files: point git at none.** `GIT_CONFIG_GLOBAL=/dev/null` stops git reading `~/.gitconfig`, and `GIT_CONFIG_NOSYSTEM=1` stops it reading the system file ([git § GIT_CONFIG_GLOBAL](https://git-scm.com/docs/git#Documentation/git.txt-GITCONFIGGLOBAL)). The same commit then needs an identity, which also came from the global file. Without one, git guesses from the OS account:
-
-```
-$ GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git -C repo var GIT_AUTHOR_IDENT
-<full name> <<user>@<host>.lan> 1798150711 -0500
-```
-
-That guess differs per machine, and git refuses to commit where it cannot make one. Pass the identity on the command line: `git -c user.name=t -c user.email=t@example.com commit`.
-
-**Module globals: patch the name the code looks up.** `from writer import write` binds a second name, `cli.write`, to the same function. Patching `writer.write` changes only the first name ([unittest.mock § Where to patch](https://docs.python.org/3/library/unittest.mock.html#where-to-patch)):
+**Patch the name the code looks up, not where it is defined (replace).** `from writer import write` binds a second name, `cli.write`, to the same function. Replacing `writer.write` changes only the first name ([unittest.mock § Where to patch](https://docs.python.org/3/library/unittest.mock.html#where-to-patch)):
 
 ```
 # cli.py
@@ -40,14 +76,14 @@ assert cli.main("x") == "fake"
 ```
 
 ```
-E   AssertionError: assert 'wrote' == 'fake'
+E       AssertionError: assert 'wrote' == 'fake'
 ```
 
 `main` looked up `write` in its own module, `cli`, and found the real function. `monkeypatch.setattr(cli, "write", ...)` passes.
 
-**The same lookup makes a module constant a lever.** A branch that needs costly input, such as text over a size cap, is reachable by shrinking the cap. `write` reads `writer.LIMIT` at each call, so `monkeypatch.setattr(writer, "LIMIT", 3)` makes `cli.main("long")` return `"too long"`, and a test that runs next still sees `LIMIT == 100`. Code that copied the value at import, with `from writer import LIMIT`, would not see the patch.
+**A module constant read at call time is a lever (replace, restore).** A branch that needs costly input, such as text over a size cap, is reachable by shrinking the cap. `write` reads `writer.LIMIT` at each call, so `monkeypatch.setattr(writer, "LIMIT", 3)` makes `cli.main("long")` return `"too long"`, and a test that runs next still sees `LIMIT == 100`. Code that copied the value at import, with `from writer import LIMIT`, would not see the patch.
 
-**Environment variables: an empty `PATH` hides every program.** A test cannot uninstall git, but `monkeypatch.setenv("PATH", "")` leaves the process nowhere to find it:
+**An empty `PATH` hides every program (replace).** A test cannot uninstall git, but `monkeypatch.setenv("PATH", "")` leaves the process nowhere to find it:
 
 ```
 monkeypatch.setenv("PATH", "")
@@ -55,14 +91,14 @@ subprocess.run(["git", "--version"])
 ```
 
 ```
-E   FileNotFoundError: [Errno 2] No such file or directory: 'git'
+E       FileNotFoundError: [Errno 2] No such file or directory: 'git'
 ```
 
 That is the branch a user without git hits, reached on a machine that has it.
 
-This repo builds every test commit through one helper that does both config steps: `env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}` (`6c3f50b:tests/test_code.py:L21`).
-
 ## In this repo
+
+The suite isolates tests from the developer's machine and from each other, and reaches failure paths a real run rarely produces. Its convention: every test commit goes through one helper, `commit_file`, which runs git with `env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}` and a `-c` identity (`6c3f50b:tests/test_code.py:L20-21`).
 
 ### Map
 
@@ -78,8 +114,8 @@ This repo builds every test commit through one helper that does both config step
 
 `notes` checks every note before writing any, so a payload writes all its notes or none ([ADR 0050](../../decisions/0050-a-pre-flight-pass-makes-a-notes-payload-all-or-nothing-not-a.md)). The problem: a payload `[A, B]` whose B was taken wrote A, then failed. The options: a pre-flight pass, or a staged write that can be undone. The choice: pre-flight, which leaves one gap, "a concurrent edit" between the check and the write (`6c3f50b:docs/decisions/0050-a-pre-flight-pass-makes-a-notes-payload-all-or-nothing-not-a.md:L26`). The test makes that gap happen on demand.
 
-1. `notes` imports the writer into its own namespace: `from learning_curve.concept import plan_concept, write_concept` (`6c3f50b:learning_curve/notes.py:L12`).
-2. The test defines a stand-in that calls the real writer, then writes the second note's file, as another session would (`6c3f50b:tests/test_notes.py:L143-146`):
+1. **Find.** The state is the disk between two steps of `main`, which no input controls. The lever is the writer, which `notes` imports into its own namespace: `from learning_curve.concept import plan_concept, write_concept` (`6c3f50b:learning_curve/notes.py:L12`).
+2. **Replace.** The test defines a stand-in that calls the real writer, then writes the second note's file, as another session would (`6c3f50b:tests/test_notes.py:L143-146`):
 
    ```
    def write_then_race(concept: Concept, root: Path) -> Path:
@@ -88,9 +124,9 @@ This repo builds every test commit through one helper that does both config step
        return path
    ```
 
-3. It patches the name `main` calls, `learning_curve.notes.write_concept` (`6c3f50b:tests/test_notes.py:L148`). Patching `learning_curve.concept.write_concept` would leave `main` calling the real writer, and the race would never happen.
-4. `run` passes two notes. Pre-flight finds both free; the first write lands, the stand-in takes the second's path, and the real writer refuses it. `main` catches the error and reports it as `note_conflict` at index 1, with the paths already written (`6c3f50b:learning_curve/notes.py:L66-75`).
-5. The test asserts that type, the index, the written path, and that the other session's file is untouched (`6c3f50b:tests/test_notes.py:L149-154`).
+   It patches the name `main` looks up, `learning_curve.notes.write_concept` (`6c3f50b:tests/test_notes.py:L148`). Patching `learning_curve.concept.write_concept` would leave `main` calling the real writer, and the race would never happen.
+3. **Act.** `run` passes two notes. Pre-flight finds both free; the first write lands, the stand-in takes the second's path, and the real writer refuses it. `main` catches the error and reports it as `note_conflict` at index 1, with the paths already written (`6c3f50b:learning_curve/notes.py:L66-75`). The test asserts that type, the index, the written path, and that the other session's file is untouched (`6c3f50b:tests/test_notes.py:L149-154`).
+4. **Restore.** `monkeypatch` puts the real `write_concept` back when the test ends; every file it touched was in `tmp_path`.
 
 ## Footnotes
 
@@ -99,6 +135,8 @@ This repo builds every test commit through one helper that does both config step
 ## Sources
 
 - [How to monkeypatch/mock modules and environments](https://docs.pytest.org/en/stable/how-to/monkeypatch.html#how-to-monkeypatch-mock-modules-and-environments), accessed 2026-12-24
-- [git § GIT_CONFIG_GLOBAL](https://git-scm.com/docs/git#Documentation/git.txt-GITCONFIGGLOBAL), accessed 2026-12-24
+- [unittest.mock § patch](https://docs.python.org/3/library/unittest.mock.html#unittest.mock.patch), accessed 2026-12-27
 - [unittest.mock § Where to patch](https://docs.python.org/3/library/unittest.mock.html#where-to-patch), accessed 2026-12-24
+- [git § GIT_CONFIG_GLOBAL](https://git-scm.com/docs/git#Documentation/git.txt-GITCONFIGGLOBAL), accessed 2026-12-24
+- [git § GIT_CONFIG_NOSYSTEM](https://git-scm.com/docs/git#Documentation/git.txt-GITCONFIGNOSYSTEM), accessed 2026-12-27
 - [API reference § MonkeyPatch.setattr](https://docs.pytest.org/en/stable/reference/reference.html#pytest.MonkeyPatch.setattr), accessed 2026-12-24
