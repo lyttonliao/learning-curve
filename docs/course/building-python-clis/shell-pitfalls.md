@@ -2,40 +2,64 @@
 
 ## The concept
 
-A CLI's exit code and output reach its caller through a shell: the hook command, the gate, Claude's Bash tool. A command that works when typed one way can fail typed another way, and the cause is rarely the program. It is what the shell did to the line first.
+A command that works typed one way fails typed another, and the cause is rarely the program. The program never sees the line you typed; it sees what the shell made of it.
 
-When you press Enter, the shell does not hand your line to a program as typed. It works through it in order: it splits the line into words, expands each word (`$VAR` and `$(…)` become their values), opens the files named by `>` or `<`, and only then starts the program. When the program exits, the shell stores its *exit status*, a number the program ends with, in `$?` ([Bash Reference Manual § Shell Operation](https://www.gnu.org/software/bash/manual/html_node/Shell-Operation.html#Shell-Operation)). The program never sees the line you typed, only the result:
+### What the shell does to a line
 
-```
-$ echo $PWD/*.md
-/…/sh/notes.md /…/sh/todo.md
-```
+A shell is a program that reads a command line, turns it into a program to run and a list of words to give it, and runs it. It works in five stages, always in this order ([Bash Reference Manual § Shell Operation](https://www.gnu.org/software/bash/manual/html_node/Shell-Operation.html#Shell-Operation)):
 
-`echo` received two file paths, not `$PWD/*.md`. The shell expanded the variable, then the `*`, before `echo` started. Each surprise below is one of these steps doing something you did not expect.
+1. **Split.** The line is broken into words at unquoted spaces. Quotes keep a phrase one word.
+2. **Expand.** Each word is rewritten: `$NAME` becomes the variable's value, `$(cmd)` becomes cmd's output, and `*.md` becomes the matching file names.
+3. **Redirect.** `> file`, `>> file` and `< file` are opened and removed from the word list, so the program never sees them.
+4. **Run.** The first word names the program; the shell finds it on `PATH` and starts it with the rest of the words as its arguments. Together they are the program's *argv*: argument 0 is the name, the rest follow in order ([Bash Reference Manual § Command Search and Execution](https://www.gnu.org/software/bash/manual/html_node/Command-Search-and-Execution.html#Command-Search-and-Execution)).
+5. **Status.** When the program ends, the shell stores its *exit status*, a number from 0 to 255 that the program ends with, in `$?`. Zero means success ([Bash Reference Manual § Exit Status](https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html#Exit-Status)).
 
-**Split: zsh does not split a variable into words.** bash splits an unquoted `$VAR` on spaces; zsh keeps it one word ([zsh § Parameter Expansion](https://zsh.sourceforge.io/Doc/Release/Expansion.html#Parameter-Expansion)). A command kept in a string runs in bash and fails in zsh:
-
-```
-$ R="echo one two"; $R
-zsh: command not found: echo one two
-$ R=(echo one two); $R
-one two
-```
-
-zsh looked for a program named `echo one two`. An array keeps the words apart in both shells; so does a function.
-
-**Expand: zsh reads `:` after `$VAR` as an edit.** zsh lets a letter after `$VAR:` change the value, a *modifier*: `:l` lowercases, `:h` keeps the folder, `:t` the file name ([zsh § Modifiers](https://zsh.sourceforge.io/Doc/Release/Expansion.html#Modifiers)). A citation built from a SHA variable hits one by accident:
+A program that prints its own arguments, `args.py` (`print(sys.argv[1:])`), shows what arrives:
 
 ```
-$ SHA=6c3f50b; echo $SHA:learning_curve/code.py
-6c3f50bearning_curve/code.py
-$ echo ${SHA}:learning_curve/code.py
-6c3f50b:learning_curve/code.py
+$ NAME="big world"; ./args.py "hello $NAME" *.md > out.txt; echo "exit $?"
+exit 0
+$ cat out.txt
+['hello big world', 'notes.md', 'todo.md']
 ```
 
-zsh read `:l` as "lowercase", so the colon and the `l` vanished. Braces end the variable name, so `${SHA}:path` is safe. `code refs` rejects such a mangled citation: it finds every token ending in a line number and validates each (`6c3f50b:learning_curve/code.py:L152-174`).
+The quotes kept `hello $NAME` one word, the variable expanded inside it, `*.md` became two file names, and `> out.txt` never reached the program. The same line with a typo in the name fails at stage 4, before any program runs:
 
-**Redirect: `>` empties the file before the program runs.** The shell opens the target of `>` in the redirect step, and opening an existing file for `>` truncates it to zero bytes ([Bash Reference Manual § Redirecting Output](https://www.gnu.org/software/bash/manual/html_node/Redirections.html#Redirecting-Output)). The program starts after that, and it may fail:
+```
+$ ./arg.py "hello $NAME"; echo "exit $?"
+zsh: no such file or directory: ./arg.py
+exit 127
+```
+
+127 is the shell's own status for "not found"; the program never existed to choose one.
+
+**What a list of arguments does not do.** `subprocess.run(["./args.py", "hello $NAME", "*.md"])` starts the program with exactly those strings and prints `['hello $NAME', '*.md']`. No shell ran, so nothing was split, expanded or redirected. That is why a program that starts another program passes a list (see [Calling subprocesses](calling-subprocesses.md)), and why the stages below matter only where a shell reads the line.
+
+### Rules
+
+**Keep a command in an array or a function, never a string.** bash splits an unquoted `$VAR` into words; zsh does not ([zsh § Parameter Expansion](https://zsh.sourceforge.io/Doc/Release/Expansion.html#Parameter-Expansion)). A command kept in a string runs in bash and fails in zsh:
+
+```
+$ R="./args.py one two"; $R
+zsh: no such file or directory: ./args.py one two
+$ R=(./args.py one two); $R
+['one', 'two']
+```
+
+zsh looked for a program named `./args.py one two`. An array keeps the words apart in both shells; so does a function.
+
+**Brace a variable that text follows.** zsh reads a letter after `$VAR:` as a *modifier*, an edit to the value: `:l` lowercases, `:h` keeps the folder, `:t` the file name ([zsh § Modifiers](https://zsh.sourceforge.io/Doc/Release/Expansion.html#Modifiers)). A Docker image tag hits one by accident:
+
+```
+$ IMG=app; echo $IMG:latest
+appatest
+$ echo ${IMG}:latest
+app:latest
+```
+
+zsh read `:l` as "lowercase", so the colon and the `l` vanished. Braces end the variable's name.
+
+**`>` empties the file before the program runs.** Opening an existing file for `>` truncates it to zero bytes ([Bash Reference Manual § Redirecting Output](https://www.gnu.org/software/bash/manual/html_node/Redirections.html#Redirecting-Output)), and that happens before stage 4, whether or not the program then works:
 
 ```
 $ echo '{"keep": 1}' > schema.json
@@ -45,22 +69,20 @@ $ wc -c < schema.json
        0
 ```
 
-This emptied the committed schema once: `validate --schema > schemas/decision.schema.json` crashed on a typo in `models.py`. Write to a temp file and move it into place, or regenerate only once the command works.
+To regenerate a file you care about, write to a temporary file and move it into place once the command succeeds.
 
-**Run: a `NAME=value` prefix goes to that program only.** An assignment before a command is added to that command's environment for as long as it runs, and to nothing else ([Bash Reference Manual § Environment](https://www.gnu.org/software/bash/manual/html_node/Environment.html#Environment)). The child reads it only under the exact name, and only if the shell expanded it:
+**A `NAME=value` prefix reaches that one program, under that exact name.** An assignment before a command is added to that command's environment only, for as long as it runs ([Bash Reference Manual § Environment](https://www.gnu.org/software/bash/manual/html_node/Environment.html#Environment)):
 
 ```
 $ GREETING=hi sh -c 'echo "child sees: $GREETING"'
 child sees: hi
-$ GRETING=hi sh -c 'echo "child sees: ${GREETING:-unset}"'
-child sees: unset
-$ GREETING="{HOME}" sh -c 'echo "child sees: $GREETING"'
-child sees: {HOME}
+$ sh -c 'echo "after: ${GREETING:-unset}"'
+after: unset
 ```
 
-An early hook command had both slips: `PYTHON="{CLAUDE_PLUGIN_ROOT}" uv run …`. Nothing reads `PYTHON`, and without the `$` the value was literal text, so the import fix did nothing. It needed `PYTHONPATH="${CLAUDE_PLUGIN_ROOT}"`, until a build system made the prefix unneeded.
+A misspelled name, or a value written without its `$`, fails the same way: silently, with the child reading nothing or literal text.
 
-**Status: `$?` holds the last command only.** `$?` is the exit status of the most recent command ([Bash Reference Manual § Special Parameters](https://www.gnu.org/software/bash/manual/html_node/Special-Parameters.html#index-_0024_003f)), and two things count as "most recent" that you might not expect. A `$(…)` on the same line runs before the `echo`, and a pipe reports its last command ([Bash Reference Manual § Pipelines](https://www.gnu.org/software/bash/manual/html_node/Pipelines.html#Pipelines)):
+**`$?` holds the last command only.** `$?` is the status of the most recent command ([Bash Reference Manual § Special Parameters](https://www.gnu.org/software/bash/manual/html_node/Special-Parameters.html#index-_0024_003f)). A `$(…)` on the same line runs before `echo`, and a pipe reports its last command ([Bash Reference Manual § Pipelines](https://www.gnu.org/software/bash/manual/html_node/Pipelines.html#Pipelines)):
 
 ```
 $ nosuchcmd; echo "$(date -u +%Y) exit=$?"
@@ -71,23 +93,25 @@ $ false | tail -1; echo "exit $?"
 exit 0
 ```
 
-Save `rc=$?` on the line right after the command. For a pipe, zsh keeps every command's status in `pipestatus` (bash: `PIPESTATUS`), and `set -o pipefail` makes the pipe fail when any command does. So `uv run pytest -q | tail -1` reports 0 even when tests fail.
+Save `rc=$?` on the line right after the command. For a pipe, `set -o pipefail` makes the pipe fail when any command in it does.
 
 ## In this repo
 
+The repo's commands are typed by shells it does not control: a hook command in `hooks/hooks.json`, a gate, and Claude's Bash tool, which runs in the user's shell, here zsh. Its convention is to write every expansion as `"${NAME}"`, with the `$`, the braces and the quotes, and to save `rc=$?` right after the command it describes.
+
 ### Map
 
-| Step | Where it bit, or where the fix lives |
+| Stage | Where it bit, or where the fix lives |
 |---|---|
 | Split | Commands kept in a string variable, in a zsh session |
-| Expand | Code refs built as `$SHA:path`; caught by `code refs` (`6c3f50b:learning_curve/code.py:L152-174`) |
-| Redirect | Regenerating `schemas/decision.schema.json` with `>` |
-| Run | The hook's dropped `PYTHONPATH` prefix |
+| Expand | Code refs built as `$SHA:path` lost characters to zsh modifiers; `code refs` treats every token ending in a line number as a ref and validates it, so a mangled one fails loudly (`6c3f50b:learning_curve/code.py:L152-174`) |
+| Redirect | `validate --schema > schemas/decision.schema.json` crashed on a typo in `models.py` and left the committed schema empty |
+| Run | An early hook prefix, `PYTHON="{CLAUDE_PLUGIN_ROOT}"`, set a name nothing reads, without the `$`; it needed `PYTHONPATH="${CLAUDE_PLUGIN_ROOT}"`, until a build system made the prefix unneeded ([ADR 0034](../../decisions/0034-add-a-build-system-instead-of-the-pythonpath-prefix.md)) |
 | Status | The hook's `rc=$?` (`6c3f50b:hooks/hooks.json:L8`); any gate piped to `tail` or `grep` |
 
 ### Traced flow: the `SessionEnd` hook's log line
 
-The hook command, split one step per line (`6c3f50b:hooks/hooks.json:L8`):
+The hook command, one step per line (`6c3f50b:hooks/hooks.json:L8`):
 
 ```
 LOG="$HOME/.learning-curve/hook.log"; mkdir -p "$HOME/.learning-curve" && {
@@ -98,23 +122,24 @@ LOG="$HOME/.learning-curve/hook.log"; mkdir -p "$HOME/.learning-curve" && {
 }
 ```
 
-1. `>>` appends, so a new session never empties the log of the last one.
-2. `uv run` runs with no pipe, so `$?` is its own exit status. `2>>"$LOG"` sends its stderr to the log, and the shell still sees its exit code.
-3. `rc=$?` comes right after `uv run`, before the `$(date)` on the next line can replace `$?`.
-4. The last line writes `rc`. If `uv` is missing, the log says `exit=127`, which Python's own `except` could never log, since Python never started.
-5. `"${CLAUDE_PLUGIN_ROOT}"` has the `$`, the braces and the quotes, so the path expands in one piece in any shell.
+1. **Expand.** `"${CLAUDE_PLUGIN_ROOT}"` has the `$`, the braces and the quotes, so the path expands as one word in any shell.
+2. **Redirect.** `>>` appends, so a new session never empties the last one's log. `2>>"$LOG"` sends `uv run`'s stderr to the log.
+3. **Run.** `uv run` runs with no pipe after it, so the shell's status is its own.
+4. **Status.** `rc=$?` comes right after `uv run`, before the next line's `$(date)` can replace `$?`. The last line writes `rc`, so if `uv` is missing the log says `exit=127`, which Python's own `except` could never log, since Python never started.
 
 ## Footnotes
 
-- Claude's Bash tool runs commands in the user's shell, here zsh, so the word-split and modifier pitfalls apply to the commands a model writes too, not only to hand-typed ones.
-- `pipestatus` is zsh's array, indexed from 1; bash's `PIPESTATUS` is indexed from 0.
+- `pipestatus` is zsh's array of every command's status in the last pipe, indexed from 1; bash's `PIPESTATUS` is indexed from 0.
+- Examples ran in zsh; bash prints `bash: ./arg.py: No such file or directory` for the same typo, with the same 127.
 
 ## Sources
 
-- [Bash Reference Manual § Shell Operation](https://www.gnu.org/software/bash/manual/html_node/Shell-Operation.html#Shell-Operation), accessed 2026-12-24
+- [Bash Reference Manual § Shell Operation](https://www.gnu.org/software/bash/manual/html_node/Shell-Operation.html#Shell-Operation), accessed 2026-12-27
+- [Bash Reference Manual § Command Search and Execution](https://www.gnu.org/software/bash/manual/html_node/Command-Search-and-Execution.html#Command-Search-and-Execution), accessed 2026-12-27
+- [Bash Reference Manual § Exit Status](https://www.gnu.org/software/bash/manual/html_node/Exit-Status.html#Exit-Status), accessed 2026-12-27
+- [Bash Reference Manual § Redirecting Output](https://www.gnu.org/software/bash/manual/html_node/Redirections.html#Redirecting-Output), accessed 2026-12-27
+- [Bash Reference Manual § Environment](https://www.gnu.org/software/bash/manual/html_node/Environment.html#Environment), accessed 2026-12-27
+- [Bash Reference Manual § Special Parameters](https://www.gnu.org/software/bash/manual/html_node/Special-Parameters.html#index-_0024_003f), accessed 2026-12-27
 - [Bash Reference Manual § Pipelines](https://www.gnu.org/software/bash/manual/html_node/Pipelines.html#Pipelines), accessed 2026-12-24
-- [Bash Reference Manual § Redirecting Output](https://www.gnu.org/software/bash/manual/html_node/Redirections.html#Redirecting-Output), accessed 2026-12-24
-- [Bash Reference Manual § Special Parameters](https://www.gnu.org/software/bash/manual/html_node/Special-Parameters.html#index-_0024_003f), accessed 2026-12-24
-- [Bash Reference Manual § Environment](https://www.gnu.org/software/bash/manual/html_node/Environment.html#Environment), accessed 2026-12-24
-- [zsh § Parameter Expansion](https://zsh.sourceforge.io/Doc/Release/Expansion.html#Parameter-Expansion), accessed 2026-12-24
-- [zsh § Modifiers](https://zsh.sourceforge.io/Doc/Release/Expansion.html#Modifiers), accessed 2026-12-24
+- [zsh § Parameter Expansion](https://zsh.sourceforge.io/Doc/Release/Expansion.html#Parameter-Expansion), accessed 2026-12-27
+- [zsh § Modifiers](https://zsh.sourceforge.io/Doc/Release/Expansion.html#Modifiers), accessed 2026-12-27
