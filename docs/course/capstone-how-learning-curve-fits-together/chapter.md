@@ -1,19 +1,28 @@
 # Capstone: how learning-curve fits together
 
-The earlier chapters each took one topic: plugins, trusting model output, Pydantic, CLIs, safe writes, tests, evals, tooling. This chapter puts them back together as one app: where data enters, which module owns each step, which way the imports run, and how to decide where a new piece of code goes.
+Knowing each technique an app uses is not the same as knowing the app. To change it safely you need its architecture: the path an input takes to storage, which module owns each step, and where a new piece of code should go so the rest keeps holding.
 
-## What the app is
+## The model
 
-learning-curve turns development work into a course. Raw material comes in two ways: a Claude Code session transcript, or the committed code. A model reads it and proposes records: ADRs and concept notes as JSON. Code checks every proposal against the source it cites, and only then writes Markdown to `docs/`. Chapter openings like this one are written by the model directly, then checked with the same citation rule.
+An app's architecture can be read as two views of the same code. The **data flow** follows one input through stages: an entry point receives it, it is snapshotted, validated, planned into effects, stored, and the result reported. The **module graph** shows which module owns each stage and which way imports point: from entry points down to a core of leaf modules that import nothing else in the package. **Placement** uses both: a new rule, input or output joins the stage that has what it needs, in a module whose imports still point one way.
 
-One rule holds everywhere: **the model never writes to `docs/` directly**. A skill stages JSON in `.course/staged/`; a CLI validates and writes it (`ca471b1:README.md:L32`).
+| Part of the model | Question | Section |
+|---|---|---|
+| Data flow | Where does an input enter, become trusted, and get written? | Data flow |
+| Module graph | Which module owns what, and which way do imports run? | Module responsibilities |
+| Placement | Where does a new piece of code go? | Where code belongs |
+
+This chapter is the one whose topic is this codebase. The earlier chapters each taught one technique on its own; here they meet as one app. learning-curve turns development work into a course: a Claude Code session transcript or the committed code goes in, a model proposes ADRs and concept notes as JSON, and code checks every proposal against the source it cites before writing Markdown to `docs/`. One rule holds everywhere: **the model never writes to `docs/` directly**. A skill stages JSON in `.course/staged/`; a CLI validates it and writes every file or none (`6c3f50b:README.md:L41`).
 
 ## Sections
 
-1. [Data flow](data-flow.md): the session path and the code path, from input to a written note.
-2. [Module responsibilities](module-responsibilities.md): which module owns what, and which way imports run.
-3. [Where code belongs](where-code-belongs.md): a decision procedure for new code.
+1. [Data flow](data-flow.md) (used): the data flow, its six stages, and the session and code paths that meet at Validate.
+2. [Module responsibilities](module-responsibilities.md) (used): the module graph, leaf modules, and why an import cycle fails.
+3. [Where code belongs](where-code-belongs.md) (used): placement, as four questions, then this repo's decision list.
 
 ## Sources
 
-None; this chapter is about this repo. Section 2 cites the Python import system.
+The general parts draw on the book *Architecture Patterns with Python* ([cosmicpython.com](https://www.cosmicpython.com/book/preface.html#preface)), Robert C. Martin's [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html#the-dependency-rule), and the Python 3.12 docs on the import system. Each section lists the pages it cites.
+
+- [Architecture Patterns with Python § Preface](https://www.cosmicpython.com/book/preface.html#preface), accessed 2026-12-27
+- [The Clean Architecture § The Dependency Rule](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html#the-dependency-rule), accessed 2026-12-27
