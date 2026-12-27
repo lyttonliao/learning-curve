@@ -74,6 +74,7 @@ For each section, find what the concept is from sources outside the repo before 
 3. **Record** each source as a URL with the `#fragment` of the cited section and today's date as `accessed`. Take the fragment from the heading's `id` in the page's HTML (`curl -s <url> | grep -o 'id="[^"]*"'`), never from the heading text: `WebFetch` returns Markdown without ids, and a guessed fragment passes the format check but lands at the top of the page. A page without section anchors cannot be cited this way; find another page or tell the user.
 4. **Quote only what you read.** `WebFetch` summarizes the part of a long page it did not return verbatim. Re-fetch that part before quoting or citing a claim from it.
 5. **Versions.** Where the repo pins a version, read the docs for that version, or say in the section that the docs describe a newer one.
+6. **Must-cover list.** Before writing a section, list from the sources the five to eight ideas a strong treatment of its concept must cover for the reader level, whether or not the repo uses them: what it is, how it is used, what it guarantees, and the behaviours an engineer hits in ordinary use (a temp file's permissions for an atomic replace, what a child process inherits, a hook's JSON output). The concept part covers each idea, or a footnote names it and links the source. Keep the list in your working notes, not in the opening.
 
 Research one chapter at a time, just before its openings, not the whole outline up front.
 
@@ -97,7 +98,7 @@ Teach before quizzing: a chapter opens with the why, each section with the conce
 4. **Scope.** The capstone is the one chapter whose topic is this codebase, so its openings are about the repo itself and cover all of it; other openings cover only the code their concept spans. An opening is not a file-by-file dump: name a file only for its part in the concept.
 5. **Cite code.** Cite `<sha>:<path>:L<n>` or `L<n>-<m>` wherever pointing at the line helps the reader follow the code. To show an invalid ref as an example, name its parts separately (the file, the commit, the line); written whole, `code refs` rejects it. Rationale is a reason a commit or design doc states, or a property the cited code shows.
 6. **Check.** Run `code refs <file>...` on every opening. It checks code refs only; the Sources list is not checked. On errors, fix the ref from the cited code and rerun; stop on exit 1 and never leave a failing ref on disk.
-7. **Review.** Show the user each opening. They judge whether it teaches the concept before its notes; revise and rerun `code refs` after every change.
+7. **Review.** Check each opening against its must-cover list (step 7.6) and add what is missing. Then show the user each opening. They judge whether it teaches the concept before its notes; revise and rerun `code refs` after every change.
 
 ## 9. Write notes
 
