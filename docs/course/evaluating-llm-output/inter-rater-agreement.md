@@ -101,7 +101,7 @@ The run 6 files are kept, so kappa can be computed from them. Each grader file h
 | a vs c (Opus, Sonnet) | 115/143 | 0.659 | 0.746 |
 | b vs c (Opus, Sonnet) | 121/143 | 0.734 | 0.801 |
 
-The grades are skewed, 86-88 of 143 at level 1 for each grader, which is why 80-89% exact agreement comes out as κ 0.66-0.80. The two Opus runs agree most, as a shared model would. Against the developer's 18 scored labels (`evals/grader-runs/run6-dev.json`), the grader median reaches 13 of 18 exact but κ 0.461 (0.536 linear-weighted): the developer used level 1 for 11 of 18, so chance agreement is high.
+The grades are skewed, 86-88 of 143 at level 1 for each grader, which is why 80-89% exact agreement comes out as κ 0.66-0.80. The two Opus runs agree most, as a shared model would. Against the developer's 18 scored labels (`evals/grader-runs/run6-dev.json`), the grader median reaches 13 of 18 exact but κ 0.461 (0.536 linear-weighted): the developer used level 1 for 11 of 18, so chance agreement is high. Eighteen cases is too few to rank that against the grader pairs. One more match would give 0.553 and one more miss 0.372. A bootstrap (resample the 18 cases with replacement 10,000 times and recompute κ each time) puts 95% of the values between 0.08 and 0.79. The grader pairs rest on 143 cases each.
 
 ## Sources
 
