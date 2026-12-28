@@ -2,36 +2,94 @@
 
 ## The concept
 
-Claude Code finds a plugin's parts by where they sit in the plugin directory. Each component type has a default location: skills in `skills/<name>/SKILL.md`, hooks in `hooks/hooks.json`, subagents in `agents/`, MCP servers in `.mcp.json` ([Plugin manifest reference § Standard layout](https://code.claude.com/docs/en/plugins-reference#standard-layout)). A plugin that keeps to these locations needs no configuration to be loaded.
+A Claude Code extension, such as a skill, a hook or a tool server, starts as a file in one project's `.claude/` directory. To use the same set in another project, or to give it to a teammate, you copy files by hand and keep the copies in step. A plugin makes the set one unit that Claude Code can find, name and load anywhere.
 
-The manifest, `.claude-plugin/plugin.json`, is optional. Without it, Claude Code loads what it finds in the standard layout and takes the name from the directory when the plugin is loaded with `--plugin-dir` ([§ Manifest file](https://code.claude.com/docs/en/plugins-reference#manifest-file)). `name` is the only required key, and every component is namespaced under it ([§ Fields](https://code.claude.com/docs/en/plugins-reference#fields)). You write a manifest for metadata, a component outside its default directory, `userConfig`, or an inline component definition. Only the manifest goes inside `.claude-plugin/`; `skills/`, `commands/` and `hooks/` sit at the plugin root.
+### What a plugin is
 
-Example: a plugin that keeps its skills in `extra-skills/` must say so with `"skills": ["./extra-skills/"]` in the manifest. Moved without that line, the skills do not load.
+A plugin is a directory of components that Claude Code installs and loads as one unit; the components are what it adds to Claude Code, such as skills, subagents, hooks and MCP servers ([Plugins overview § Understand what a plugin is](https://code.claude.com/docs/en/plugins#understand-what-a-plugin-is)). Its life has four stages:
 
-Three path variables let plugin files point at things without knowing where they were installed ([§ Environment variables](https://code.claude.com/docs/en/plugins-reference#environment-variables)):
+1. **Write.** Each component type has a default location under the plugin root: `skills/<name>/SKILL.md`, `agents/*.md`, `hooks/hooks.json`, `.mcp.json` ([Plugin manifest reference § Standard layout](https://code.claude.com/docs/en/plugins/manifest-reference#standard-layout)). The manifest, `.claude-plugin/plugin.json`, is optional, and `name` is its only required key ([§ Fields](https://code.claude.com/docs/en/plugins/manifest-reference#fields)). You write one for metadata, a component outside its default location, or user configuration ([§ Manifest file](https://code.claude.com/docs/en/plugins/manifest-reference#manifest-file)).
+2. **Load.** When a session starts, or when you run `/reload-plugins`, Claude Code scans the default locations and any paths the manifest adds. It namespaces every component under the plugin's name: skill `greet` in plugin `hello` runs as `/hello:greet`. Without a manifest, the name comes from the marketplace entry, or from the directory name under `--plugin-dir` (same section).
+3. **Run.** Each component then waits for its own trigger, covered in the next four sections. An enabled plugin is part of every session: the descriptions of skills and agents Claude can invoke sit in its context on every turn, its MCP servers run, and its hooks fire ([Plugins overview § What an enabled plugin adds to your sessions](https://code.claude.com/docs/en/plugins#what-an-enabled-plugin-adds-to-your-sessions)).
+4. **Locate.** A plugin does not know where it will be installed, so its files refer to each other through path variables that Claude Code fills in ([§ Environment variables](https://code.claude.com/docs/en/plugins/manifest-reference#environment-variables)): `${CLAUDE_PLUGIN_ROOT}` is the installed directory, `${CLAUDE_PLUGIN_DATA}` a directory kept across updates, `${CLAUDE_PROJECT_DIR}` the project root.
 
-| Variable | Resolves to | Use it for |
-|---|---|---|
-| `${CLAUDE_PLUGIN_ROOT}` | The installed version's directory | Scripts and config bundled with the plugin |
-| `${CLAUDE_PLUGIN_DATA}` | `~/.claude/plugins/data/<id>/`, kept across updates | Installed dependencies, caches |
-| `${CLAUDE_PROJECT_DIR}` | The project root | Project-local files |
+A plugin named `hello`, with one of each component, the chapter's running example:
 
-`${CLAUDE_PLUGIN_ROOT}` changes when the plugin updates, so state written there is lost on the next update. The docs point persistent files at `${CLAUDE_PLUGIN_DATA}` instead.
+```
+hello/
+├── .claude-plugin/plugin.json      {"name": "hello", "version": "0.1.0", ...}
+├── skills/greet/SKILL.md
+├── skills/release/SKILL.md
+├── agents/reviewer.md
+├── hooks/hooks.json
+├── .mcp.json
+└── scripts/block-rm.sh, kb_server.py
+```
+
+`claude plugin validate` reads the directory the way the loader will. Its `Provides` list is what each file became once namespaced:
+
+```
+$ claude plugin validate ./hello
+...
+Provides:
+  ❯ hooks: PreToolUse Bash command "\"${CLAUDE_PLUGIN_ROOT}/scripts/block-rm.sh\""
+  ❯ hooks: SessionEnd command "echo ended >> \"${CLAUDE_PLUGIN_DATA}/log\""
+  ❯ mcpServers: kb stdio uv ["run","-q","--with","mcp","python","${CLAUDE_PLUGIN_ROOT}/scripts/kb_server.py"]
+  ❯ skills: hello:greet
+  ❯ skills: hello:release
+  ❯ agents: hello:reviewer
+...
+✔ Validation passed
+```
+
+The `scripts/` folder appears nowhere in the list: it is not a component, only files the hook and the server point at. The same plugin with two manifest mistakes, a `skills` path that does not exist and a misspelled `hooks` key, fails:
+
+```
+✘ Found 1 error:
+  ❯ skills[0]: Path not found: ./extra-skills/. The runtime loader will report this as a load failure.
+⚠ Found 1 warning:
+  ❯ hookz: Unknown field 'hookz' — did you mean 'hooks'? Claude Code ignores unrecognized fields at load time, so this field has no effect.
+✘ Validation failed
+```
+
+**What a `.claude/` directory does not do.** The same files work without a plugin: a skill in `~/.claude/skills/` is available in every project on your machine ([Plugins overview § Decide whether you need a plugin](https://code.claude.com/docs/en/plugins#decide-whether-you-need-a-plugin)). What loose files lack is the unit: no shared name prefix, no version, and no command a teammate runs to install the set and receive updates. Loose files suit your own setup; a plugin suits a setup you share, install in many projects or release in versions.
+
+### Rules
+
+**Only the manifest goes in `.claude-plugin/`.** `skills/`, `commands/` and `hooks/` sit at the plugin root ([§ Manifest file](https://code.claude.com/docs/en/plugins/manifest-reference#manifest-file)). A `skills/` directory placed inside `.claude-plugin/` loads a plugin whose skills are missing, with no error ([Create a plugin § The plugin loads but its skills are missing](https://code.claude.com/docs/en/plugins/create#the-plugin-loads-but-its-skills-are-missing)). A `CLAUDE.md` at the plugin root is not loaded either: a plugin carries instructions only as skills ([§ Standard layout](https://code.claude.com/docs/en/plugins/manifest-reference#standard-layout)).
+
+**A manifest path adds to some defaults and replaces others.** A `skills` entry adds directories to the `skills/` scan; `commands` and `agents` entries replace the default scan, so listing one agent file hides the rest of `agents/` ([Add components to a plugin § Skills](https://code.claude.com/docs/en/plugins/components#skills), [§ Agents](https://code.claude.com/docs/en/plugins/components#agents)). An unknown top-level key is stripped with only a warning, as `hookz` shows above ([§ Unrecognized fields](https://code.claude.com/docs/en/plugins/manifest-reference#unrecognized-fields)).
+
+**The name is the namespace.** Every component is addressed as `<plugin>:<name>`, so renaming the plugin renames every command its users type. The name takes no spaces, `@`, `:` or path separators; use kebab-case ([§ name](https://code.claude.com/docs/en/plugins/manifest-reference#name)).
+
+**Write state to `${CLAUDE_PLUGIN_DATA}`, never under `${CLAUDE_PLUGIN_ROOT}`.** A marketplace install copies each version into its own cache directory, `cache/<marketplace>/<plugin>/<version>/`, so the root path changes on every update ([Plugin loading reference § Find plugins on disk](https://code.claude.com/docs/en/plugins/loading#find-plugins-on-disk)). The data directory is `~/.claude/plugins/data/<id>/`, kept across updates and, by default, deleted when the plugin's last installation is uninstalled ([§ Environment variables](https://code.claude.com/docs/en/plugins/manifest-reference#environment-variables)). After one session, `hello`'s `SessionEnd` hook had written its line there:
+
+```
+$ cat ~/.claude/plugins/data/hello-inline/log
+ended
+```
+
+The id is `hello@inline`, a `--plugin-dir` load, with `@` replaced by `-`.
+
+**The variables are filled into plugin files, not into Claude's shell.** Claude Code substitutes them in hook commands, MCP server configs and skill bodies, and exports them to hook and server processes. Commands Claude runs through its Bash tool do not have them in their environment ([§ Where each variable resolves](https://code.claude.com/docs/en/plugins/manifest-reference#where-each-variable-resolves)). A skill that runs a bundled script writes `${CLAUDE_PLUGIN_ROOT}` in its body, where it is replaced before Claude reads the text.
 
 ## In this repo
+
+learning-curve ships as a plugin so that one install gives a project its skills and its `SessionEnd` capture hook. Every component sits at its default location, so the manifest is three metadata keys, and every component reaches the Python package through one command form built on `${CLAUDE_PLUGIN_ROOT}`.
 
 ### Map
 
 | Piece | Code | Job |
 |---|---|---|
-| Manifest | `ea5d59e:.claude-plugin/plugin.json:L1-5` | `name`, `version`, `description`. No component keys: everything is at its default location. |
-| Skills | `skills/<name>/SKILL.md` | 4 skills: `learning-curve`, `code-lessons`, `select`, `decision`. |
-| Hooks | `ea5d59e:hooks/hooks.json:L1-14` | One `SessionEnd` hook. |
-| Python package | `learning_curve/`, `ea5d59e:pyproject.toml:L1-7` | The code skills and hooks call. Not a plugin component: Claude Code does not load it, the commands below run it. |
+| Manifest | `6c3f50b:.claude-plugin/plugin.json:L1-5` | `name`, `version`, `description`; no component keys. |
+| Skills | `skills/<name>/SKILL.md` | Five skills: `learning-curve`, `code-lessons`, `drift`, `select`, `decision`. |
+| Hook | `6c3f50b:hooks/hooks.json:L1-14` | One `SessionEnd` handler. |
+| Marketplace | `6c3f50b:.claude-plugin/marketplace.json:L1-11` | Lists the repo itself as a plugin; see [Marketplaces](marketplaces.md). |
+| Python package | `learning_curve/`, `6c3f50b:pyproject.toml:L1-11` | Not a component: Claude Code does not load it; skills and the hook run it. |
 
 ### Traced flow: how a skill reaches Python from any project
 
-1. Claude Code loads the plugin. The manifest has no component keys, so Claude Code reads `skills/` and `hooks/hooks.json` at their default paths (`ea5d59e:.claude-plugin/plugin.json:L1-5`):
+1. **Write.** The manifest names the plugin and nothing else (`6c3f50b:.claude-plugin/plugin.json:L1-5`):
 
    ```
    {
@@ -41,58 +99,54 @@ Three path variables let plugin files point at things without knowing where they
    }
    ```
 
-   The directory it reads:
+2. **Load.** Claude Code scans `skills/` and `hooks/hooks.json` at their default paths. `claude plugin validate .` on the repo, whose plugin files match `6c3f50b`, lists what it found (paths shortened):
 
    ```
-   .claude-plugin/plugin.json
-   skills/learning-curve/SKILL.md      (also code-lessons, select, decision)
-   hooks/hooks.json
-   learning_curve/                     not a component; run by the commands below
-   pyproject.toml, uv.lock
+   Provides:
+     ❯ hooks: SessionEnd command "LOG=\"$HOME/.learning-curve/hook.log\"; ..."
+     ❯ skills: learning-curve:code-lessons
+     ❯ skills: learning-curve:decision
+     ❯ skills: learning-curve:drift
+     ❯ skills: learning-curve:learning-curve
+     ❯ skills: learning-curve:select
+   ...
+   ✔ Validation passed with warnings
    ```
 
-2. A skill's body gives the one command form it runs (`ea5d59e:skills/learning-curve/SKILL.md:L14`):
+   The warnings are a missing `author` and a missing marketplace `description`.
+
+3. **Locate.** Each skill body names one command form (`6c3f50b:skills/learning-curve/SKILL.md:L14`):
 
    ```
    uv run -q --project "${CLAUDE_PLUGIN_ROOT}" python -m learning_curve.<module> <args>
    ```
 
-   The hook runs the same form on `SessionEnd`. Its one-line `command`, split here for reading (`ea5d59e:hooks/hooks.json:L8`):
+   Claude Code replaces `${CLAUDE_PLUGIN_ROOT}` before Claude reads the body. The hook's command uses the same form (`6c3f50b:hooks/hooks.json:L8`), where Claude Code substitutes it too.
 
-   ```
-   LOG="$HOME/.learning-curve/hook.log"; mkdir -p "$HOME/.learning-curve" && {
-     echo "$(date -u +%FT%TZ) [$$] started" >> "$LOG";
-     uv run -q --project "${CLAUDE_PLUGIN_ROOT}" python -m learning_curve.course session-end 2>>"$LOG";
-     rc=$?; echo "$(date -u +%FT%TZ) [$$] finished exit=$rc" >> "$LOG"; }
-   ```
+4. **Run.** `--project` makes `uv` use the plugin's own `pyproject.toml` and lock file, while the working directory stays the user's project (`6c3f50b:pyproject.toml:L1-7`). The user's project needs no Python setup. The build system makes the package importable that way (`6c3f50b:pyproject.toml:L9-11`).
 
-   Claude Code expands `${CLAUDE_PLUGIN_ROOT}` to the installed plugin directory.
-
-3. `--project` makes `uv` use the plugin's own `pyproject.toml` and lock file, while the working directory stays the user's project (`ea5d59e:pyproject.toml:L1-7`):
-
-   ```
-   [project]
-   name = "learning-curve"
-   version = "0.1.0"
-   requires-python = ">=3.12"
-   dependencies = [
-       "pydantic>=2.14.3",
-   ]
-   ```
-
-   The user's project needs no Python setup.
-
-4. The code writes its state outside the plugin directory: `.course/` in the user's project, and `~/.learning-curve/hook.log` from the hook command above. The code keeps no state under `${CLAUDE_PLUGIN_ROOT}`. The one thing there is uv's `.venv`, created by `uv run --project`; uv rebuilds it in the new directory after an update, so the first hook run after an update is slower.
+5. **State.** The code writes outside the plugin directory: `.course/` in the user's project, and `~/.learning-curve/hook.log` from the hook command. Nothing it keeps lives under `${CLAUDE_PLUGIN_ROOT}`.
 
 ## Footnotes
 
-- `version` is set (`ea5d59e:.claude-plugin/plugin.json:L3`). The docs say setting it keeps users on that version until it changes ([§ Fields](https://code.claude.com/docs/en/plugins-reference#fields)), so a release needs a bump.
-- `claude plugin validate <dir>` is the authoritative manifest check ([§ Validate the manifest](https://code.claude.com/docs/en/plugins-reference#validate-the-manifest)); see [Testing and debugging](testing-and-debugging.md).
+- This repo's install loads in place: `claude plugin list` shows it `Read from: /…/learning-curve`, because the marketplace was added from a local path. Such a plugin loads its current source files at every session start, whatever its `version` says ([§ Versions and updates](https://code.claude.com/docs/en/plugins/loading#versions-and-updates)).
+- `--plugin-dir` takes one plugin's root. Pointed at a marketplace root, it does not read `marketplace.json`, so plugins under `plugins/` do not load, with no error ([Create a plugin § --plugin-dir at a marketplace root](https://code.claude.com/docs/en/plugins/create#plugin-dir-at-a-marketplace-root-doesn’t-load-the-plugins-under-plugins/)).
 
 ## Sources
 
-- [Plugin manifest reference § Standard layout](https://code.claude.com/docs/en/plugins-reference#standard-layout), accessed 2026-12-18
-- [Plugin manifest reference § Manifest file](https://code.claude.com/docs/en/plugins-reference#manifest-file), accessed 2026-12-18
-- [Plugin manifest reference § Fields](https://code.claude.com/docs/en/plugins-reference#fields), accessed 2026-12-18
-- [Plugin manifest reference § Environment variables](https://code.claude.com/docs/en/plugins-reference#environment-variables), accessed 2026-12-18
-- [Plugin manifest reference § Validate the manifest](https://code.claude.com/docs/en/plugins-reference#validate-the-manifest), accessed 2026-12-18
+- [Plugins overview § Understand what a plugin is](https://code.claude.com/docs/en/plugins#understand-what-a-plugin-is), accessed 2026-12-27
+- [Plugins overview § Decide whether you need a plugin](https://code.claude.com/docs/en/plugins#decide-whether-you-need-a-plugin), accessed 2026-12-27
+- [Plugins overview § What an enabled plugin adds to your sessions](https://code.claude.com/docs/en/plugins#what-an-enabled-plugin-adds-to-your-sessions), accessed 2026-12-27
+- [Plugin manifest reference § Standard layout](https://code.claude.com/docs/en/plugins/manifest-reference#standard-layout), accessed 2026-12-27
+- [Plugin manifest reference § Fields](https://code.claude.com/docs/en/plugins/manifest-reference#fields), accessed 2026-12-27
+- [Plugin manifest reference § Manifest file](https://code.claude.com/docs/en/plugins/manifest-reference#manifest-file), accessed 2026-12-27
+- [Plugin manifest reference § Unrecognized fields](https://code.claude.com/docs/en/plugins/manifest-reference#unrecognized-fields), accessed 2026-12-27
+- [Plugin manifest reference § name](https://code.claude.com/docs/en/plugins/manifest-reference#name), accessed 2026-12-27
+- [Plugin manifest reference § Environment variables](https://code.claude.com/docs/en/plugins/manifest-reference#environment-variables), accessed 2026-12-27
+- [Plugin manifest reference § Where each variable resolves](https://code.claude.com/docs/en/plugins/manifest-reference#where-each-variable-resolves), accessed 2026-12-27
+- [Add components to a plugin § Skills](https://code.claude.com/docs/en/plugins/components#skills), accessed 2026-12-27
+- [Add components to a plugin § Agents](https://code.claude.com/docs/en/plugins/components#agents), accessed 2026-12-27
+- [Create a plugin § The plugin loads but its skills are missing](https://code.claude.com/docs/en/plugins/create#the-plugin-loads-but-its-skills-are-missing), accessed 2026-12-27
+- [Create a plugin § --plugin-dir at a marketplace root doesn't load the plugins under plugins/](https://code.claude.com/docs/en/plugins/create#plugin-dir-at-a-marketplace-root-doesn’t-load-the-plugins-under-plugins/), accessed 2026-12-27
+- [Plugin loading reference § Find plugins on disk](https://code.claude.com/docs/en/plugins/loading#find-plugins-on-disk), accessed 2026-12-27
+- [Plugin loading reference § Versions and updates](https://code.claude.com/docs/en/plugins/loading#versions-and-updates), accessed 2026-12-27

@@ -1,17 +1,18 @@
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 
 import pytest
 
 from learning_curve import code
-from learning_curve.code import code_context, diff_since, files, main, refs
+from learning_curve.code import code_context, diff_since, files, history, main, refs, tree
 from learning_curve.concept import render_concept
 from learning_curve.models import Concept
 
 
-def commit_file(root: Path, name: str, text: str) -> str:
+def commit_file(root: Path, name: str, text: str, message: str = "seed") -> str:
     """Commit `text` as `name` in a fresh repo at `root`; return the commit SHA.
 
     Ignores global and system git config, so signing, hooks or templates there cannot break it.
@@ -22,7 +23,7 @@ def commit_file(root: Path, name: str, text: str) -> str:
     (root / name).parent.mkdir(parents=True, exist_ok=True)
     (root / name).write_text(text)
     subprocess.run([*git, "add", name], check=True, env=env)
-    subprocess.run([*git, "commit", "-qm", "seed"], check=True, env=env)
+    subprocess.run([*git, "commit", "-qm", message], check=True, env=env)
     out = subprocess.run(
         [*git, "rev-parse", "HEAD"], capture_output=True, text=True, check=True, env=env
     )
@@ -76,6 +77,11 @@ def test_main_tree_and_short_sha(tmp_path: Path, capsys: pytest.CaptureFixture[s
     assert main(["--root", str(tmp_path), "files", "d/a.py"]) == 0
     header = capsys.readouterr().out.splitlines()[0]
     assert sha.startswith(header.removesuffix(":d/a.py"))
+
+
+def test_tree_prints_non_ascii_path_unquoted(tmp_path: Path) -> None:
+    sha = commit_file(tmp_path, "café.py", "x\n")
+    assert tree(tmp_path, sha) == "café.py\n"
 
 
 def test_main_rejects_tree_rev(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -219,6 +225,42 @@ def test_diff_since_follows_a_rename(tmp_path: Path) -> None:
     assert "rename from old.py\nrename to new.py" in diff
     assert "-4\n+four\n" in diff
     assert "-1\n" not in diff
+
+
+def test_history_prints_bodies_of_commits_touching_paths_newest_first(tmp_path: Path) -> None:
+    commit_file(tmp_path, "a/x.py", "1\n", "first a\n\nwhy a")
+    commit_file(tmp_path, "b/y.py", "1\n", "only b")
+    sha = commit_file(tmp_path, "a/x.py", "2\n", "second a")
+    text = history(tmp_path, sha, ["a"])
+    headers = re.findall(r"^[0-9a-f]{7,} \d{4}-\d{2}-\d{2} (.*)$", text, re.MULTILINE)
+    assert headers == ["second a", "first a"]
+    assert "\nwhy a\n" in text
+    assert "only b" not in text
+
+
+def test_history_pages_at_commit_boundaries(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sha = commit_file(tmp_path, "a.py", "1\n", "one")
+    with pytest.raises(ValueError, match="no commit up to"):
+        history(tmp_path, sha, ["nope"])
+    commit_file(tmp_path, "a.py", "2\n", "two")
+    sha = commit_file(tmp_path, "a.py", "3\n", "three")
+    monkeypatch.setattr(code, "_MAX_CHARS", 5)
+    page = history(tmp_path, sha, ["a.py"], 2)
+    assert page.startswith("page 2 of 3\n\n")
+    assert page.endswith(" two\n")
+    with pytest.raises(ValueError, match="past the last page, 3"):
+        history(tmp_path, sha, ["a.py"], 4)
+
+
+def test_main_history_reads_up_to_rev(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    first = commit_file(tmp_path, "a.py", "1\n", "old")
+    commit_file(tmp_path, "a.py", "2\n", "new")
+    assert main(["--root", str(tmp_path), "--rev", first, "history", "a.py", "--page", "1"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("page 1 of 1\n\n")
+    assert out.endswith(" old\n")
 
 
 def write_note(path: Path, *refs: str) -> str:

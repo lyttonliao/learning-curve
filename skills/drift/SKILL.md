@@ -7,7 +7,7 @@ allowed-tools: Bash(uv run *), Bash(git status *), Bash(grep *)
 
 # Drift review
 
-A code ref is pinned to a commit, so a note can go stale when its file changes (ADR 0092). The code gathers the diffs; you judge whether each note's lesson still holds. A diff alone does not answer that: a rename keeps the lesson, a changed tradeoff alters it, a deleted feature ends it.
+A code ref is pinned to a commit, so a note can go stale when its file changes. The code gathers the diffs; you judge whether each note's lesson still holds. A diff alone does not answer that: a rename keeps the lesson, a changed tradeoff alters it, a deleted feature ends it.
 
 Run every command from the project root as:
 
@@ -33,14 +33,14 @@ For each stale note, read the note and its diff, then run `code files <path>` fo
 - **Changed:** the code is there but the lesson no longer reads true: the tradeoff, the mechanism or the reason differs. Example: a check that failed on the first error now collects every error.
 - **Gone:** the code the note teaches no longer exists. Before ruling it, search the `HEAD` tree for the function, class or idea under another name or file (`code tree`, then `code files`): a file that was split or mostly rewritten shows as deleted, not renamed.
 
-Judge only from the diff, the `HEAD` code, commit messages, ADRs and DESIGN.md. Never invent a reason for a change.
+Judge only from the diff, the `HEAD` code, commit messages and the project's design docs. Never invent a reason for a change.
 
 ## 4. Stage updates
 
 For every unchanged or changed note, stage a concept with `updates: <slug>`. All of them go in one JSON list at `.course/staged/drift-<short sha of HEAD>.json`.
 
 - Copy `title`, `kind`, `category`, `part`, `rubric` and `tags` from the note's front matter, and `explanation` and `why_it_came_up` from its sections.
-- **Sources:** list every code location the lesson still needs, at `HEAD`, as `{"kind": "code", "ref": "<sha>:<path>:L<n>-<m>"}` from the `code files` header and markers. They replace all of the note's old code refs (ADR 0100): a location you leave out is lost. Transcript, commit and doc sources stay without being listed.
+- **Sources:** list every code location the lesson still needs, at `HEAD`, as `{"kind": "code", "ref": "<sha>:<path>:L<n>-<m>"}` from the `code files` header and markers. They replace all of the note's old code refs: a location you leave out is lost. Transcript, commit and doc sources stay without being listed.
 - `session_ids` is `[]`; the note's sessions are kept. Omit `misconception`; the note's is kept.
 - **Unchanged:** keep `explanation` and `why_it_came_up` verbatim, except an identifier the code renamed: update its name, and nothing else.
 - **Changed only:** in `explanation` and `why_it_came_up`, edit only the sentences the change made false; keep every other sentence verbatim. Regrade a rubric dimension only if the change moves it (state why in its reason).

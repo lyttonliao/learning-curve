@@ -86,11 +86,11 @@ _MAX_CHARS = 100_000  # one model read; past it the model asks for fewer files
 def tree(root: Path, sha: str) -> str:
     """Return every path tracked at commit `sha`, one per line."""
     return subprocess.run(
-        ["git", "-C", str(root), "ls-tree", "-r", "--name-only", sha],
+        ["git", "-C", str(root), "ls-tree", "-r", "--name-only", "-z", sha],
         capture_output=True,
         text=True,
         check=True,
-    ).stdout
+    ).stdout.replace("\0", "\n")  # -z: real names, not "caf\303\251.py"
 
 
 def files(root: Path, sha: str, paths: Sequence[str]) -> str:
@@ -114,6 +114,39 @@ def files(root: Path, sha: str, paths: Sequence[str]) -> str:
     if len(text) > _MAX_CHARS:
         raise ValueError(f"{len(text):,} chars is over {_MAX_CHARS:,}; ask for fewer files")
     return text
+
+
+def history(root: Path, sha: str, paths: Sequence[str], page: int = 1) -> str:
+    """Return page `page` of the messages of every commit up to `sha` that touched `paths`.
+
+    Newest first; each commit is `<sha> <date> <subject>`, then its body: the reasons live in
+    bodies. Pages split at commit boundaries under `_MAX_CHARS`, so no commit is cut or dropped.
+
+    Raises:
+        ValueError: no commit touches `paths`, or `page` is past the last page.
+    """
+    log = subprocess.run(
+        ["git", "-C", str(root), "log", "-z", "--format=%h %as %s%n%b", sha, "--"]
+        + [f":(top,literal){p}" for p in paths],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    commits = [commit for commit in log.split("\0") if commit]
+    if not commits:
+        raise ValueError(f"no commit up to {sha} touches {', '.join(paths)}")
+    pages: list[list[str]] = [[]]
+    size = 0
+    for commit in commits:
+        # a single commit past the cap gets a page to itself rather than being cut
+        if pages[-1] and size + len(commit) > _MAX_CHARS:
+            pages.append([])
+            size = 0
+        pages[-1].append(commit)
+        size += len(commit) + 1
+    if not 1 <= page <= len(pages):
+        raise ValueError(f"page {page} is past the last page, {len(pages)}")
+    return f"page {page} of {len(pages)}\n\n" + "\n".join(pages[page - 1])
 
 
 # Every token ending in `:L<n>` is a candidate, except a full transcript ref (UUID session id),
@@ -167,8 +200,37 @@ def drift(root: Path, note: Path) -> str:
     return "\n".join([f"# {note}", *changed]) if changed else ""
 
 
+def check_refs(root: Path, paths: Sequence[Path]) -> int:
+    """Check the code refs in each Markdown file; return 1 with every error as JSON, else 0."""
+    errors = []
+    for file in paths:
+        try:
+            text = file.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as e:
+            errors.append({"type": "value_error", "loc": [str(file)], "msg": str(e)})
+            continue
+        errors += [
+            {"type": "value_error", "loc": [str(file)], "msg": msg} for msg in refs(root, text)
+        ]
+    return fail(errors) if errors else 0
+
+
+def report_drift(root: Path, notes: Sequence[Path]) -> int:
+    """Print the drift report of every note; return 1 with every bad note as JSON, else 0."""
+    errors, reports = [], []
+    for note in notes:
+        try:
+            reports.append(drift(root, note))
+        except (OSError, ValueError) as e:
+            errors.append({"type": "value_error", "loc": [str(note)], "msg": str(e)})
+    if errors:
+        return fail(errors)
+    print("\n".join(report for report in reports if report), end="")
+    return 0
+
+
 def main(argv: Sequence[str]) -> int:
-    """Print the file tree or line-numbered files of `--root` at `--rev`.
+    """Run one `code` subcommand on `--root`, reading code at `--rev`.
 
     Returns 1 with JSON errors for a bad rev or path, the error shape every CLI here prints.
     """
@@ -184,35 +246,17 @@ def main(argv: Sequence[str]) -> int:
     sub.add_parser("drift", help="show what changed in the code each note cites").add_argument(
         "notes", nargs="+", type=Path
     )
+    hist = sub.add_parser("history", help="print messages of commits that touch paths")
+    hist.add_argument("paths", nargs="+")
+    hist.add_argument("--page", type=int, default=1, help="page to print; the header says how many")
     args = parser.parse_args(argv)
     if error := repo_error(args.root):
         return fail([{"type": "value_error", "loc": ["--root"], "msg": error}])
 
     if args.command == "refs":
-        errors = []
-        for file in args.files:
-            try:
-                text = file.read_text(encoding="utf-8")
-            except (OSError, UnicodeDecodeError) as e:
-                errors.append({"type": "value_error", "loc": [str(file)], "msg": str(e)})
-                continue
-            errors += [
-                {"type": "value_error", "loc": [str(file)], "msg": msg}
-                for msg in refs(args.root, text)
-            ]
-        return fail(errors) if errors else 0
-
+        return check_refs(args.root, args.files)
     if args.command == "drift":
-        errors, reports = [], []
-        for note in args.notes:
-            try:
-                reports.append(drift(args.root, note))
-            except (OSError, ValueError) as e:
-                errors.append({"type": "value_error", "loc": [str(note)], "msg": str(e)})
-        if errors:
-            return fail(errors)
-        print("\n".join(report for report in reports if report), end="")
-        return 0
+        return report_drift(args.root, args.notes)
 
     # resolve once, so every header cites the same commit even if HEAD moves mid-run
     rev = subprocess.run(
@@ -225,13 +269,22 @@ def main(argv: Sequence[str]) -> int:
         return fail([{"type": "value_error", "loc": ["--rev"], "msg": rev.stderr.strip()}])
     sha = rev.stdout.strip()
 
+    if args.command == "history":
+        try:
+            print(history(args.root, sha, args.paths, args.page), end="")
+        except ValueError as e:
+            return fail([{"type": "value_error", "loc": ["paths"], "msg": str(e)}])
+        return 0
+
     if args.command == "tree":
         print(tree(args.root, sha), end="")
         return 0
+
     try:
         print(files(args.root, sha, args.paths))
     except ValueError as e:
         return fail([{"type": "value_error", "loc": ["paths"], "msg": str(e)}])
+
     return 0
 
 
