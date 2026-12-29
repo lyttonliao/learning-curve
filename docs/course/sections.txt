@@ -25,6 +25,7 @@ safe-file-writes/torn-writes                                      senior
 safe-file-writes/append-only-logs                                 senior
 safe-file-writes/check-then-act-races                             senior
 safe-file-writes/all-or-nothing-batches                           senior
+safe-file-writes/untrusted-names-as-paths                         mid
 git-as-a-data-source/reading-a-commit                             senior
 git-as-a-data-source/pathspecs-and-machine-output                 senior
 git-as-a-data-source/history-and-renames                          senior
