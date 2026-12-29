@@ -48,3 +48,4 @@ evaluating-llm-output/calibration-bias                            senior
 capstone-how-learning-curve-fits-together/data-flow               senior
 capstone-how-learning-curve-fits-together/module-responsibilities senior
 capstone-how-learning-curve-fits-together/where-code-belongs      senior
+capstone-how-learning-curve-fits-together/recording-decisions     senior
