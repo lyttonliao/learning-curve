@@ -248,6 +248,10 @@ def test_concept_round_trips() -> None:
             {"rubric": {**CONCEPT_GOOD["rubric"], "centrality": {"reason": "r", "grade": 4}}},
             ("rubric", "centrality", "grade"),
         ),
+        (  # senior is the top level
+            {"rubric": {**CONCEPT_GOOD["rubric"], "level": {"reason": "r", "grade": 3}}},
+            ("rubric", "level", "grade"),
+        ),
         (
             {"rubric": {**CONCEPT_GOOD["rubric"], "gap_cost": {"reason": "r", "grade": True}}},
             ("rubric", "gap_cost", "grade"),
@@ -285,7 +289,7 @@ def test_rubric_importance_is_exposure_times_severity(
         "usage": {"reason": "r", "grade": usage},
         "gap_cost": {"reason": "r", "grade": gap_cost},
         "centrality": {"reason": "r", "grade": centrality},
-        "level": {"reason": "r", "grade": 3},
+        "level": {"reason": "r", "grade": 2},
     }
     assert (
         Concept.model_validate({**CONCEPT_GOOD, "rubric": rubric}).rubric.importance == importance
