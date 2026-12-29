@@ -41,6 +41,14 @@ trusting-llm-output/structured-output                             senior
 trusting-llm-output/validate-then-retry                           senior
 trusting-llm-output/grounding-claims-in-citations                 senior
 trusting-llm-output/citing-code-at-a-commit                       senior
+llm-pipeline-design/code-vs-model                                 senior
+llm-pipeline-design/context-budgets                               senior
+llm-pipeline-design/discovery-vs-retrieval                        senior
+llm-pipeline-design/what-the-digest-keeps                         senior
+llm-pipeline-design/note-granularity                              senior
+llm-pipeline-design/updates-and-duplicates                        senior
+llm-pipeline-design/provenance                                    senior
+llm-pipeline-design/evolving-stored-data                          senior
 evaluating-llm-output/rubrics                                     senior
 evaluating-llm-output/reliability-vs-validity                     senior
 evaluating-llm-output/inter-rater-agreement                       senior
