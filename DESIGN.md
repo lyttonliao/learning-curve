@@ -126,9 +126,9 @@ Importance only picks which notes get quizzed when notes outnumber question slot
 - **Gap cost is one scale**, recovery cost. A crash seen on first run is usually 1; a wrong result a test catches, 2; silent wrong data, data loss or a security hole, 3. Detectability folds in: a silent failure spreads before anyone sees it.
 - **Centrality is graded per category**, notes side by side, at most two 3s per category.
 - **Reasons name the scenario first**, so disagreement shows as different scenarios. Boundary notes are graded three times and take the median.
-- **Level** (ADR 0085): the engineer level expected to know the concept already (0 beginner, 1 mid, 2 senior, 3 staff+). A note below the user's configured level starts unchecked in `course list`, never dropped.
+- **Level** (ADR 0085): the engineer level expected to know the concept already (0 beginner, 1 mid, 2 senior; senior is the top). Notes and course sections are both graded; a section below the user's level starts unchecked in `course list`, never dropped. Sections are written once for every level, so changing level regenerates nothing.
 - **Depth follows usage:** explain at the shallowest depth that explains behaviour the project hits.
-- **Selection order:** part, then category, then importance, `gap_cost`, slug (ADRs 0087, 0088).
+- **Selection:** by section, in the order `docs/course/sections.txt` lists them, each line `<chapter>/<section> <level>` (ADR 0104).
 
 ### Grader evals
 
@@ -201,7 +201,7 @@ Each phase is usable on its own.
 Shipped: `Decision` and `Concept` models, `validate`, `adr` and `notes` CLIs, the `SessionEnd` hook and queue, the transcript digest, the `learning-curve`, `decision` and `select` skills, and the plugin manifest. Live batches wrote this repo's ADRs and notes. Lessons that shaped the design:
 
 - Format checks are not enough: the first spike cited 18 well-formed refs that pointed at nothing, so citations are checked against the digest.
-- Per-note review does not scale (about 150 notes for 14 sessions), so the user reviews by category and confirms only decisions one by one.
+- Per-note review does not scale (about 150 notes for 14 sessions), so the user confirms only decisions one by one and picks topics, never notes, at the end (ADR 0104).
 - Chunking the digest is deferred: the largest is 65,627 chars. Split at exchange boundaries past about 100,000.
 
 ### Phase 1 — Code lessons, then chapters

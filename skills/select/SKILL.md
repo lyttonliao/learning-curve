@@ -1,13 +1,13 @@
 ---
 name: select
-description: Let the user choose which concept notes go into their course, by whole category or single note. Use when the user asks to pick, choose, select or change what their course covers.
+description: Let the user choose which topics go into their course, by whole chapter or single section. Use when the user asks to pick, choose, select or change what their course covers.
 disable-model-invocation: true
 allowed-tools: Bash(uv run *)
 ---
 
-# Select course notes
+# Select course topics
 
-The user decides what they learn before a course is generated. Show the notes grouped by part and category, let the user check or uncheck whole groups or single notes, and save each choice with the CLI.
+The user picks topics after every section is written, so they choose from all of them (ADR 0104). Show the sections grouped by chapter, let the user uncheck or check whole chapters or single sections, and save each choice with the CLI. Notes are not shown: they follow their section's pick.
 
 Run every command from the project root as:
 
@@ -15,28 +15,29 @@ Run every command from the project root as:
 
 ## 1. List
 
-Run `course list`. It prints one header per group, `<part> / <category>`, then that group's notes in course order, one slug per line:
+Run `course list`. It prints one header per chapter, then that chapter's sections in reading order, one `chapter/section` id per line:
 
-    fundamentals / Testing
-      [x] break-the-code-on-purpose-to-prove-a-test-guards-it
-      [ ] a-negative-test-must-assert-why-it-failed
+    building-python-clis
+      [ ] building-python-clis/exit-codes
+      [x] building-python-clis/calling-subprocesses
 
-- `[x]` is in the course, `[ ]` is left out. A note starts `[ ]` when it is below the user's level; it is still there to pick.
-- If it fails with `config.json missing` or `has no valid level`, ask the user their level (`beginner`, `mid`, `senior` or `staff`), run `course init --level <level>`, then list again.
+- `[x]` is in the course, `[ ]` is left out. A section starts `[ ]` when it is below the user's level; it is still there to pick.
+- If it fails with `config.json missing` or `has no valid level`, ask the user their level (`beginner`, `mid` or `senior`), run `course init --level <level>`, then list again.
+- If it fails on `sections.txt`, show the error and stop: `docs/course/sections.txt` lists every section in reading order, and fixing it is a course edit, not a pick.
 
-## 2. Show the groups
+## 2. Show the chapters
 
-Show one line per group: the header and how many of its notes are checked, such as `fundamentals / Testing: 4 of 6`. Keep the printed order; it is the course order. Show a group's notes only when the user opens it, by slug with its checkbox.
+Show one line per chapter: its header and how many of its sections are checked, such as `building-python-clis: 1 of 7`. Keep the printed order; it is the reading order. Show a chapter's sections only when the user opens it, by id with its checkbox.
 
 ## 3. Apply the user's choices
 
-- A whole group: run `course check` or `course uncheck` with every slug listed under that header, in one call.
-- Single notes: run it with those slugs.
-- Take slugs only from the latest `course list` output; never type one from memory. An unknown slug fails the whole call and saves nothing: list again and retry.
-- Never edit `.course/selection.json` yourself. The CLI keeps a slug in only one of its two lists.
+- A whole chapter: run `course check` or `course uncheck` with every id listed under that header, in one call.
+- Single sections: run it with those ids.
+- Take ids only from the latest `course list` output; never type one from memory. An unknown id fails the whole call and saves nothing: list again and retry.
+- Never edit `.course/selection.json` yourself. The CLI keeps an id in only one of its two lists.
 
 After each change, run `course list` again and show the updated counts. Repeat until the user says they are done.
 
 ## 4. Finish
 
-Summarize: per group, how many notes are checked. Course generation does not exist yet, so stop there.
+Summarize: per chapter, how many sections are checked. Nothing reads the selection yet, so stop there.
