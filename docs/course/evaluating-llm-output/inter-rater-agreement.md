@@ -67,13 +67,13 @@ Unweighted kappa ranks the far grader higher. Weighted kappa ranks them the way 
 
 **Cohen's kappa is for exactly two raters.** scikit-learn computes it for two annotators only, and for binary or multiclass labels, not multilabel (user guide, same section). For three or more graders, report each pair, or use Fleiss' kappa, the measure for more than two raters ([Cohen's kappa § Fleiss' kappa](https://en.wikipedia.org/wiki/Cohen%27s_kappa#Fleiss'_kappa)).
 
-**Bands for kappa are conventions, not evidence.** Landis and Koch's bands call 0.61-0.80 "substantial", and they "supplied no evidence to support it"; Fleiss's bands differ ([Cohen's kappa § Interpreting magnitude](https://en.wikipedia.org/wiki/Cohen%27s_kappa#Interpreting_magnitude)). In a simulation the same page cites, raters 85% accurate got κ 0.49 with two categories and 0.69 with ten. Fix a threshold for your own use before you measure, and compare kappas only across the same scale.
+**Bands for kappa are conventions, not evidence.** Landis and Koch's bands call 0.61-0.80 "substantial", and they "supplied no evidence to support it"; Fleiss's bands differ ([Cohen's kappa § Interpreting magnitude](https://en.wikipedia.org/wiki/Cohen%27s_kappa#Interpreting_magnitude)). In a simulation the same page cites, raters 85% accurate got κ 0.49 with two categories and 0.69 with ten. Fix a threshold for your own use before you measure, and compare kappas only across the same scale. Then test the threshold against the interval, not the point: κ from a small set is a wide range, and the page names the bootstrap as one way to get its standard error ([Cohen's kappa § Hypothesis testing and confidence interval](https://en.wikipedia.org/wiki/Cohen%27s_kappa#Hypothesis_testing_and_confidence_interval)). Two graders agreeing on 24 of 30 balanced pass/fail cases give κ 0.6; resampling the 30 cases 10,000 times puts 95% of the κ values between 0.28 and 0.86. The same agreement on 120 cases narrows it to 0.45-0.73. Gate on the interval's lower bound, or size the set until that bound can clear the threshold.
 
 **Agreement on order is a separate question.** One definition of reliable raters is that they agree on which case is better and which is worse, not on the exact grade ([Inter-rater reliability § Concept](https://en.wikipedia.org/wiki/Inter-rater_reliability#Concept)). If grades are only used to rank cases, measure that: for every pair of cases both raters grade differently, check that both put the same one higher (see [Calibration bias](calibration-bias.md) for a grader whose grades all miss and whose order is perfect).
 
 ## In this repo
 
-The repo measures agreement between blind model graders on its 0-3 rubric grades, run by run, and reports percent agreement: exact match, within one level, and pairwise order. DESIGN plans the harder bar for later: Cohen's kappa of at least about 0.6 on about 30 hand-graded quiz answers before a strict quiz gate is trusted (`6c3f50b:DESIGN.md:L179`).
+The repo measures agreement between blind model graders on its 0-3 rubric grades, run by run, and reports percent agreement: exact match, within one level, and pairwise order. DESIGN plans the harder bar for later: Cohen's kappa of at least about 0.6 on about 30 hand-graded quiz answers before a strict quiz gate is trusted (`6c3f50b:DESIGN.md:L179`). On 30 cases a measured 0.6 spans roughly 0.3 to 0.85, so that gate needs either more cases or a bar on the lower bound.
 
 ### Map
 
@@ -110,6 +110,7 @@ The grades are skewed, 86-88 of 143 at level 1 for each grader, which is why 80-
 - [sklearn.metrics.cohen_kappa_score](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html#sklearn.metrics.cohen_kappa_score), accessed 2026-12-27
 - [Metrics and scoring § Cohen's kappa](https://scikit-learn.org/stable/modules/model_evaluation.html#cohen-s-kappa), accessed 2026-12-27
 - [Cohen's kappa § Definition](https://en.wikipedia.org/wiki/Cohen%27s_kappa#Definition), accessed 2026-12-27
+- [Cohen's kappa § Hypothesis testing and confidence interval](https://en.wikipedia.org/wiki/Cohen%27s_kappa#Hypothesis_testing_and_confidence_interval), accessed 2026-12-29
 - [Cohen's kappa § Interpreting magnitude](https://en.wikipedia.org/wiki/Cohen%27s_kappa#Interpreting_magnitude), accessed 2026-12-27
 - [Cohen's kappa § Limitations](https://en.wikipedia.org/wiki/Cohen%27s_kappa#Limitations), accessed 2026-12-27
 - [Cohen's kappa § Weighted kappa](https://en.wikipedia.org/wiki/Cohen%27s_kappa#Weighted_kappa), accessed 2026-12-27
