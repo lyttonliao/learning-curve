@@ -112,6 +112,8 @@ Every CLI that takes a payload from a skill is the validate stage, and the skill
 
 5. **Accept.** Only a payload whose every concept passes is written. `notes` runs validation, the session check and a dry run of every target path before the first write (`6c3f50b:learning_curve/notes.py:L32-64`). Decision: **a pre-flight pass** ([ADR 0050](../../decisions/0050-a-pre-flight-pass-makes-a-notes-payload-all-or-nothing-not-a.md)): one bad concept writes no notes, so a retry never reasons about half a batch on disk. See [All-or-nothing batches](../safe-file-writes/all-or-nothing-batches.md).
 
+An id is the slip that is easiest to miss, because a wrong one still looks right. The `select` skill acts on notes by slug, and a slug typed from memory may be stale or invented, so the skill takes slugs only from the latest `course list` output (`6c3f50b:skills/select/SKILL.md:L35`). The CLI rejects the whole call if any slug is unknown and saves nothing (`6c3f50b:learning_curve/course.py:L100-102`), so a bad id costs one re-list and retry, never a change applied to half the picks.
+
 ## Footnotes
 
 - `include_context=False` drops `ctx`, which can hold exception objects `json.dumps` cannot serialize (`6c3f50b:learning_curve/cli.py:L36-38`).
