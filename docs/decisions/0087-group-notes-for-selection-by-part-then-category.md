@@ -2,7 +2,7 @@
 number: 87
 title: "Group notes for selection by part, then category"
 date: 2026-12-11
-status: "provisional"
+status: "superseded-by-0104"
 source: {kind: "commit", ref: "b76c767"}
 upgrade_trigger: "Chapters and sections exist: group by section instead (ADR 0086's trigger)."
 ---
