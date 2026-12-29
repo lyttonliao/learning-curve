@@ -106,9 +106,10 @@ def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
         if new != stored:
             msg = f"update to {concept.updates!r} would move its {field} {stored!r} to "
             raise ValueError(f"{msg}{new!r}; reuse {stored!r}")
-    if any(s.kind == "code" for s in concept.sources):
-        # a code ref shows the code as it is now; a kept old one would report drift forever
-        sources = [s for s in sources if s.kind != "code"]
+    # a code ref shows one commit; an old ref into a file the update re-cites would report drift
+    # forever, while refs into files it does not cite are still the note's only evidence for them
+    recited = {s.ref.split(":")[1] for s in concept.sources if s.kind == "code"}
+    sources = [s for s in sources if s.kind != "code" or s.ref.split(":")[1] not in recited]
     merged = concept.model_copy(
         update={
             # a misconception is evidence of a gap; an update that omits it keeps the old one
@@ -125,7 +126,7 @@ def write_concept(concept: Concept, root: Path) -> Path:
     """Write `concept` to `<root>/docs/concepts/<slug>.md` and return the path.
 
     A new concept never overwrites a note. A concept with `updates` rewrites the note, keeping its
-    `session_ids`, its `sources` (old code refs only if the update brings none) and its
+    `session_ids`, its `sources` (old code refs only into files the update does not re-cite) and its
     misconception unless the update brings one. Every other field, rubric included, comes from
     the new concept. Raises as `plan_concept` does.
     """
