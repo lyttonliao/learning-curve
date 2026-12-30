@@ -4,9 +4,9 @@ kind: "concept"
 category: "Code design"
 part: "fundamentals"
 importance: 6
-rubric: {"usage": {"reason": "`validate`, `adr`, `notes`, `code refs` and `pytest` pass or fake it: 5 of 15.", "grade": 2}, "gap_cost": {"reason": "A validator that shells out to git itself makes every model test need a repo, and models import I/O; undoing it reworks `models.py` and its tests.", "grade": 2}, "centrality": {"reason": "A detail inside the code-refs section.", "grade": 1}, "level": {"reason": "Dependency injection through a callable is learned shipping testable code.", "grade": 1}}
+rubric: {"usage": {"reason": "`validate`, `adr`, `notes`, `code refs`, `code drift` and `pytest` pass or fake it: 6 of 17.", "grade": 2}, "gap_cost": {"reason": "A validator that shells out to git itself makes every model test need a repo, and models import I/O; undoing it reworks `models.py` and its tests.", "grade": 2}, "centrality": {"reason": "A detail inside the code-refs section.", "grade": 1}, "level": {"reason": "Dependency injection through a callable is learned shipping testable code.", "grade": 1}}
 session_ids: []
-sources: [{"kind": "code", "ref": "aae0a6c:learning_curve/code.py:L67-80"}, {"kind": "code", "ref": "aae0a6c:learning_curve/models.py:L83-99"}, {"kind": "code", "ref": "aae0a6c:tests/test_models.py:L159-179"}]
+sources: [{"kind": "code", "ref": "6c3f50b:learning_curve/code.py:L67-80"}, {"kind": "code", "ref": "6c3f50b:learning_curve/models.py:L83-99"}, {"kind": "code", "ref": "6c3f50b:tests/test_models.py:L159-179"}, {"kind": "code", "ref": "6c3f50b:tests/test_models.py:L159-174"}]
 tags: ["dependency-injection", "testability"]
 ---
 

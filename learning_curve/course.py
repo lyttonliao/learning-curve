@@ -10,13 +10,11 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from learning_curve.concept import read_front
 from learning_curve.errors import fail
-from learning_curve.models import PARTS
 
 _COURSE_DIR = ".course"
 _SESSION_ID = re.compile(r"[\w-]+")
-LEVELS = ("beginner", "mid", "senior", "staff")  # position is the rubric level grade
+LEVELS = ("beginner", "mid", "senior")  # position is the rubric level grade
 
 
 def init(root: Path, level: str | None = None) -> None:
@@ -40,7 +38,7 @@ def _picks(course: Path) -> dict[str, set[str]]:
     """Return the reader's explicit picks, which beat the level default; no file, no picks.
 
     Raises:
-        ValueError: selection.json is not `{"checked": [slugs], "unchecked": [slugs]}`.
+        ValueError: selection.json is not `{"checked": [ids], "unchecked": [ids]}`.
     """
     path = course / "selection.json"
     hint = f"{path} is malformed; fix it, or delete it to drop every pick"
@@ -53,19 +51,42 @@ def _picks(course: Path) -> dict[str, set[str]]:
     picks = {key: data.get(key, []) for key in ("checked", "unchecked")}
     if not all(isinstance(v, list) and all(isinstance(s, str) for s in v) for v in picks.values()):
         raise ValueError(hint)
-    return {key: set(slugs) for key, slugs in picks.items()}
+    return {key: set(ids) for key, ids in picks.items()}
 
 
-def outline(root: Path) -> list[tuple[str, str, str, bool]]:
-    """Return `(part, category, slug, checked)` per note, in course order.
+def sections(root: Path) -> list[tuple[str, int]]:
+    """Return `(chapter/section, level grade)` per section, in reading order, from sections.txt.
 
-    Order: part as in PARTS, category by name, then importance and gap_cost (highest first),
-    then slug. A note below the user's level starts unchecked: opt-in, never dropped.
+    Raises:
+        ValueError: a line is not an id and a level, an id is listed twice or has no file,
+            or a section file is not listed.
+    """
+    course = root / "docs" / "course"
+    lines = (course / "sections.txt").read_text(encoding="utf-8").splitlines()
+    rows = {n: line.split() for n, line in enumerate(lines, 1) if line.strip()}
+    ids = [row[0] for row in rows.values()]
+    files = {f"{p.parent.name}/{p.stem}" for p in course.glob("*/*.md") if p.stem != "chapter"}
+    shape = f"`<chapter>/<section> <{'|'.join(LEVELS)}>`"
+    problems = [
+        *(f"line {n} is not {shape}" for n, r in rows.items() if len(r) != 2 or r[1] not in LEVELS),
+        *(f"{s} listed twice" for s in sorted({s for s in ids if ids.count(s) > 1})),
+        *(f"{s} has no file" for s in sorted(set(ids) - files)),
+        *(f"{s} is not listed" for s in sorted(files - set(ids))),
+    ]
+    if problems:
+        raise ValueError(f"{course / 'sections.txt'}: {'; '.join(problems)}")
+    return [(r[0], LEVELS.index(r[1])) for r in rows.values()]
+
+
+def outline(root: Path) -> list[tuple[str, str, bool]]:
+    """Return `(chapter, section, checked)` per section, in reading order.
+
+    A section below the user's level starts unchecked: opt-in, never dropped.
     An explicit pick in `selection.json` beats the level default.
 
     Raises:
         FileNotFoundError: no `.course/config.json`; `init --level` writes it.
-        ValueError: config.json is malformed or its level is not 0-3.
+        ValueError: config.json is malformed or its level is not 0-2.
     """
     config = root / _COURSE_DIR / "config.json"
     hint = f"run `course init --level {'|'.join(LEVELS)}`"
@@ -78,33 +99,32 @@ def outline(root: Path) -> list[tuple[str, str, str, bool]]:
     # type check: True and 1.0 compare equal to 1, so `in range` alone accepts them
     if type(user) is not int or user not in range(len(LEVELS)):
         raise ValueError(f"{config} has no valid level; {hint}")
-    rows = []
     picks = _picks(root / _COURSE_DIR)
-    for path in (root / "docs" / "concepts").glob("*.md"):
-        _, _, category, part, rubric = read_front(path.read_text("utf-8"))
-        # negated: highest importance, then gap_cost, sorts first
-        key = (PARTS.index(part), category, -rubric.importance, -rubric.gap_cost.grade, path.stem)
-        default = rubric.level.grade >= user
-        checked = path.stem in picks["checked"] or (default and path.stem not in picks["unchecked"])
-        rows.append((key, (part, category, path.stem, checked)))
-    return [row for _, row in sorted(rows)]
+    rows = []
+    for section_id, grade in sections(root):
+        chapter, _, section = section_id.partition("/")
+        default = grade >= user
+        checked = section_id in picks["checked"] or (
+            default and section_id not in picks["unchecked"]
+        )
+        rows.append((chapter, section, checked))
+    return rows
 
 
-def pick(root: Path, slugs: Sequence[str], checked: bool) -> None:
-    """Record explicit picks; a slug leaves the opposite list, so the two stay disjoint.
+def pick(root: Path, ids: Sequence[str], checked: bool) -> None:
+    """Record explicit picks; an id leaves the opposite list, so the two stay disjoint.
 
     Raises:
-        ValueError: a slug names no note, so the pick would silently do nothing.
+        ValueError: an id names no section, so the pick would silently do nothing.
     """
-    known = {path.stem for path in (root / "docs" / "concepts").glob("*.md")}
-    unknown = set(slugs) - known
+    unknown = set(ids) - {section_id for section_id, _ in sections(root)}
     if unknown:
-        raise ValueError(f"no note named {', '.join(sorted(unknown))}")
+        raise ValueError(f"no section named {', '.join(sorted(unknown))}")
     course = root / _COURSE_DIR
     picks = _picks(course)
     add, drop = ("checked", "unchecked") if checked else ("unchecked", "checked")
-    picks[add] |= set(slugs)
-    picks[drop] -= set(slugs)
+    picks[add] |= set(ids)
+    picks[drop] -= set(ids)
     data = {key: sorted(values) for key, values in picks.items()}
     (course / "selection.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
@@ -227,9 +247,9 @@ def main(argv: Sequence[str]) -> int:
     sub.add_parser("session-end", help="SessionEnd hook; reads hook JSON on stdin")
     sub.add_parser("queue")
     sub.add_parser("done").add_argument("ids", nargs="+")
-    sub.add_parser("list", help="notes by part and category; [ ] = below your level")
-    sub.add_parser("check", help="always include these notes").add_argument("slugs", nargs="+")
-    sub.add_parser("uncheck", help="always leave these out").add_argument("slugs", nargs="+")
+    sub.add_parser("list", help="sections by chapter; [ ] = left out or below your level")
+    sub.add_parser("check", help="include these sections").add_argument("ids", nargs="+")
+    sub.add_parser("uncheck", help="leave these sections out").add_argument("ids", nargs="+")
     args = parser.parse_args(argv)
 
     if args.command == "session-end":
@@ -258,13 +278,13 @@ def run(args: argparse.Namespace) -> None:
     elif args.command == "queue":
         print("\n".join(pending(args.root)))
     elif args.command == "list":
-        # groupby needs adjacent keys; outline sorts by part, category
-        for (part, category), notes in itertools.groupby(outline(args.root), lambda r: r[:2]):
-            print(f"{part} / {category}")
-            for _, _, slug, checked in notes:
-                print(f"  [{'x' if checked else ' '}] {slug}")
+        # groupby needs adjacent keys; sections.txt keeps a chapter's sections together
+        for chapter, rows in itertools.groupby(outline(args.root), lambda r: r[0]):
+            print(chapter)
+            for _, section, checked in rows:
+                print(f"  [{'x' if checked else ' '}] {chapter}/{section}")
     elif args.command in ("check", "uncheck"):
-        pick(args.root, args.slugs, checked=args.command == "check")
+        pick(args.root, args.ids, checked=args.command == "check")
     else:
         done(args.root, args.ids)
 

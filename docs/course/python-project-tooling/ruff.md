@@ -91,6 +91,8 @@ select = ["E", "F", "I", "UP", "B"] # errors, pyflakes, import sort, pyupgrade, 
 4. **Lint, `B`.** A mutable default argument to a function is reported. Model fields are not function arguments; `Field(default_factory=list)` is Pydantic's own idiom (`6c3f50b:learning_curve/models.py:L180`).
 5. **Fix.** The gate has no `--fix`: a finding stops it, and a person or agent applies the fix.
 
+Notes: [Brackets continue a line; adjacent strings join](../../concepts/brackets-continue-a-line-adjacent-strings-join.md)
+
 ## Footnotes
 
 - `line-length` was raised to 100 in one commit with a reformat of the tests (`9d8a0d5`).

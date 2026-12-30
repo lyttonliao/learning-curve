@@ -4,9 +4,9 @@ kind: "concept"
 category: "Building CLIs"
 part: "fundamentals"
 importance: 3
-rubric: {"usage": {"reason": "`code refs` and `notes` (its conflict pre-flight collects every concept's error): 2 of 15.", "grade": 2}, "gap_cost": {"reason": "A missing first file stops the run; the other files' bad refs appear only on later runs; a local fix.", "grade": 1}, "centrality": {"reason": "A detail of reporting errors to the model.", "grade": 1}, "level": {"reason": "Error accumulation versus fail-fast is learned shipping validators and CLIs.", "grade": 1}}
+rubric: {"usage": {"reason": "`code refs`, `code drift` and `notes` (its conflict pre-flight) collect every input's error: 3 of 17.", "grade": 2}, "gap_cost": {"reason": "A missing first file stops the run; the other files' bad refs appear only on later runs; a local fix.", "grade": 1}, "centrality": {"reason": "A detail of reporting errors to the model.", "grade": 1}, "level": {"reason": "Error accumulation versus fail-fast is learned shipping validators and CLIs.", "grade": 1}}
 session_ids: []
-sources: [{"kind": "commit", "ref": "bbb3993"}, {"kind": "code", "ref": "aae0a6c:learning_curve/code.py:L191-203"}, {"kind": "code", "ref": "aae0a6c:tests/test_code.py:L188-191"}, {"kind": "code", "ref": "aae0a6c:learning_curve/notes.py:L48-61"}]
+sources: [{"kind": "commit", "ref": "bbb3993"}, {"kind": "code", "ref": "6c3f50b:learning_curve/code.py:L203-229"}, {"kind": "code", "ref": "6c3f50b:tests/test_code.py:L189-192"}, {"kind": "code", "ref": "6c3f50b:tests/test_code.py:L295-304"}, {"kind": "code", "ref": "6c3f50b:learning_curve/notes.py:L48-61"}, {"kind": "code", "ref": "6c3f50b:learning_curve/notes.py:L40-46"}]
 tags: ["error-handling"]
 ---
 

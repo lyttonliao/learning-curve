@@ -108,6 +108,8 @@ Every skill turns a model's judgment into JSON and hands it to a Python CLI that
 
    Decision: **the prompt lives in the skill** ([ADR 0043](../../decisions/0043-write-the-extraction-prompt-inside-the-skill-not-a-separate.md)). The extraction prompt could have been a separate `prompts/extract.md` the skill references. It is written in the body of the skill that sends it, so there is no second file to keep in sync.
 
+Notes: [A skill's description is all Claude sees until the skill runs](../../concepts/a-skill-s-description-is-all-claude-sees-until-the-skill-run.md), [`allowed-tools` pre-approves; it never blocks](../../concepts/allowed-tools-pre-approves-it-never-blocks.md), [Skill placeholders are substituted before Claude reads the body](../../concepts/skill-placeholders-are-substituted-before-claude-reads-the-b.md)
+
 ## Footnotes
 
 - The review skills run over several user replies, so a `uv run` call in a later turn goes through the user's normal permission settings: the grant has cleared ([§ Pre-approve tools for a skill](https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill)).

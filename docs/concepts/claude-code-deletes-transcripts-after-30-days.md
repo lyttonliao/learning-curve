@@ -4,9 +4,9 @@ kind: "concept"
 category: "Hooks and plugins"
 part: "tools"
 importance: 9
-rubric: {"usage": {"reason": "`course session-end` copies the transcript out of the cleanup: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Capture starts late; sessions past 30 days are deleted and their lessons can never be extracted.", "grade": 3}, "centrality": {"reason": "Opens the section on why sessions are captured at session end.", "grade": 2}, "level": {"reason": "Tool gotcha: Claude Code deletes transcripts after 30 days.", "grade": 1}}
+rubric: {"usage": {"reason": "`course session-end` copies the transcript out of the cleanup: 1 of 17.", "grade": 1}, "gap_cost": {"reason": "Capture starts late; sessions past 30 days are deleted and their lessons can never be extracted.", "grade": 3}, "centrality": {"reason": "Opens the section on why sessions are captured at session end.", "grade": 2}, "level": {"reason": "Tool gotcha: Claude Code deletes transcripts after 30 days.", "grade": 1}}
 session_ids: ["4682a595-84cb-4f90-a56b-3b3f76b4ff1c"]
-sources: [{"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L761"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L1314-1331"}]
+sources: [{"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L761"}, {"kind": "transcript", "ref": "4682a595-84cb-4f90-a56b-3b3f76b4ff1c:L1314-1331"}, {"kind": "code", "ref": "6c3f50b:docs/decisions/0014-copy-the-transcript-instead-of-storing-its-path.md:L13-17"}, {"kind": "code", "ref": "6c3f50b:DESIGN.md:L193"}, {"kind": "code", "ref": "6c3f50b:learning_curve/course.py:L194-206"}]
 tags: ["claude-code", "transcript"]
 ---
 

@@ -2,7 +2,7 @@
 number: 86
 title: "Pick whole categories or single notes inside them before a course is generated"
 date: 2026-12-08
-status: "provisional"
+status: "superseded-by-0104"
 source: {kind: "commit", ref: "0cc22f7"}
 upgrade_trigger: "A category grows past about 25 notes, or chapters and sections exist: group by section instead."
 ---

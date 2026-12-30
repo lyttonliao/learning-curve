@@ -63,18 +63,18 @@ Payload fields: `title`, `kind`, `explanation` (max 600 chars), `why_it_came_up`
   - `project`: this project's own design choice and its tradeoff. Example: why chapters are a derived join and not a field on the note.
   When a note mixes two, pick the part its quiz question would test.
 - **One category per note.** A note is one concept, so it has one home. Put cross-cutting labels in `tags`.
-- **Recurrence:** if a concept matches an existing note slug, set `updates: <slug>` instead of writing a new note. The writer merges `session_ids` and `sources`, except that code sources in an update replace the note's old ones. Keep the note's `category` and `part`: the CLI rejects an update that changes either.
+- **Recurrence:** if a concept matches an existing note slug, set `updates: <slug>` instead of writing a new note. The writer merges `session_ids` and `sources`, except that an update's code refs replace the note's old refs into the same files; refs into other files stay. Leave `replace_code` unset: it is for drift review. Keep the note's `category` and `part`: the CLI rejects an update that changes either.
 - **Recurrence within this batch:** if a concept matches one you staged from an earlier session in this batch, give it the same `title`, `category` and `part` and no `updates` (the note does not exist yet). Step 6 turns it into an update when it writes.
 - **Misconception:** set it only when the *developer* got something wrong and was corrected. The assistant correcting itself is not a misconception, and "incomplete" is not "wrong".
 
-**Rubric.** Grade all four keys 0 to 3, writing each `reason` (one line) before its `grade`. Grade `usage`, `gap_cost` and `level` per note as you extract, each note on its own against the anchors: do not rank notes against each other or spread grades, since most notes sharing one grade is fine. Grade `centrality` last, one category at a time, side by side (below). Grade all four: they measure different things, so a high grade on one says nothing about the others. Each `grade` must match its `reason` and the anchors below; reread each pair before you stage it.
+**Rubric.** Grade all four keys 0 to 3 (`level` 0 to 2), writing each `reason` (one line) before its `grade`. Grade `usage`, `gap_cost` and `level` per note as you extract, each note on its own against the anchors: do not rank notes against each other or spread grades, since most notes sharing one grade is fine. Grade `centrality` last, one category at a time, side by side (below). Grade all four: they measure different things, so a high grade on one says nothing about the others. Each `grade` must match its `reason` and the anchors below; reread each pair before you stage it.
 
 | Key | Question | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|---|
 | `usage` | What share of the project's entry points run through it? | None: context only | One entry point | More than one, under half | Half or more |
 | `gap_cost` | What does it cost to recover once the gap shows? | Nothing to fix | A local fix, found at once | A module reworked, or a bug that reaches users but can be undone | Redesign, migration or damage that cannot be undone |
 | `centrality` | If AI writes the code, how much does an engineer need this to direct, review and debug it? | A footnote: a detail AI gets right unaided | A detail inside a section | Opens a section | A chapter is built on it |
-| `level` | By which level does a typical engineer already know this? | Beginner: taught in a first course or the first months on the job | Mid: learned shipping features for 1-3 years | Senior: learned owning a system (concurrency, failure modes, data safety) | Staff+: learned designing across systems or teams (evaluation methodology, org-wide tradeoffs) |
+| `level` | By which level does a typical engineer already know this? | Beginner: taught in a first course or the first months on the job | Mid: learned shipping features for 1-3 years | Senior: learned owning or designing systems (concurrency, failure modes, data safety, evaluation methodology, cross-team tradeoffs) | none: senior is the top |
 
 - Grade the concept at the depth the project hits, not the deepest version of the topic. A project with a composite index needs the leftmost-prefix rule (`usage` 2), not how B-tree pages split (`usage` 0).
 - `gap_cost` is about this project's code: what would go wrong here, not in general.
@@ -108,13 +108,8 @@ On errors, fix the payload from the digest and rerun. If a candidate cannot pass
 Review once, after every queued session is extracted and checked. Show nothing about citations or rubric answers unless the user asks.
 
 1. **Decisions, one by one**, numbered: title, chosen option, rejected options, and any flag (reverses an ADR). The user confirms, edits or rejects each. Apply edits to the staged payload and rerun `validate`.
-2. **Concept notes, by category.** Show one row per category: name, note count, how many sessions it came from, whether it is new or already has notes, and two or three example note titles. The user can:
-   - **rename** a category: set the new name on every staged concept in it;
-   - **merge** categories: set one name on every staged concept in both;
-   - **drop** a category: remove its concepts from the staged lists;
-   - ask to see a category's notes, and edit or drop single notes.
-   A category that already has notes on disk cannot be renamed or merged away here: its updates must keep it (the CLI rejects a change). Tell the user, and offer to leave it as is.
-3. Rerun `notes --check` on every changed list, and repeat until the user is done. Write nothing before that.
+2. **Concept notes are not reviewed** (ADR 0104): their titles come from transcripts, and a user new to the codebase cannot judge them. `notes --check` and `/drift` gate their quality; the user picks topics later with `/select`. Show only the note count per category.
+3. Rerun `validate` on every changed decision, and repeat until the user is done. Write nothing before that.
 
 ## 6. Write
 
@@ -129,4 +124,4 @@ For each session, in queue order:
 5. When the session's writes succeed, run `course done <session_id>`.
 6. If a new ADR reverses an old one and the user agreed, set the old ADR's `status` to `superseded-by-NNNN`.
 
-End with a summary: per session, the ADRs and notes written; per category, the note count; and the categories and decisions the user dropped.
+End with a summary: per session, the ADRs and notes written; per category, the note count; and the decisions the user dropped.

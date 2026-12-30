@@ -40,7 +40,7 @@ Judge only from the diff, the `HEAD` code, commit messages and the project's des
 For every unchanged or changed note, stage a concept with `updates: <slug>`. All of them go in one JSON list at `.course/staged/drift-<short sha of HEAD>.json`.
 
 - Copy `title`, `kind`, `category`, `part`, `rubric` and `tags` from the note's front matter, and `explanation` and `why_it_came_up` from its sections.
-- **Sources:** list every code location the lesson still needs, at `HEAD`, as `{"kind": "code", "ref": "<sha>:<path>:L<n>-<m>"}` from the `code files` header and markers. They replace all of the note's old code refs: a location you leave out is lost. Transcript, commit and doc sources stay without being listed.
+- **Sources:** list every code location the lesson still needs, at `HEAD`, as `{"kind": "code", "ref": "<sha>:<path>:L<n>-<m>"}` from the `code files` header and markers. Set `"replace_code": true`, so they replace all of the note's old code refs: a location you leave out is lost, and a renamed file leaves no ref to its old path. Transcript, commit and doc sources stay without being listed.
 - `session_ids` is `[]`; the note's sessions are kept. Omit `misconception`; the note's is kept.
 - **Unchanged:** keep `explanation` and `why_it_came_up` verbatim, except an identifier the code renamed: update its name, and nothing else.
 - **Changed only:** in `explanation` and `why_it_came_up`, edit only the sentences the change made false; keep every other sentence verbatim. Regrade a rubric dimension only if the change moves it (state why in its reason).

@@ -3,10 +3,10 @@ title: "Regex groups are numbered by their opening parenthesis"
 kind: "concept"
 category: "Regular expressions"
 part: "fundamentals"
-importance: 4
-rubric: {"usage": {"reason": "Transcript refs are checked in `validate`, `adr` and `notes`: 3 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev writes the optional group as capturing; every valid range is rejected as reversed, seen on the first test run and fixed by `?:`.", "grade": 1}, "centrality": {"reason": "Capture-group numbering underlies reading any regex extraction", "grade": 2}, "level": {"reason": "Regex groups are numbered by opening parenthesis; non-capturing groups; mid-level regex.", "grade": 1}}
+importance: 3
+rubric: {"usage": {"reason": "Only `adr` still reads a numbered group, when it numbers files: 1 of 17.", "grade": 1}, "gap_cost": {"reason": "Dev writes the optional group as capturing; every valid range is rejected as reversed, seen on the first test run and fixed by `?:`.", "grade": 1}, "centrality": {"reason": "Capture-group numbering underlies reading any regex extraction", "grade": 2}, "level": {"reason": "Regex groups are numbered by opening parenthesis; non-capturing groups; mid-level regex.", "grade": 1}}
 session_ids: ["f75bdf11-09f0-4a05-a974-ea9414f29c3e"]
-sources: [{"kind": "transcript", "ref": "f75bdf11-09f0-4a05-a974-ea9414f29c3e:L313-344"}]
+sources: [{"kind": "transcript", "ref": "f75bdf11-09f0-4a05-a974-ea9414f29c3e:L313-344"}, {"kind": "code", "ref": "6c3f50b:learning_curve/code.py:L156"}, {"kind": "code", "ref": "6c3f50b:learning_curve/code.py:L166-167"}, {"kind": "code", "ref": "6c3f50b:learning_curve/adr.py:L15"}, {"kind": "code", "ref": "6c3f50b:learning_curve/adr.py:L26"}]
 tags: ["regex"]
 ---
 

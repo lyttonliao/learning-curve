@@ -2,7 +2,7 @@
 number: 85
 title: "Grade a knowledge level per note; the user's chosen level routes it"
 date: 2026-12-08
-status: "provisional"
+status: "superseded-by-0105"
 source: {kind: "commit", ref: "0cc22f7"}
 upgrade_trigger: "Blind graders split on level as often as they did on gap_cost before its anchors were fixed, or the dev's own level labels disagree with the grades."
 ---

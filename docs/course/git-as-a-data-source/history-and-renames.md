@@ -118,6 +118,8 @@ That split is [ADR 0092](../../decisions/0092-drift-review-code-gathers-the-diff
 
 **Walk and explain.** `history` walks `git log` up to the resolved SHA, limited to an area's paths, and prints each commit's body with `%b` (`6c3f50b:learning_curve/code.py:L128-135`). It feeds the harvest's subagents, one per area, which read every page of their area's messages: [ADR 0103](../../decisions/0103-holistic-harvest-fans-out-one-subagent-per-area-history-page.md). The problem: an area's messages can pass the 100,000-char read cap. The options: filter commits past the cap (ADR 0102, now superseded), reject the area, or split the history into pages. The choice: pages split at commit boundaries, so no commit is cut or dropped (`6c3f50b:learning_curve/code.py:L138-149`).
 
+Notes: [git pairs a rename only when the diff sees both paths](../../concepts/git-pairs-a-rename-only-when-the-diff-sees-both-paths.md), [Commit bodies carry the reasons code cannot show](../../concepts/commit-bodies-carry-the-reasons-code-cannot-show.md)
+
 ## Footnotes
 
 - The drift skill has the model search `HEAD` before ruling a lesson gone, because a split or mostly rewritten file falls under the rename threshold (`6c3f50b:skills/drift/SKILL.md:L34`).

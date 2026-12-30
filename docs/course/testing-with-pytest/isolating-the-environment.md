@@ -128,6 +128,8 @@ The suite isolates tests from the developer's machine and from each other, and r
 3. **Act.** `run` passes two notes. Pre-flight finds both free; the first write lands, the stand-in takes the second's path, and the real writer refuses it. `main` catches the error and reports it as `note_conflict` at index 1, with the paths already written (`6c3f50b:learning_curve/notes.py:L66-75`). The test asserts that type, the index, the written path, and that the other session's file is untouched (`6c3f50b:tests/test_notes.py:L149-154`).
 4. **Restore.** `monkeypatch` puts the real `write_concept` back when the test ends; every file it touched was in `tmp_path`.
 
+Notes: [Point a test's git at empty global and system config](../../concepts/point-a-test-s-git-at-empty-global-and-system-config.md), [Monkeypatch a module constant or `PATH` to reach a hard-to-produce branch](../../concepts/monkeypatch-a-module-constant-or-path-to-reach-a-hard-to-pro.md), [Patch a name where it is looked up, not where it is defined](../../concepts/patch-a-name-where-it-is-looked-up-not-where-it-is-defined.md)
+
 ## Footnotes
 
 - `monkeypatch.setattr("learning_curve.adr.next_number", ...)` takes a dotted import path as a string, and pytest imports the module itself ([API reference § MonkeyPatch.setattr](https://docs.pytest.org/en/stable/reference/reference.html#pytest.MonkeyPatch.setattr)) (`6c3f50b:tests/test_adr.py:L88`).

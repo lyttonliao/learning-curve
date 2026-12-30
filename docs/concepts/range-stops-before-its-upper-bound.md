@@ -3,10 +3,10 @@ title: "`range` stops before its upper bound"
 kind: "debug"
 category: "Python language"
 part: "fundamentals"
-importance: 1
-rubric: {"usage": {"reason": "The test seeding helper: `pytest`, 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev writes `range(1, 48)`; tests fail on the next run, fixed in one character.", "grade": 1}, "centrality": {"reason": "A footnote: AI gets it right unaided.", "grade": 0}, "level": {"reason": "range excludes its upper bound; beginner Python.", "grade": 0}}
+importance: 2
+rubric: {"usage": {"reason": "`course list` checks the level with `range(len(LEVELS))`, and the test seeding helper uses it: 2 of 17.", "grade": 2}, "gap_cost": {"reason": "Dev writes `range(1, 48)`; tests fail on the next run, fixed in one character.", "grade": 1}, "centrality": {"reason": "A footnote: AI gets it right unaided.", "grade": 0}, "level": {"reason": "range excludes its upper bound; beginner Python.", "grade": 0}}
 session_ids: ["e695e8d2-658f-462a-aa15-2109d7e5a255"]
-sources: [{"kind": "transcript", "ref": "e695e8d2-658f-462a-aa15-2109d7e5a255:L247-307"}]
+sources: [{"kind": "transcript", "ref": "e695e8d2-658f-462a-aa15-2109d7e5a255:L247-307"}, {"kind": "code", "ref": "6c3f50b:learning_curve/course.py:L19"}, {"kind": "code", "ref": "6c3f50b:learning_curve/course.py:L79"}]
 tags: ["python", "off-by-one"]
 ---
 

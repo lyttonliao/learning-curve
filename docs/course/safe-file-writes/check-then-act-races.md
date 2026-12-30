@@ -93,6 +93,8 @@ No file in the repo is locked. Every check-then-act window is either closed by a
 
 The ADR-number race is tolerated by decision. `write_adr` computes the next number, then creates the file; two writers with different titles can pick the same number. Decision: **accept the next-number race** ([ADR 0012](../../decisions/0012-accept-the-next-number-race-in-the-adr-writer.md)). A lock fixes it; a retry on `FileExistsError` fixes only same-title collisions. The CLI is single-user with a confirm step, the worst case is a visible duplicate number, and `"x"` never overwrites. The named cost: duplicate numbers would break `superseded-by-NNNN` links if writers ran in parallel. The code says so at the site (`6c3f50b:learning_curve/adr.py:L86-87`).
 
+Notes: [Two writers can both pass a check-then-append; dedupe where you read](../../concepts/two-writers-can-both-pass-a-check-then-append-dedupe-where-y.md), [Exclusive-create mode closes the check-then-write race](../../concepts/exclusive-create-mode-closes-the-check-then-write-race.md), [A resumed session ends twice: copy again, queue once](../../concepts/a-resumed-session-ends-twice-copy-again-queue-once.md)
+
 ## Footnotes
 
 - `next_number` takes the highest number plus one, not a count of files, so a gap in the numbering never yields a taken number (`6c3f50b:learning_curve/adr.py:L18-27`).

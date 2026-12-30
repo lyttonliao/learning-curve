@@ -127,6 +127,8 @@ LOG="$HOME/.learning-curve/hook.log"; mkdir -p "$HOME/.learning-curve" && {
 3. **Run.** `uv run` runs with no pipe after it, so the shell's status is its own.
 4. **Status.** `rc=$?` comes right after `uv run`, before the next line's `$(date)` can replace `$?`. The last line writes `rc`, so if `uv` is missing the log says `exit=127`, which Python's own `except` could never log, since Python never started.
 
+Notes: [A pipe hides the exit code of the command before it](../../concepts/a-pipe-hides-the-exit-code-of-the-command-before-it.md), [A `>` redirect empties the file before the command runs](../../concepts/a-redirect-empties-the-file-before-the-command-runs.md), [zsh does not word-split an unquoted variable](../../concepts/zsh-does-not-word-split-an-unquoted-variable.md), [An env var prefix needs the exact variable name and a `$`, or it silently does nothing](../../concepts/an-env-var-prefix-only-works-with-the-right-name-and-a.md), [Read `$?` before running anything else](../../concepts/read-before-running-anything-else.md)
+
 ## Footnotes
 
 - `pipestatus` is zsh's array of every command's status in the last pipe, indexed from 1; bash's `PIPESTATUS` is indexed from 0.

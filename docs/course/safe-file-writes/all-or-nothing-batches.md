@@ -104,6 +104,8 @@ Decision: **a pre-flight pass** ([ADR 0050](../../decisions/0050-a-pre-flight-pa
 
 The dry run is the plan: `notes --check` runs every check, pre-flight included, prints the paths, and returns before the write loop (`6c3f50b:learning_curve/notes.py:L62-64`). Decision: **`--check` flag on `notes`** ([ADR 0055](../../decisions/0055-notes-check-dry-runs-the-write-path-instead-of-a-separate-va.md)), over a separate validator that could pass a payload the write then rejects.
 
+Notes: [Pre-flight predicts all-or-nothing; only rollback guarantees it](../../concepts/pre-flight-predicts-all-or-nothing-only-rollback-guarantees.md), [Collect every input's errors before failing, so one bad file hides nothing](../../concepts/collect-every-input-s-errors-before-failing-so-one-bad-file.md)
+
 ## Footnotes
 
 - `duplicate_target` catches two concepts in one payload that would write the same note; each alone plans fine (`6c3f50b:learning_curve/notes.py:L56-59`).

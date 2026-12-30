@@ -4,9 +4,9 @@ kind: "concept"
 category: "Grading with an LLM"
 part: "fundamentals"
 importance: 1
-rubric: {"usage": {"reason": "Context only: grader runs happen outside the 9 entry points.", "grade": 0}, "gap_cost": {"reason": "A mean like 2.67 fails the int grade field at once; switch to the median.", "grade": 1}, "centrality": {"reason": "A detail of combining graders.", "grade": 1}, "level": {"reason": "Median for ordinal grades instead of mean; measurement-scale judgment in combining graders.", "grade": 2}}
+rubric: {"usage": {"reason": "Context only: grader runs happen outside the 17 entry points.", "grade": 0}, "gap_cost": {"reason": "A mean like 2.67 fails the int grade field at once; switch to the median.", "grade": 1}, "centrality": {"reason": "A detail of combining graders.", "grade": 1}, "level": {"reason": "Median for ordinal grades instead of mean; measurement-scale judgment in combining graders.", "grade": 2}}
 session_ids: ["962fc379-f047-46cc-9274-c97f33685019"]
-sources: [{"kind": "transcript", "ref": "962fc379-f047-46cc-9274-c97f33685019:L1338-1343"}, {"kind": "transcript", "ref": "962fc379-f047-46cc-9274-c97f33685019:L1381"}]
+sources: [{"kind": "transcript", "ref": "962fc379-f047-46cc-9274-c97f33685019:L1338-1343"}, {"kind": "transcript", "ref": "962fc379-f047-46cc-9274-c97f33685019:L1381"}, {"kind": "code", "ref": "6c3f50b:DESIGN.md:L128"}, {"kind": "code", "ref": "6c3f50b:docs/decisions/0084-resolve-grader-splits-by-the-median-of-three-with-equal-weig.md:L13"}, {"kind": "code", "ref": "6c3f50b:docs/decisions/0084-resolve-grader-splits-by-the-median-of-three-with-equal-weig.md:L20"}, {"kind": "code", "ref": "6c3f50b:docs/decisions/0084-resolve-grader-splits-by-the-median-of-three-with-equal-weig.md:L28"}, {"kind": "code", "ref": "6c3f50b:evals/grader-runs/README.txt:L9"}, {"kind": "code", "ref": "6c3f50b:evals/grader-runs/README.txt:L13"}, {"kind": "code", "ref": "6c3f50b:evals/grader-runs/run3-spec.md:L20"}]
 tags: ["statistics", "graders"]
 ---
 

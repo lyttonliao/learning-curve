@@ -100,6 +100,8 @@ The one component with runtime behavior is the fail-open `SessionEnd` hook, so d
 
    The payload has the shape of the `SessionEnd` input, so the test runs the same Python path the hook does. It checks the effect, an empty queue, not only that nothing raised.
 
+Notes: [A hook that never fires fails silently; check its log](../../concepts/a-hook-that-never-fires-fails-silently-check-its-log.md), [Log a hook's exit status from its shell command, not only from Python](../../concepts/log-a-hook-s-exit-status-from-its-shell-command-not-only-fro.md), [A killed process cannot log its own death](../../concepts/a-killed-process-cannot-log-its-own-death.md), [Run a hook command exactly as Claude Code will](../../concepts/run-a-hook-command-exactly-as-claude-code-will.md)
+
 ## Footnotes
 
 - The repo runs no `claude plugin validate` step. Run by hand, it passes with warnings for a missing `author` and marketplace `description`.

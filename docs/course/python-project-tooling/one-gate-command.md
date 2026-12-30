@@ -83,6 +83,8 @@ uv run ruff format learning_curve tests && uv run ruff check && uv run mypy lear
 
 Every `uv run` uses the locked tool versions, so the gate runs the same tools on any machine. The interpreter is not pinned, only `>=3.12`.
 
+Notes: [A test count that drops more than expected means an edit deleted tests](../../concepts/a-test-count-that-drops-more-than-expected-means-an-edit-del.md), [Read `$?` before running anything else](../../concepts/read-before-running-anything-else.md)
+
 ## Footnotes
 
 - The repo has no CI workflow; the gate runs locally before each commit. DESIGN plans GitHub Actions for the eval harness (`6c3f50b:DESIGN.md:L179`).

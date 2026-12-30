@@ -89,6 +89,8 @@ Every record a skill stages must cite its evidence, and code checks each citatio
 
 5. **Retract.** A candidate that cannot pass without inventing a citation is dropped and the user is told why (`6c3f50b:skills/learning-curve/SKILL.md:L104`).
 
+Notes: [A citation can be well-formed and still point at nothing](../../concepts/a-citation-can-be-well-formed-and-still-point-at-nothing.md), [Find candidates loosely so the strict validator can reject them](../../concepts/find-candidates-loosely-so-the-strict-validator-can-reject-t.md), [A source kind records provenance a format check cannot](../../concepts/a-source-kind-records-provenance-a-format-check-cannot.md)
+
 ## Footnotes
 
 - `L12` cites one line, not line 12 to the end ([ADR 0010](../../decisions/0010-l12-cites-one-line-not-line-12-to-the-end.md)), so a ref keeps its meaning as a transcript grows.

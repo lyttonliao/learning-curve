@@ -5,10 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from learning_curve.concept import write_concept
-from learning_curve.course import done, init, main, outline, pending, pick, session_end
-from learning_curve.models import Concept
-from tests.test_models import CONCEPT_GOOD
+from learning_curve.course import done, init, main, outline, pending, pick, sections, session_end
 
 
 def make_session(
@@ -190,27 +187,46 @@ def test_init_writes_level_only_when_given(tmp_path: Path) -> None:
     assert config == {"level": 2}
 
 
-def test_outline_orders_notes_and_unchecks_below_level(tmp_path: Path) -> None:
+def make_course(root: Path, lines: list[str], files: list[str] | None = None) -> None:
+    """Write `sections.txt` (a bare id is level mid) and a file per id in `files` (default: all)."""
+    course = root / "docs" / "course"
+    for section_id in files if files is not None else [line.split()[0] for line in lines]:
+        (course / f"{section_id}.md").parent.mkdir(parents=True, exist_ok=True)
+        (course / f"{section_id}.md").write_text("# s\n", encoding="utf-8")
+    text = "".join(f"{line if ' ' in line else line + ' mid'}\n" for line in lines)
+    (course / "sections.txt").write_text(text, encoding="utf-8")
+
+
+def test_outline_follows_sections_txt_order(tmp_path: Path) -> None:
     init(tmp_path, "mid")
-    notes = [  # title, part, category, (usage, gap_cost, centrality, level)
-        ("Tool", "tools", "A", (1, 1, 1, 1)),
-        ("Low", "fundamentals", "B", (1, 1, 1, 1)),  # importance 2, gap_cost 1
-        ("Severe", "fundamentals", "B", (1, 2, 0, 1)),  # importance 2, gap_cost 2
-        ("High", "fundamentals", "B", (3, 3, 3, 1)),  # importance 10
-        ("Easy", "fundamentals", "A", (1, 1, 1, 0)),  # below mid
-    ]
-    for title, part, category, grades in notes:
-        dims = ("usage", "gap_cost", "centrality", "level")
-        rubric = {d: {"reason": "r", "grade": g} for d, g in zip(dims, grades, strict=True)}
-        payload = {**CONCEPT_GOOD, "title": title, "part": part, "category": category}
-        write_concept(Concept.model_validate({**payload, "rubric": rubric}), tmp_path)
-    assert outline(tmp_path) == [
-        ("fundamentals", "A", "easy", False),
-        ("fundamentals", "B", "high", True),
-        ("fundamentals", "B", "severe", True),
-        ("fundamentals", "B", "low", True),
-        ("tools", "A", "tool", True),
-    ]
+    make_course(tmp_path, ["b/two", "a/one"])  # file order, not name order
+    (tmp_path / "docs" / "course" / "b" / "chapter.md").write_text("# b\n", encoding="utf-8")
+    assert outline(tmp_path) == [("b", "two", True), ("a", "one", True)]
+
+
+def test_outline_unchecks_sections_below_level(tmp_path: Path) -> None:
+    init(tmp_path, "mid")
+    make_course(tmp_path, ["a/basic beginner", "a/core mid", "a/top senior"])
+    assert outline(tmp_path) == [("a", "basic", False), ("a", "core", True), ("a", "top", True)]
+
+
+def test_outline_applies_explicit_picks_over_level_default(tmp_path: Path) -> None:
+    init(tmp_path, "senior")
+    make_course(tmp_path, ["a/basic beginner", "a/top senior"])
+    picks = {"checked": ["a/basic"], "unchecked": ["a/top"]}
+    (tmp_path / ".course" / "selection.json").write_text(json.dumps(picks), encoding="utf-8")
+    assert outline(tmp_path) == [("a", "basic", True), ("a", "top", False)]
+
+
+def test_sections_reports_every_problem_at_once(tmp_path: Path) -> None:
+    lines = ["a/one", "a/one", "a/ghost", "a/bad wizard"]
+    make_course(tmp_path, lines, files=["a/one", "a/extra"])
+    with pytest.raises(ValueError) as e:
+        sections(tmp_path)
+    assert str(e.value).endswith(
+        "line 4 is not `<chapter>/<section> <beginner|mid|senior>`; a/one listed twice; "
+        "a/bad has no file; a/ghost has no file; a/extra is not listed"
+    )
 
 
 def test_outline_without_config_hints_at_init(tmp_path: Path) -> None:
@@ -221,7 +237,7 @@ def test_outline_without_config_hints_at_init(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     "text",
-    ["{", "{}", "[]", '{"level": "senior"}', '{"level": 7}', '{"level": true}', '{"level": 1.0}'],
+    ["{", "{}", "[]", '{"level": "senior"}', '{"level": 3}', '{"level": true}', '{"level": 1.0}'],
 )
 def test_outline_rejects_malformed_config(tmp_path: Path, text: str) -> None:
     init(tmp_path)
@@ -230,46 +246,38 @@ def test_outline_rejects_malformed_config(tmp_path: Path, text: str) -> None:
         outline(tmp_path)
 
 
-@pytest.mark.parametrize("text", ["{", "[]", '{"checked": "a"}', '{"checked": [1]}'])
+@pytest.mark.parametrize("text", ["{", "[]", '{"checked": "a"}', '{"unchecked": [1]}'])
 def test_outline_rejects_malformed_selection(tmp_path: Path, text: str) -> None:
     init(tmp_path, "mid")
+    make_course(tmp_path, ["a/one"])
     (tmp_path / ".course" / "selection.json").write_text(text, encoding="utf-8")
     with pytest.raises(ValueError, match="selection.json is malformed"):
         outline(tmp_path)
 
 
-def test_main_reports_failures_as_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    init(tmp_path)
-    assert main(["--root", str(tmp_path), "list"]) == 1
-    assert '"type": "io_error"' in capsys.readouterr().out
-    assert main(["--root", str(tmp_path), "check", "typo"]) == 1
-    assert "no note named typo" in capsys.readouterr().out
-    assert main(["--root", str(tmp_path), "queue"]) == 0
-
-
-def test_outline_applies_explicit_picks_over_level_default(tmp_path: Path) -> None:
+def test_pick_moves_an_id_between_lists(tmp_path: Path) -> None:
     init(tmp_path, "mid")
-    for title, level in (("Easy", 0), ("Hard", 2)):
-        rubric = {**CONCEPT_GOOD["rubric"], "level": {"reason": "r", "grade": level}}
-        concept = Concept.model_validate({**CONCEPT_GOOD, "title": title, "rubric": rubric})
-        write_concept(concept, tmp_path)
-    picks = {"checked": ["easy"], "unchecked": ["hard"]}
-    (tmp_path / ".course" / "selection.json").write_text(json.dumps(picks), encoding="utf-8")
-    rows = [(slug, checked) for _, _, slug, checked in outline(tmp_path)]
-    assert rows == [("easy", True), ("hard", False)]
-
-
-def test_pick_moves_a_slug_between_lists(tmp_path: Path) -> None:
-    init(tmp_path, "mid")
-    concept = Concept.model_validate({**CONCEPT_GOOD, "title": "Hard"})
-    write_concept(concept, tmp_path)
-    pick(tmp_path, ["hard"], checked=True)
-    pick(tmp_path, ["hard"], checked=False)
+    make_course(tmp_path, ["a/one"])
+    pick(tmp_path, ["a/one"], checked=True)
+    pick(tmp_path, ["a/one"], checked=False)
     data = json.loads((tmp_path / ".course" / "selection.json").read_text(encoding="utf-8"))
-    assert data == {"checked": [], "unchecked": ["hard"]}
+    assert data == {"checked": [], "unchecked": ["a/one"]}
 
 
-def test_pick_rejects_unknown_slug(tmp_path: Path) -> None:
+def test_pick_rejects_unknown_id_and_saves_nothing(tmp_path: Path) -> None:
     init(tmp_path)
-    with pytest.raises(ValueError, match="no note named typo"):
-        pick(tmp_path, ["typo"], checked=True)
+    make_course(tmp_path, ["a/one"])
+    with pytest.raises(ValueError, match="no section named a/typo"):
+        pick(tmp_path, ["a/one", "a/typo"], checked=False)
+    assert not (tmp_path / ".course" / "selection.json").exists()
+
+
+def test_main_reports_failures_as_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    init(tmp_path, "mid")
+    assert main(["--root", str(tmp_path), "list"]) == 1  # no sections.txt
+    assert '"type": "io_error"' in capsys.readouterr().out
+    make_course(tmp_path, ["a/one"])
+    assert main(["--root", str(tmp_path), "check", "typo"]) == 1
+    assert "no section named typo" in capsys.readouterr().out
+    assert main(["--root", str(tmp_path), "list"]) == 0
+    assert capsys.readouterr().out == "a\n  [x] a/one\n"

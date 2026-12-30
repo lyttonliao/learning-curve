@@ -84,6 +84,8 @@ uv run -q --project "${CLAUDE_PLUGIN_ROOT}" python -m learning_curve.<module> <a
 
 Step 2's `.pth` file is [ADR 0034](../../decisions/0034-add-a-build-system-instead-of-the-pythonpath-prefix.md), superseding [ADR 0017](../../decisions/0017-pythonpath-prefix-instead-of-a-build-system.md). The problem: without a build system the package was not installed, so step 3 found nothing. The options: repeat a `PYTHONPATH` prefix in every hook and skill command, or add `[build-system]` so the package is installed. The choice: the build system, at the cost of a packaging section to maintain.
 
+Notes: [`python -m` imports from the current directory](../../concepts/python-m-imports-from-the-current-directory.md), [`uv run --project` needs the package importable](../../concepts/uv-run-project-needs-the-package-importable.md), [The editor resolves imports from the interpreter it is pointed at](../../concepts/the-editor-resolves-imports-from-the-interpreter-it-is-point.md)
+
 ## Footnotes
 
 - A test of the hook passed only because it ran from the repo folder: step 2's first entry held `learning_curve`, so the import worked without the install. Run import tests from a neutral folder, such as `tmp_path`.

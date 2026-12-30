@@ -79,6 +79,8 @@ The repo checks its graders for offset as well as agreement, and guards each sta
 
 Run 6 shows the offset measure in use (`6c3f50b:evals/grader-runs/README.txt:L13`): the graders' median `level` against the developer's blind labels, 12 of 18 exact, 17 of 18 within one, mean −0.28. The developer then corrected one misread label, after seeing the grades, and logged it: note 81 from 2 to 0, with the graders at 0, 0, 0 (`6c3f50b:evals/grader-runs/run6-dev.json:L30-38`). Rescored: 13 of 18, 18 of 18, mean −0.17. The graders run slightly low, and both scores are reported.
 
+Notes: [A constant offset keeps a grader's order; random disagreement reorders](../../concepts/a-constant-offset-keeps-a-grader-s-order-random-disagreement.md), [A blind grader gets numbered notes, never the answer key](../../concepts/a-blind-grader-gets-numbered-notes-never-the-answer-key.md), [Score a prompt on a held-out set it was never tuned on](../../concepts/score-a-prompt-on-a-held-out-set-it-was-never-tuned-on.md), [Set the pass threshold before the run](../../concepts/set-the-pass-threshold-before-the-run.md), [Take reference labels blind, and log any change made after seeing grades](../../concepts/take-reference-labels-blind-and-log-any-change-made-after-se.md)
+
 ## Footnotes
 
 - Because the correction was made after seeing the grades, the rescored number is not blind; the README reports it next to the original rather than in its place (`6c3f50b:evals/grader-runs/README.txt:L13`).

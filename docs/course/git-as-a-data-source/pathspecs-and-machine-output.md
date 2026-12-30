@@ -115,6 +115,8 @@ The `code` CLI passes git paths it did not choose, an area's paths from the tree
 
 Two tests pin each half. One commits a body `why a` under the subject `first a` and asserts the body comes back with its commit, while a commit to another directory stays out (`6c3f50b:tests/test_code.py:L225-233`). The other commits `app/i.py` next to `app/[id].py` and asserts the diff of `app/[id].py` never mentions it (`6c3f50b:tests/test_code.py:L204-211`); commit `8499bd0` states the `[id].tsx` case.
 
+Notes: [A git pathspec is a glob unless marked `:(literal)`](../../concepts/a-git-pathspec-is-a-glob-unless-marked-literal.md), [Ask git for NUL-separated output when a field can hold a newline](../../concepts/ask-git-for-nul-separated-output-when-a-field-can-hold-a-new.md)
+
 ## Footnotes
 
 - `diff_since` reads the `-z` rename list in threes, `renames[1::3]` and `renames[2::3]`, because `--name-status -z` prints status, old path and new path as three NUL-ended fields (`6c3f50b:learning_curve/code.py:L50`).

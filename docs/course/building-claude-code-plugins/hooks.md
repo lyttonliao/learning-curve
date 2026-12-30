@@ -152,6 +152,8 @@ Why a hook at all: capture has to run at every session end with no one asking. A
 
 5. **Clock.** The hook has the 1.5-second budget. Decision: **one hook, the plugin's** ([ADR 0097](../../decisions/0097-rely-on-the-installed-plugin-s-sessionend-hook-and-drop-the.md)). A second copy in local settings had a 10-second timeout, but every session then ran both hooks, and 3 of 18 sessions were queued twice. With the local copy gone, the budget falls to 1.5 seconds, since a plugin hook's timeout cannot raise it; the hook takes about 0.1 seconds warm. The plugin hook's own `"timeout": 10` was dropped for the same reason (commit `b59e0d6`).
 
+Notes: [A hook on the exit path fails open](../../concepts/a-hook-on-the-exit-path-fails-open.md), [SessionEnd hooks share a 1.5 s budget that a plugin `timeout` cannot raise](../../concepts/sessionend-hooks-share-a-1-5-s-budget-that-a-plugin-timeout.md), [A SessionEnd hook cannot show the user anything](../../concepts/a-sessionend-hook-cannot-show-the-user-anything.md), [`/clear` ends a session; `/compact` keeps it](../../concepts/clear-ends-a-session-compact-keeps-it.md), [A resumed session ends twice: copy again, queue once](../../concepts/a-resumed-session-ends-twice-copy-again-queue-once.md)
+
 ## Footnotes
 
 - A shell-form `command` (no `args`) runs through a shell: A `command` with no `args` runs through a shell, so wrap `${CLAUDE_PLUGIN_ROOT}` paths in double quotes, as `hello` does, to keep a path with spaces one word. With `args`, each element is passed as one argument and needs no quoting. The hook process also gets `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PLUGIN_DATA` in its environment ([Hooks reference § Hook handler fields](https://code.claude.com/docs/en/hooks#hook-handler-fields)).

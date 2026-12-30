@@ -72,6 +72,8 @@ Agreement shows reliability only: graders share one model family and one set of 
 
 The validity check had to be built to be independent. Decision: **the blind hold-out rates extracted titles** ([ADR 0069](../../decisions/0069-the-blind-hold-out-rates-extracted-titles-not-a-raw-session.md)): a subagent extracts a session the rubric was never tuned on, and the developer rates titles and explanations with no grades shown. The cost the ADR names: the developer sees only what the extractor found, so the check cannot measure recall.
 
+Notes: [Agreement measures accuracy; drift measures reliability](../../concepts/agreement-measures-accuracy-drift-measures-reliability.md), [A golden set turns hand labels into a score for the extractor](../../concepts/a-golden-set-turns-hand-labels-into-a-score-for-the-extracto.md), [Agreement on matched notes does not measure recall](../../concepts/agreement-on-matched-notes-does-not-measure-recall.md), [A 20-item eval cannot tell 70% from 80%](../../concepts/a-20-item-eval-cannot-tell-70-from-80.md)
+
 ## Footnotes
 
 - The golden set first came from one session and was mostly Pydantic; it was replaced with notes from three sessions of different kinds ([ADR 0079](../../decisions/0079-replace-the-golden-set-with-notes-from-three-sessions-of-dif.md)). A validity set that covers one topic validates one topic.

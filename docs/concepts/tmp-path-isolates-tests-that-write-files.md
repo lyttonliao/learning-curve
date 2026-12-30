@@ -4,9 +4,9 @@ kind: "concept"
 category: "Testing"
 part: "tools"
 importance: 6
-rubric: {"usage": {"reason": "Only `pytest` runs it: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Tests write into the real `docs/decisions/` and pass or fail by order; found as a flaky run and fixed by moving every file test to `tmp_path`.", "grade": 2}, "centrality": {"reason": "Test isolation and order independence; a section several fixtures hang from", "grade": 2}, "level": {"reason": "tmp_path test isolation is beginner pytest", "grade": 0}}
+rubric: {"usage": {"reason": "Only `pytest` runs it: 1 of 17.", "grade": 1}, "gap_cost": {"reason": "Tests write into the real `docs/decisions/` and pass or fail by order; found as a flaky run and fixed by moving every file test to `tmp_path`.", "grade": 2}, "centrality": {"reason": "Test isolation and order independence; a section several fixtures hang from", "grade": 2}, "level": {"reason": "tmp_path test isolation is beginner pytest", "grade": 0}}
 session_ids: ["986bed3c-0c09-43de-bb13-a65782b0cb7e"]
-sources: [{"kind": "transcript", "ref": "986bed3c-0c09-43de-bb13-a65782b0cb7e:L135-139"}]
+sources: [{"kind": "transcript", "ref": "986bed3c-0c09-43de-bb13-a65782b0cb7e:L135-139"}, {"kind": "code", "ref": "6c3f50b:tests/test_code.py:L15-31"}, {"kind": "code", "ref": "6c3f50b:tests/test_code.py:L33-38"}, {"kind": "code", "ref": "6c3f50b:tests/test_adr.py:L14-32"}, {"kind": "code", "ref": "6c3f50b:tests/test_course.py:L14-20"}, {"kind": "code", "ref": "6c3f50b:tests/test_course.py:L28-35"}, {"kind": "code", "ref": "6c3f50b:tests/test_transcript.py:L23-33"}]
 tags: ["pytest", "fixtures"]
 ---
 

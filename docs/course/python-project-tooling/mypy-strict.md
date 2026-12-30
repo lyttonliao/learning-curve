@@ -122,6 +122,8 @@ mypy is the gate's third step and checks the code and the tests alike. The repo-
 3. **Check, in the tests.** Every fixture parameter is annotated, such as `monkeypatch: pytest.MonkeyPatch` and `capsys: pytest.CaptureFixture[str]` (`6c3f50b:tests/test_validate.py:L37-39`), so a test that passes the wrong type to a helper fails the gate before it runs.
 4. **Where checking stops.** Pydantic types a validator's `info.context` as `Any | None`, so `check_code_ref_exists` reads it through `(info.context or {}).get("line_count")` and handles `None` (`6c3f50b:learning_curve/models.py:L90-92`). From there on the value is `Any`, as the second rule says; the validator's tests cover it instead.
 
+Notes: [mypy checks annotations you write; it adds none](../../concepts/mypy-checks-annotations-you-write-it-adds-none.md), [Same-typed arguments hide bugs from mypy](../../concepts/same-typed-arguments-hide-bugs-from-mypy.md), [A type parameter ties a function's return type to its argument](../../concepts/a-type-parameter-ties-a-function-s-return-type-to-its-argume.md), [A field named `date` shadows the `date` type](../../concepts/a-field-named-date-shadows-the-date-type.md)
+
 ## Footnotes
 
 - `load[T]` uses the Python 3.12 type parameter syntax (PEP 695), so the floor cannot drop below 3.12.

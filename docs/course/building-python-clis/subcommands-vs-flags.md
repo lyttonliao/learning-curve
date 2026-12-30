@@ -123,6 +123,8 @@ Two commands chose a flag where a subcommand was possible. `notes --check` runs 
 
 Decision: **keep argparse** ([ADR 0099](../../decisions/0099-keep-argparse-for-clis-with-subcommands.md)), over `typer`: more verbose, but no dependency, and every command gets the same usage error and exit 2. [ADR 0006](../../decisions/0006-argparse-for-the-first-cli.md) had chosen it provisionally, to revisit once a CLI needed subcommands. The same ADR moved `transcript` to argparse: it had indexed argv by hand and crashed with an `IndexError` when run with no file.
 
+Notes: [A flag configures a job; a subcommand selects one](../../concepts/a-flag-configures-a-job-a-subcommand-selects-one.md), [argparse: optional positional and `store_true` flag](../../concepts/argparse-optional-positional-and-store-true-flag.md), [A dry run is the real path with the write cut off](../../concepts/a-dry-run-is-the-real-path-with-the-write-cut-off.md)
+
 ## Footnotes
 
 - `validate --schema` returns before any stdin read, because with no file named and nothing piped in, reading stdin would wait for input (`6c3f50b:learning_curve/validate.py:L45-47`).

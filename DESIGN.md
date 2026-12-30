@@ -126,9 +126,9 @@ Importance only picks which notes get quizzed when notes outnumber question slot
 - **Gap cost is one scale**, recovery cost. A crash seen on first run is usually 1; a wrong result a test catches, 2; silent wrong data, data loss or a security hole, 3. Detectability folds in: a silent failure spreads before anyone sees it.
 - **Centrality is graded per category**, notes side by side, at most two 3s per category.
 - **Reasons name the scenario first**, so disagreement shows as different scenarios. Boundary notes are graded three times and take the median.
-- **Level** (ADR 0085): the engineer level expected to know the concept already (0 beginner, 1 mid, 2 senior, 3 staff+). A note below the user's configured level starts unchecked in `course list`, never dropped.
+- **Level** (ADR 0085): the engineer level expected to know the concept already (0 beginner, 1 mid, 2 senior; senior is the top). Notes and course sections are both graded; a section below the user's level starts unchecked in `course list`, never dropped. Sections are written once for every level, so changing level regenerates nothing.
 - **Depth follows usage:** explain at the shallowest depth that explains behaviour the project hits.
-- **Selection order:** part, then category, then importance, `gap_cost`, slug (ADRs 0087, 0088).
+- **Selection:** by section, in the order `docs/course/sections.txt` lists them, each line `<chapter>/<section> <level>` (ADR 0104).
 
 ### Grader evals
 
@@ -140,8 +140,9 @@ Model grades are checked by blind graders in `evals/`. Numbers per run in `evals
 - **Prompt:** a `SessionStart` hook prints one line, e.g. "5 new notes on *Database transactions*: quiz ready, run /learning-curve". `SessionEnd` cannot show output. `/clear` ends a session; `/compact` does not.
 - **Format:** open-ended: key concepts, tradeoffs, project decisions, "what breaks if we switched to Y", "what would trigger replacing this".
 - **Principle:** if the dev can't answer, they shouldn't continue; tech debt grows where understanding is missing.
-- **Selection:** per part, `manual` (the user picks categories or single notes) or `auto` (the AI picks by quiz priority up to the chapter's budget).
-- **Grading:** against the notes and ADRs plus a rubric, shown after answering, in a separate headless call (`claude -p`).
+- **Selection:** the reader's checked sections in `.course/selection.json` (ADR 0104); code follows each section's `Notes:` links, drops passed notes and `usage` 0 notes, and orders the rest by importance.
+- **Grading:** against the notes and ADRs plus a rubric, shown after answering, by a subagent (`Agent` tool) that sees only the note, the question and the answer. A headless `claude -p` call was the first plan; it fires the installed plugin's `SessionEnd` hook on every run and adds a subprocess to test.
+- **Records:** one append-only JSONL log per reader, `.course/quiz.jsonl`, gitignored like `selection.json`: one line per graded answer (note slug, question, answer, grade, reason, date, commit). A concept's state is derived from the log on read, never stored. Answers stay on one machine; committing them would put one reader's wrong answers in a shared repo.
 
 | Difficulty | Behavior |
 |---|---|
@@ -201,7 +202,7 @@ Each phase is usable on its own.
 Shipped: `Decision` and `Concept` models, `validate`, `adr` and `notes` CLIs, the `SessionEnd` hook and queue, the transcript digest, the `learning-curve`, `decision` and `select` skills, and the plugin manifest. Live batches wrote this repo's ADRs and notes. Lessons that shaped the design:
 
 - Format checks are not enough: the first spike cited 18 well-formed refs that pointed at nothing, so citations are checked against the digest.
-- Per-note review does not scale (about 150 notes for 14 sessions), so the user reviews by category and confirms only decisions one by one.
+- Per-note review does not scale (about 150 notes for 14 sessions), so the user confirms only decisions one by one and picks topics, never notes, at the end (ADR 0104).
 - Chunking the digest is deferred: the largest is 65,627 chars. Split at exchange boundaries past about 100,000.
 
 ### Phase 1 — Code lessons, then chapters
@@ -214,24 +215,30 @@ Shipped: `Decision` and `Concept` models, `validate`, `adr` and `notes` CLIs, th
 4. `code-lessons` skill. Done.
 5. Openings and `code refs`. Done.
 6. **Live run + eval gate. Done.** First run kept 6 of 11 notes (5 were mechanics, now footnotes). The topic-first rerun (§1, §3, `doc` source kind) wrote all 9 outline chapters, 48 openings; a grader pass checked that each section teaches its concept before its notes, and its findings were fixed in every chapter. `code refs` passes on every opening. Findings fixed: an update keeps the note's misconception when it brings none (`alternatives` dropped); the `learning-curve` entry-point list is checked against the CLIs by a test. Still open: an update overwrites the explanation and rubric by design; code-lessons counts entry points from the tree per run, so its "N of M" can differ between runs.
-7. **Drift review on code change.** Done. `code drift` lists notes whose cited file changed since the ref's commit, with the diff (renames followed); `/drift` rules each unchanged (re-cite at `HEAD`, renamed names updated), changed (edit only the sentences made false, via `updates`) or gone (flag for the dev). An update's code refs replace the note's old ones (ADR 0100). Eval: on this repo's 6 code notes, 5 unchanged and 1 changed; in a throwaway clone with a rename, a fail-fast change and a deleted `--rev` resolution, a headless run got all 6 verdicts right. Its first run re-cited a moved test by shifting line numbers and landed on the neighbouring test, which still passed the ref check; the skill now locates blocks by content and review shows each ref's first line.
+7. **Drift review on code change.** Done. `code drift` lists notes whose cited file changed since the ref's commit, with the diff (renames followed); `/drift` rules each unchanged (re-cite at `HEAD`, renamed names updated), changed (edit only the sentences made false, via `updates`) or gone (flag for the dev). A drift update sets `replace_code`, so its code refs replace all the note's old ones; a harvest update replaces only old refs into files it re-cites (ADR 0106). Eval: on this repo's 6 code notes, 5 unchanged and 1 changed; in a throwaway clone with a rename, a fail-fast change and a deleted `--rev` resolution, a headless run got all 6 verdicts right. Its first run re-cited a moved test by shifting line numbers and landed on the neighbouring test, which still passed the ref check; the skill now locates blocks by content and review shows each ref's first line.
 
 **1b — Concept harvest** (ADR 0101). Code and its history are read together, by area, never commit by commit. The output is concept notes, pooled and deduplicated, then ranked; the kept notes are grouped into topic chapters.
 
 1. **Evidence.** Code is the default anchor: a note cites the lines that show the concept. Transcripts, commits, ADRs and docs support it. The model also weighs concepts no line shows but the code depends on (a framework's internals, why one technology over its alternatives); such a note cites a non-code anchor (a doc, an ADR, a manifest entry) and is taught as context. A concept the code touches indirectly (a list's `key` prop for reconciliation) cites that code.
 2. **Holistic mode.** The whole codebase at `HEAD` with its git history, for an established codebase or mid-project adoption. Old transcripts only with an option. One subagent per area reads that area's code (`code files`) and its history (`code history`) and stages candidate notes; the main agent pools, merges and ranks them (ADR 0103). History is every commit message at full depth, nothing filtered, paged at commit boundaries under the 100,000-char digest cap; the subagent pulls a diff (`git show <sha> -- <path>`) only where a message hints at a reason. Each subagent gets the existing notes' titles and categories and marks a candidate that teaches the same concept as `updates: <slug>`; the main agent merges duplicates across areas and settles two areas pointing one concept at different notes. Process: `skills/code-lessons/SKILL.md`.
-3. **Incremental mode.** The sessions and commits since the last harvest. After each session's batch, the model judges whether that work holds a concept vital to the codebase that no chapter teaches yet; if so, the plugin asks whether to harvest. No fixed count decides it, and a chapter has no minimum size: a short chapter is fine if its concepts are vital. A manual run first says whether enough material exists. Never one session at a time.
-4. **`revisited` links.** A refactor that reverses an earlier decision links on the original ADR.
-5. **Eval.** A holistic run on this repo, compared with the 9 hand-reviewed chapters. First run (2026-12-22, at `a8e1672`, 7 areas, about 688k subagent tokens): 67 candidates (34 updates, 33 new), all passing `notes --check`; 7 duplicate groups across areas and 4 footnotes left about 55. It surfaced a Git chapter the hand course lacks and pipeline design as the largest topic. It lost the Building Python CLIs chapter and thinned Python tooling, because subagents skipped concepts existing notes covered; no note reached centrality 3, since no subagent sees other areas; the skill wrote `--rev` after the subcommand; one subagent's search printed a line of `docs/course/`. The skill now keeps covered concepts as `updates`, regrades centrality over the pool, puts `--rev` first and bars `docs/course/` and `docs/concepts/` bodies. Rerun of 3 areas (code-digest, sessions, models) at `d68e155`: 45 candidates, up from 29; the exit-codes note came back and the first centrality 3 appeared. Two subagents still dropped 18 covered concepts (`main(argv)`, flag vs subcommand among them) to fit a 15-line reply that listed one line per note; the reply now carries only the staged path, the check result and decision candidates. Rerun of code-digest and models at `c7f2a29` with the short reply: 19 and 50 candidates, nothing dropped; Building CLIs is back (about 8 concepts: exit codes, `main(argv)`, flag vs subcommand, collected errors, dry run, stdin, argparse; not `python -m` or stdout vs stderr). 45 of the 50 were updates, and an update replaces a note's text, so a harvest reworded lessons that had not changed; harvest updates now copy the existing text and only re-cite, unless the code contradicts it. Not yet run: the user reviews, steps 7-9 and a written merge.
+3. **Incremental mode.** After v1. The sessions and commits since the last harvest. After each session's batch, the model judges whether that work holds a concept vital to the codebase that no chapter teaches yet; if so, the plugin asks whether to harvest. No fixed count decides it, and a chapter has no minimum size: a short chapter is fine if its concepts are vital. A manual run first says whether enough material exists. Never one session at a time.
+4. **`revisited` links.** After v1. A refactor that reverses an earlier decision links on the original ADR.
+5. **Eval.** A holistic run on this repo, compared with the 9 hand-reviewed chapters. First run (2026-12-22, at `a8e1672`, 7 areas, about 688k subagent tokens): 67 candidates (34 updates, 33 new), all passing `notes --check`; 7 duplicate groups across areas and 4 footnotes left about 55. It surfaced a Git chapter the hand course lacks and pipeline design as the largest topic. It lost the Building Python CLIs chapter and thinned Python tooling, because subagents skipped concepts existing notes covered; no note reached centrality 3, since no subagent sees other areas; the skill wrote `--rev` after the subcommand; one subagent's search printed a line of `docs/course/`. The skill now keeps covered concepts as `updates`, regrades centrality over the pool, puts `--rev` first and bars `docs/course/` and `docs/concepts/` bodies. Rerun of 3 areas (code-digest, sessions, models) at `d68e155`: 45 candidates, up from 29; the exit-codes note came back and the first centrality 3 appeared. Two subagents still dropped 18 covered concepts (`main(argv)`, flag vs subcommand among them) to fit a 15-line reply that listed one line per note; the reply now carries only the staged path, the check result and decision candidates. Rerun of code-digest and models at `c7f2a29` with the short reply: 19 and 50 candidates, nothing dropped; Building CLIs is back (about 8 concepts: exit codes, `main(argv)`, flag vs subcommand, collected errors, dry run, stdin, argparse; not `python -m` or stdout vs stderr). 45 of the 50 were updates, and an update replaces a note's text, so a harvest reworded lessons that had not changed; harvest updates now copy the existing text and only re-cite, unless the code contradicts it. Full run at `6c3f50b` (about 934k subagent tokens): 180 candidates, 43 new and 137 updates; 118 of the updates repeated the note's text word for word and 19 changed it. The user's note review stopped after 4 categories in favour of picking topics (ADR 0104), and the merge was written at `629649c`, after an update stopped dropping old code refs into files it does not re-cite (ADR 0106). Each course section's In this repo part ends with links to its notes (`04d0ed4`).
 
 ### Later phases
 
+v1 is Phase 2, then Phase 5. Phases 3 and 4 follow v1. Phase numbers stay as they are.
+
+**Phase 2 steps:** (1) `Answer` model and `quiz` CLI: `quiz record` validates and appends, `quiz status` derives each note's state. (2) Question pick in code from `selection.json` (§5 Selection). (3) `/quiz` skill, `learn` mode, subagent grader. (4) Eval: about 30 hand-graded answers, pass bar set before the run, one run and one fix pass. Deferred past v1: quiz readiness (question 12; the reader runs `/quiz`), the `SessionStart` prompt, quiz config (question 10).
+
+**Also after v1:** 1b incremental mode and `revisited` links; two `code-lessons` gaps (a harvest update copies the rubric, so `usage` goes stale: regrade it; when several areas rewrite one note, the main agent picks one wording); about 11 decision candidates from Phase 1 commits, recorded only if they shape code and are hard to reverse.
+
 | Phase | Scope | Eval gate |
 |---|---|---|
-| 2 — Quizzes (`learn`) | Question generation, headless grader, per-concept rubric | Grader agreement on ~30 hand-graded answers |
-| 3 — Enforcement | `standard` + `strict`, `PreToolUse` gate, gap report, retest, escape hatch | Strict ships only if kappa ≥ ~0.6 |
-| 4 — Spaced review | Scheduler, frequency config | — |
-| 5 — HTML site | Static site from the Markdown course | — |
+| 2 — Quizzes (`learn`), v1 | Question generation, subagent grader, per-concept rubric | Grader agreement on ~30 hand-graded answers |
+| 5 — HTML site, v1 | Static site from the Markdown course | — |
+| 3 — Enforcement, after v1 | `standard` + `strict`, `PreToolUse` gate, gap report, retest, escape hatch | Strict ships only if kappa ≥ ~0.6 |
+| 4 — Spaced review, after v1 | Scheduler, frequency config | — |
 
 ## 11. Open questions
 
@@ -239,7 +246,7 @@ Shipped: `Decision` and `Concept` models, `validate`, `adr` and `notes` CLIs, th
 2. **Escape-hatch N.** How many failures before it opens? Configurable?
 3. **Retest intervals after failure.** Exact schedule?
 4. **ADR status transitions.** Who moves `provisional` → `accepted`, and sets `upgrade_trigger` for inferred ADRs?
-5. **Quiz records.** Where are answers, grades and concept states stored?
+5. **Quiz records.** Resolved: `.course/quiz.jsonl`, state derived on read (§5 Records).
 6. **HTML site.** What triggers moving from Markdown?
 7. **Important fixes.** What makes a fix or enhancement worth a quiz, and where does it go?
 8. **Draining trigger.** Nothing prompts the user to run the review. Candidate: a `SessionStart` line, "N sessions staged — run /learning-curve".

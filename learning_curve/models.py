@@ -149,13 +149,19 @@ class Grade(Strict):
     grade: Annotated[int, Field(ge=0, le=3, strict=True)]  # strict: true and "2" are not grades
 
 
+class Level(Grade):
+    """Who already knows the concept: 0 beginner, 1 mid, 2 senior; senior is the top."""
+
+    grade: Annotated[int, Field(ge=0, le=2, strict=True)]
+
+
 class Rubric(Strict):
-    """Graded dimensions, 0-3 each, anchored in DESIGN.md §4; level is not in importance."""
+    """Graded dimensions 0-3, level 0-2, anchored in DESIGN.md §4; level is not in importance."""
 
     usage: Grade
     gap_cost: Grade
     centrality: Grade  # graded per category, side by side; at most two 3s per category
-    level: Grade  # who already knows it: 0 beginner, 1 mid, 2 senior, 3 staff+
+    level: Level
 
     @property
     def importance(self) -> int:
@@ -182,6 +188,7 @@ class Concept(Strict):
     misconception: NonEmpty | None = None
     tags: list[NonEmpty] = Field(default_factory=list)
     updates: Slug | None = None  # slug of the note this concept recurs in
+    replace_code: bool = False  # drift: the update's code refs are all the code the note keeps
 
     @property
     def signals(self) -> set[str]:

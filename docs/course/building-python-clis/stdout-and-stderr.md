@@ -105,6 +105,8 @@ The commands have two kinds of reader, and the repo follows the guidelines' reas
 
 3. **Read.** `load` reads the payload from the named file, or from stdin when none is given (`6c3f50b:learning_curve/cli.py:L30`). `validate --schema` needs no input, so it prints and returns before `load` runs (`6c3f50b:learning_curve/validate.py:L45-47`); run with nothing piped in, it would otherwise wait on the terminal.
 
+Notes: [Reading stdin blocks until EOF](../../concepts/reading-stdin-blocks-until-eof.md), [A SessionEnd hook cannot show the user anything](../../concepts/a-sessionend-hook-cannot-show-the-user-anything.md), [Cap tool output at one model read, and say how to ask for less](../../concepts/cap-tool-output-at-one-model-read-and-say-how-to-ask-for-les.md)
+
 ## Footnotes
 
 - Python's own errors (a traceback, an `argparse` usage message) still go to stderr; only the JSON errors from `fail` go to stdout.

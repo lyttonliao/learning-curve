@@ -130,6 +130,8 @@ Every `code` subcommand gets its data by running `git` with `capture_output=True
 
 The same pattern guards `--rev`: a bad rev is the user's typo, so `main` resolves it once with `check=False` and returns git's stderr, `fatal: Needed a single revision`, as the error. Every later call receives the resolved SHA, and a `check=True` failure there can only be one nobody expected.
 
+Notes: [`subprocess.run(check=False)` when a nonzero exit is an answer](../../concepts/subprocess-run-check-false-when-a-nonzero-exit-is-an-answer.md), [Catch at each step only the failures that step can raise](../../concepts/catch-at-each-step-only-the-failures-that-step-can-raise.md)
+
 ## Footnotes
 
 - A negative `returncode` means a signal ended the child: `-N` for signal `N` ([subprocess § CompletedProcess.returncode](https://docs.python.org/3.12/library/subprocess.html#subprocess.CompletedProcess.returncode)). A child killed with `kill -9` returns `-9`, so treat any nonzero status, not only positive ones, as a failure.
