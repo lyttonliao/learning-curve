@@ -7,7 +7,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from pydantic import TypeAdapter
+from pydantic import TypeAdapter, ValidationError
 
 from learning_curve.cli import PayloadError, load
 from learning_curve.course import append_jsonl
@@ -30,8 +30,27 @@ def record(root: Path, answer: Answer) -> AnswerRecord:
     return entry
 
 
+def status(root: Path) -> dict[str, str]:
+    """Map each quizzed note to its latest verdict; later lines win. No log, no notes.
+
+    Invalid lines are skipped, so one torn append cannot block every later call.
+    """
+    log = root / ".course" / "quiz.jsonl"
+    if not log.is_file():
+        return {}
+    latest: dict[str, str] = {}
+    for line in log.read_text(encoding="utf-8").splitlines():
+        try:
+            entry = AnswerRecord.model_validate_json(line)
+        except ValidationError:
+            continue
+        latest[entry.note] = entry.verdict
+    return latest
+
+
 def main(argv: Sequence[str]) -> int:
-    """Run `record`: validate a staged Answer (file or stdin), log it, print the record.
+    """Run `record` (validate a staged Answer from a file or stdin, log it, print the record)
+    or `status` (print each quizzed note's latest verdict).
 
     Failures return 1 with JSON errors.
     """
@@ -39,10 +58,15 @@ def main(argv: Sequence[str]) -> int:
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="project root")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("record", help="log one graded answer").add_argument("file", nargs="?")
+    sub.add_parser("status", help="each quizzed note's latest verdict")
     args = parser.parse_args(argv)
 
     try:
-        print(record(args.root, load(TypeAdapter(Answer), args.file)).model_dump_json())
+        if args.command == "status":
+            for note, verdict in sorted(status(args.root).items()):
+                print(f"{verdict:7} {note}")
+        else:
+            print(record(args.root, load(TypeAdapter(Answer), args.file)).model_dump_json())
     except PayloadError as e:
         return fail(e.errors)
     except subprocess.CalledProcessError as e:
