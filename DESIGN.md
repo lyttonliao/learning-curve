@@ -140,8 +140,9 @@ Model grades are checked by blind graders in `evals/`. Numbers per run in `evals
 - **Prompt:** a `SessionStart` hook prints one line, e.g. "5 new notes on *Database transactions*: quiz ready, run /learning-curve". `SessionEnd` cannot show output. `/clear` ends a session; `/compact` does not.
 - **Format:** open-ended: key concepts, tradeoffs, project decisions, "what breaks if we switched to Y", "what would trigger replacing this".
 - **Principle:** if the dev can't answer, they shouldn't continue; tech debt grows where understanding is missing.
-- **Selection:** per part, `manual` (the user picks categories or single notes) or `auto` (the AI picks by quiz priority up to the chapter's budget).
-- **Grading:** against the notes and ADRs plus a rubric, shown after answering, in a separate headless call (`claude -p`).
+- **Selection:** the reader's checked sections in `.course/selection.json` (ADR 0104); code follows each section's `Notes:` links, drops passed notes and `usage` 0 notes, and orders the rest by importance.
+- **Grading:** against the notes and ADRs plus a rubric, shown after answering, by a subagent (`Agent` tool) that sees only the note, the question and the answer. A headless `claude -p` call was the first plan; it fires the installed plugin's `SessionEnd` hook on every run and adds a subprocess to test.
+- **Records:** one append-only JSONL log per reader, `.course/quiz.jsonl`, gitignored like `selection.json`: one line per graded answer (note slug, question, answer, grade, reason, date, commit). A concept's state is derived from the log on read, never stored. Answers stay on one machine; committing them would put one reader's wrong answers in a shared repo.
 
 | Difficulty | Behavior |
 |---|---|
@@ -228,9 +229,11 @@ Shipped: `Decision` and `Concept` models, `validate`, `adr` and `notes` CLIs, th
 
 v1 is Phase 2, then Phase 5. Phases 3 and 4 follow v1. Phase numbers stay as they are.
 
+**Phase 2 steps:** (1) `Answer` model and `quiz` CLI: `quiz record` validates and appends, `quiz status` derives each note's state. (2) Question pick in code from `selection.json` (§5 Selection). (3) `/quiz` skill, `learn` mode, subagent grader. (4) Eval: about 30 hand-graded answers, pass bar set before the run, one run and one fix pass. Deferred past v1: quiz readiness (question 12; the reader runs `/quiz`), the `SessionStart` prompt, quiz config (question 10).
+
 | Phase | Scope | Eval gate |
 |---|---|---|
-| 2 — Quizzes (`learn`), v1 | Question generation, headless grader, per-concept rubric | Grader agreement on ~30 hand-graded answers |
+| 2 — Quizzes (`learn`), v1 | Question generation, subagent grader, per-concept rubric | Grader agreement on ~30 hand-graded answers |
 | 5 — HTML site, v1 | Static site from the Markdown course | — |
 | 3 — Enforcement, after v1 | `standard` + `strict`, `PreToolUse` gate, gap report, retest, escape hatch | Strict ships only if kappa ≥ ~0.6 |
 | 4 — Spaced review, after v1 | Scheduler, frequency config | — |
@@ -241,7 +244,7 @@ v1 is Phase 2, then Phase 5. Phases 3 and 4 follow v1. Phase numbers stay as the
 2. **Escape-hatch N.** How many failures before it opens? Configurable?
 3. **Retest intervals after failure.** Exact schedule?
 4. **ADR status transitions.** Who moves `provisional` → `accepted`, and sets `upgrade_trigger` for inferred ADRs?
-5. **Quiz records.** Where are answers, grades and concept states stored?
+5. **Quiz records.** Resolved: `.course/quiz.jsonl`, state derived on read (§5 Records).
 6. **HTML site.** What triggers moving from Markdown?
 7. **Important fixes.** What makes a fix or enhancement worth a quiz, and where does it go?
 8. **Draining trigger.** Nothing prompts the user to run the review. Candidate: a `SessionStart` line, "N sessions staged — run /learning-curve".
