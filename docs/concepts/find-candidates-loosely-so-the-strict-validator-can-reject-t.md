@@ -4,9 +4,9 @@ kind: "concept"
 category: "Validating LLM output"
 part: "fundamentals"
 importance: 6
-rubric: {"usage": {"reason": "`code refs`: 1 of 15.", "grade": 1}, "gap_cost": {"reason": "An opening cites `HEAD:learning_curve/code.py:L5`; the strict scan never sees it, `code refs` exits 0, and the reader meets a dead ref; fixed by loosening one regex and rerunning.", "grade": 2}, "centrality": {"reason": "Opens the code-refs section: the check is only as good as what the scan hands it.", "grade": 2}, "level": {"reason": "Letting a scanner over-match so the validator rejects near-misses is learned shipping validation code.", "grade": 1}}
+rubric: {"usage": {"reason": "`code refs`: 1 of 17.", "grade": 1}, "gap_cost": {"reason": "An opening cites `HEAD:learning_curve/code.py:L5`; the strict scan never sees it, `code refs` exits 0, and the reader meets a dead ref; fixed by loosening one regex and rerunning.", "grade": 2}, "centrality": {"reason": "Opens the code-refs section: the check is only as good as what the scan hands it.", "grade": 2}, "level": {"reason": "Letting a scanner over-match so the validator rejects near-misses is learned shipping validation code.", "grade": 1}}
 session_ids: []
-sources: [{"kind": "commit", "ref": "04be274"}, {"kind": "commit", "ref": "5ffe4b4"}, {"kind": "code", "ref": "aae0a6c:learning_curve/code.py:L119-141"}, {"kind": "code", "ref": "aae0a6c:tests/test_code.py:L105-110"}, {"kind": "code", "ref": "aae0a6c:tests/test_code.py:L124-128"}, {"kind": "commit", "ref": "2fdae72"}, {"kind": "commit", "ref": "74117d4"}]
+sources: [{"kind": "commit", "ref": "04be274"}, {"kind": "commit", "ref": "5ffe4b4"}, {"kind": "commit", "ref": "2fdae72"}, {"kind": "commit", "ref": "74117d4"}, {"kind": "code", "ref": "6c3f50b:learning_curve/code.py:L152-174"}, {"kind": "code", "ref": "6c3f50b:tests/test_code.py:L106-111"}, {"kind": "code", "ref": "6c3f50b:tests/test_code.py:L114-129"}, {"kind": "code", "ref": "6c3f50b:tests/test_code.py:L132-134"}]
 tags: ["regex", "fail-loud"]
 ---
 

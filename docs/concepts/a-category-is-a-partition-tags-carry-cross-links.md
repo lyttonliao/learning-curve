@@ -3,10 +3,10 @@ title: "A category is a partition; tags carry cross-links"
 kind: "concept"
 category: "Pipeline design"
 part: "project"
-importance: 4
-rubric: {"usage": {"reason": "`notes` requires one `category` per concept: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev allows several categories; counts overstate, drops leave orphans, and sections repeat notes, a rework of category handling.", "grade": 2}, "centrality": {"reason": "A detail inside the section on organising notes.", "grade": 1}, "level": {"reason": "Choosing a partition for categories and tags for cross-links is taxonomy design learned shipping features.", "grade": 1}}
+importance: 6
+rubric: {"usage": {"reason": "`notes` requires one `category` per concept and `course list` groups by it: 2 of 17.", "grade": 2}, "gap_cost": {"reason": "Dev allows several categories; counts overstate, drops leave orphans, and sections repeat notes, a rework of category handling.", "grade": 2}, "centrality": {"reason": "A detail inside the section on organising notes.", "grade": 1}, "level": {"reason": "Choosing a partition for categories and tags for cross-links is taxonomy design learned shipping features.", "grade": 1}}
 session_ids: ["4c397b59-1599-4c59-a9a0-25bdc88630ac"]
-sources: [{"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L222-239"}]
+sources: [{"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L222-239"}, {"kind": "code", "ref": "6c3f50b:DESIGN.md:L61-69"}, {"kind": "code", "ref": "6c3f50b:docs/decisions/0062-one-category-per-note-cross-cutting-labels-go-in-tags.md:L18"}, {"kind": "code", "ref": "6c3f50b:docs/decisions/0062-one-category-per-note-cross-cutting-labels-go-in-tags.md:L26"}, {"kind": "code", "ref": "6c3f50b:learning_curve/models.py:L177"}, {"kind": "code", "ref": "6c3f50b:learning_curve/models.py:L183"}, {"kind": "code", "ref": "6c3f50b:skills/learning-curve/SKILL.md:L65"}]
 tags: ["taxonomy"]
 ---
 

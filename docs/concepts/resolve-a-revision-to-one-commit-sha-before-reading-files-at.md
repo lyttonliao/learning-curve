@@ -4,9 +4,9 @@ kind: "concept"
 category: "Git"
 part: "tools"
 importance: 8
-rubric: {"usage": {"reason": "`code tree` and `code files`: 2 of 15.", "grade": 2}, "gap_cost": {"reason": "Headers naming `HEAD` or two different SHAs within one run: refs fail the hex-SHA check, or cite code that changed; caught at `notes --check`, fixed in `main`.", "grade": 2}, "centrality": {"reason": "Opens the code-digest section: pinning to one commit is what makes a line citation stable.", "grade": 2}, "level": {"reason": "Peeling with `^{commit}` and resolving a moving ref once are learned on the job with git plumbing.", "grade": 1}}
+rubric: {"usage": {"reason": "`code tree`, `code files` and `code history` resolve `--rev` once: 3 of 17.", "grade": 2}, "gap_cost": {"reason": "Headers naming `HEAD` or two different SHAs within one run: refs fail the hex-SHA check, or cite code that changed; caught at `notes --check`, fixed in `main`.", "grade": 2}, "centrality": {"reason": "Opens the code-digest section: pinning to one commit is what makes a line citation stable.", "grade": 2}, "level": {"reason": "Peeling with `^{commit}` and resolving a moving ref once are learned on the job with git plumbing.", "grade": 1}}
 session_ids: []
-sources: [{"kind": "commit", "ref": "ba4bfb7"}, {"kind": "code", "ref": "aae0a6c:learning_curve/code.py:L217-226"}, {"kind": "code", "ref": "aae0a6c:tests/test_code.py:L81-84"}]
+sources: [{"kind": "commit", "ref": "ba4bfb7"}, {"kind": "code", "ref": "6c3f50b:learning_curve/code.py:L261-270"}, {"kind": "code", "ref": "6c3f50b:tests/test_code.py:L82-85"}, {"kind": "code", "ref": "6c3f50b:skills/code-lessons/SKILL.md:L24"}]
 tags: ["citations"]
 ---
 

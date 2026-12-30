@@ -4,9 +4,9 @@ kind: "concept"
 category: "Testing"
 part: "tools"
 importance: 2
-rubric: {"usage": {"reason": "Only `pytest` runs it: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev names a helper `test_check`; pytest collects it and errors on its parameter, seen on the first run and fixed by renaming.", "grade": 1}, "centrality": {"reason": "A detail inside the section on pytest mechanics.", "grade": 1}, "level": {"reason": "pytest fills parameters from parametrize and fixtures; beginner pytest.", "grade": 0}}
+rubric: {"usage": {"reason": "Only `pytest` runs it: 1 of 17.", "grade": 1}, "gap_cost": {"reason": "Dev names a helper `test_check`; pytest collects it and errors on its parameter, seen on the first run and fixed by renaming.", "grade": 1}, "centrality": {"reason": "A detail inside the section on pytest mechanics.", "grade": 1}, "level": {"reason": "pytest fills parameters from parametrize and fixtures; beginner pytest.", "grade": 0}}
 session_ids: ["9d1f23e0-66b4-4381-b83c-1a23d1541030"]
-sources: [{"kind": "transcript", "ref": "9d1f23e0-66b4-4381-b83c-1a23d1541030:L227-262"}]
+sources: [{"kind": "transcript", "ref": "9d1f23e0-66b4-4381-b83c-1a23d1541030:L227-262"}, {"kind": "code", "ref": "6c3f50b:tests/test_course.py:L62-63"}, {"kind": "code", "ref": "6c3f50b:tests/test_course.py:L222-226"}, {"kind": "code", "ref": "6c3f50b:tests/test_text.py:L6-19"}]
 tags: ["pytest"]
 ---
 

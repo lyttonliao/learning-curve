@@ -1,16 +1,16 @@
 ---
-title: "Change a stored field's shape before any data uses it"
+title: "Rename a stored field before any data uses it; after that, every record needs a migration"
 kind: "tradeoff"
 category: "Code design"
 part: "fundamentals"
 importance: 15
-rubric: {"usage": {"reason": "`notes` writes and reads the frontmatter; pytest covers it: 2 of 9.", "grade": 2}, "gap_cost": {"reason": "Dev adds a required field after notes exist; every stored note fails to read until migrated or re-extracted.", "grade": 3}, "centrality": {"reason": "A chapter on evolving stored data is built on it.", "grade": 3}, "level": {"reason": "Changing stored schema before data exists avoids migration; mid-level", "grade": 1}}
+rubric: {"usage": {"reason": "`notes` writes and reads the frontmatter, `course list` and `code drift` read it, and `pytest` covers it: 4 of 17.", "grade": 2}, "gap_cost": {"reason": "Dev adds a required field after notes exist; every stored note fails to read until migrated or re-extracted.", "grade": 3}, "centrality": {"reason": "A chapter on evolving stored data is built on it.", "grade": 3}, "level": {"reason": "Changing stored schema before data exists avoids migration; mid-level", "grade": 1}}
 session_ids: ["562f8231-d95b-4653-aad7-25d755f162a8"]
-sources: [{"kind": "transcript", "ref": "562f8231-d95b-4653-aad7-25d755f162a8:L106"}, {"kind": "transcript", "ref": "562f8231-d95b-4653-aad7-25d755f162a8:L173"}]
+sources: [{"kind": "transcript", "ref": "562f8231-d95b-4653-aad7-25d755f162a8:L106"}, {"kind": "transcript", "ref": "562f8231-d95b-4653-aad7-25d755f162a8:L173"}, {"kind": "code", "ref": "6c3f50b:learning_curve/models.py:L152-158"}, {"kind": "code", "ref": "6c3f50b:learning_curve/models.py:L178"}]
 tags: ["schema", "migration"]
 ---
 
-# Change a stored field's shape before any data uses it
+# Rename a stored field before any data uses it; after that, every record needs a migration
 
 ## Explanation
 

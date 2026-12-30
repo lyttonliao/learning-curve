@@ -4,9 +4,9 @@ kind: "concept"
 category: "Pipeline design"
 part: "project"
 importance: 9
-rubric: {"usage": {"reason": "Only `notes` plans updates: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev keeps the old category silently; a wrong `updates` match merges another session's sources into an unrelated note, unseen until someone reads its citations.", "grade": 3}, "centrality": {"reason": "Opens the section on trusting the model's matches.", "grade": 2}, "level": {"reason": "Rejecting an inconsistent update instead of silently coercing it, since it may signal a wrong match.", "grade": 1}}
+rubric: {"usage": {"reason": "Only `notes` plans updates: 1 of 17.", "grade": 1}, "gap_cost": {"reason": "Dev keeps the old category silently; a wrong `updates` match merges another session's sources into an unrelated note, unseen until someone reads its citations.", "grade": 3}, "centrality": {"reason": "Opens the section on trusting the model's matches.", "grade": 2}, "level": {"reason": "Rejecting an inconsistent update instead of silently coercing it, since it may signal a wrong match.", "grade": 1}}
 session_ids: ["4c397b59-1599-4c59-a9a0-25bdc88630ac"]
-sources: [{"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L188"}, {"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L218-228"}, {"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L437-443"}]
+sources: [{"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L188"}, {"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L218-228"}, {"kind": "transcript", "ref": "4c397b59-1599-4c59-a9a0-25bdc88630ac:L437-443"}, {"kind": "code", "ref": "6c3f50b:docs/decisions/0061-refuse-an-update-that-changes-a-note-s-category.md:L13"}, {"kind": "code", "ref": "6c3f50b:docs/decisions/0061-refuse-an-update-that-changes-a-note-s-category.md:L17"}, {"kind": "code", "ref": "6c3f50b:docs/decisions/0061-refuse-an-update-that-changes-a-note-s-category.md:L26"}, {"kind": "code", "ref": "6c3f50b:learning_curve/concept.py:L102-108"}, {"kind": "code", "ref": "6c3f50b:tests/test_concept.py:L116-120"}, {"kind": "code", "ref": "6c3f50b:skills/learning-curve/SKILL.md:L66"}, {"kind": "code", "ref": "6c3f50b:skills/learning-curve/SKILL.md:L116"}, {"kind": "commit", "ref": "e58fc11"}]
 tags: ["llm", "dedup"]
 ---
 

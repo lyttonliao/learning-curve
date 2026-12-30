@@ -3,10 +3,10 @@ title: "`dict.setdefault` keeps the first writer"
 kind: "concept"
 category: "Python language"
 part: "fundamentals"
-importance: 1
-rubric: {"usage": {"reason": "Only `notes` pre-flight records targets: 1 of 9.", "grade": 1}, "gap_cost": {"reason": "Dev uses plain assignment; duplicate errors chain and the user follows links to find the group, a readability fix.", "grade": 1}, "centrality": {"reason": "A footnote: AI picks either and both catch every duplicate.", "grade": 0}, "level": {"reason": "dict.setdefault semantics is beginner Python", "grade": 0}}
+importance: 2
+rubric: {"usage": {"reason": "`notes` pre-flight records targets and `code drift` groups refs per file: 2 of 17.", "grade": 2}, "gap_cost": {"reason": "Dev uses plain assignment; duplicate errors chain and the user follows links to find the group, a readability fix.", "grade": 1}, "centrality": {"reason": "A footnote: AI picks either and both catch every duplicate.", "grade": 0}, "level": {"reason": "dict.setdefault semantics is beginner Python", "grade": 0}}
 session_ids: ["f7710491-3143-44c8-b144-6ad569bbbbbd"]
-sources: [{"kind": "transcript", "ref": "f7710491-3143-44c8-b144-6ad569bbbbbd:L360"}, {"kind": "transcript", "ref": "f7710491-3143-44c8-b144-6ad569bbbbbd:L379"}]
+sources: [{"kind": "transcript", "ref": "f7710491-3143-44c8-b144-6ad569bbbbbd:L360"}, {"kind": "transcript", "ref": "f7710491-3143-44c8-b144-6ad569bbbbbd:L379"}, {"kind": "code", "ref": "6c3f50b:learning_curve/code.py:L188-194"}, {"kind": "code", "ref": "6c3f50b:learning_curve/notes.py:L48-59"}, {"kind": "code", "ref": "6c3f50b:learning_curve/notes.py:L56-59"}]
 tags: ["python", "dict"]
 ---
 
