@@ -2,6 +2,7 @@
 
 import argparse
 import datetime as dt
+import re
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -10,7 +11,8 @@ from pathlib import Path
 from pydantic import TypeAdapter, ValidationError
 
 from learning_curve.cli import PayloadError, load
-from learning_curve.course import append_jsonl
+from learning_curve.concept import read_front
+from learning_curve.course import append_jsonl, outline
 from learning_curve.errors import fail
 from learning_curve.models import Answer, AnswerRecord
 
@@ -48,9 +50,40 @@ def status(root: Path) -> dict[str, str]:
     return latest
 
 
+_NOTE_LINK = re.compile(r"\]\(\.\./\.\./concepts/([^)/]+)\.md\)")
+
+
+def queue(root: Path) -> list[str]:
+    """Return note slugs to quiz: linked from checked sections, not passed, usage above 0,
+    highest importance first; ties keep reading order.
+
+    Raises:
+        FileNotFoundError: a `Notes:` link names a missing note, or `init` never ran.
+        ValueError: a linked note's front matter is malformed.
+    """
+    course = root / "docs" / "course"
+    slugs: dict[str, None] = {}  # dict keeps first-seen order and drops repeats
+    for chapter, section, checked in outline(root):
+        if not checked:
+            continue
+        text = (course / chapter / f"{section}.md").read_text(encoding="utf-8")
+        for line in text.splitlines():
+            if line.startswith("Notes:"):
+                slugs.update(dict.fromkeys(_NOTE_LINK.findall(line)))
+    passed = {note for note, verdict in status(root).items() if verdict == "pass"}
+    notes = root / "docs" / "concepts"
+    rubrics = {
+        slug: read_front((notes / f"{slug}.md").read_text(encoding="utf-8"))[4]
+        for slug in slugs
+        if slug not in passed
+    }
+    kept = [slug for slug, rubric in rubrics.items() if rubric.usage.grade > 0]
+    return sorted(kept, key=lambda slug: rubrics[slug].importance, reverse=True)
+
+
 def main(argv: Sequence[str]) -> int:
-    """Run `record` (validate a staged Answer from a file or stdin, log it, print the record)
-    or `status` (print each quizzed note's latest verdict).
+    """Run `record` (validate a staged Answer from a file or stdin, log it, print the record),
+    `status` (print each quizzed note's latest verdict), or `next` (print notes to quiz).
 
     Failures return 1 with JSON errors.
     """
@@ -59,10 +92,13 @@ def main(argv: Sequence[str]) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("record", help="log one graded answer").add_argument("file", nargs="?")
     sub.add_parser("status", help="each quizzed note's latest verdict")
+    sub.add_parser("next", help="notes to quiz, most important first")
     args = parser.parse_args(argv)
 
     try:
-        if args.command == "status":
+        if args.command == "next":
+            print("\n".join(queue(args.root)))
+        elif args.command == "status":
             for note, verdict in sorted(status(args.root).items()):
                 print(f"{verdict:7} {note}")
         else:
@@ -73,6 +109,8 @@ def main(argv: Sequence[str]) -> int:
         return fail([{"type": "git_error", "loc": [], "msg": e.stderr.strip()}])
     except OSError as e:
         return fail([{"type": "io_error", "loc": [], "msg": str(e)}])
+    except ValueError as e:
+        return fail([{"type": "value_error", "loc": [], "msg": str(e)}])
     return 0
 
 
