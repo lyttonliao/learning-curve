@@ -109,6 +109,8 @@ The repo keeps two logs, both written by the `SessionEnd` hook, which can run tw
 
 4. **Compact.** `course done` rewrites the queue in place; see [Torn writes](torn-writes.md) for why that is a named shortcut.
 
+Notes: [Append-only JSONL adds a record without rewriting the file](../../concepts/append-only-jsonl-adds-a-record-without-rewriting-the-file.md), [An append after a torn line corrupts the next record too](../../concepts/an-append-after-a-torn-line-corrupts-the-next-record-too.md), [Append only what is missing, and a rerun changes nothing](../../concepts/append-only-what-is-missing-and-a-rerun-changes-nothing.md)
+
 ## Footnotes
 
 - The torn check reads the whole queue with `read_bytes()` to test one byte. The queue holds one short line per pending session, so this stays cheap.

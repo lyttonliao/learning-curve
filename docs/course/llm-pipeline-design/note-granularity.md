@@ -59,6 +59,8 @@ A concept note is the repo's unit: one `Concept` per file in `docs/concepts/`. I
 3. **Classification.** Decision: **one category plus tags** ([ADR 0062](../../decisions/0062-one-category-per-note-cross-cutting-labels-go-in-tags.md)). The option weighed was several categories per note. It was rejected because counts, drops and course sections each need a partition: "A note that seems to hold two concepts should be two notes."
 4. **Count.** Decision: **quiz readiness is a code threshold over important notes** ([ADR 0073](../../decisions/0073-quiz-readiness-is-a-code-threshold-announced-at-sessionstart.md)). A category is ready when it holds N unquizzed notes at or above an importance threshold, counted in code (`6c3f50b:DESIGN.md:L139`). N is still open.
 
+Notes: [Too many fine-grained notes force the rubric to rank minutiae](../../concepts/too-many-fine-grained-notes-force-the-rubric-to-rank-minutia.md), [A category is a partition; tags carry cross-links](../../concepts/a-category-is-a-partition-tags-carry-cross-links.md), [Chapters are a derived join through `session_ids`, not a field on the note](../../concepts/chapters-are-a-derived-join-through-session-ids-not-a-field.md)
+
 ## Footnotes
 
 - The 600-character cap is a size limit Pydantic enforces (`max_length=600`): it cannot tell one idea from two, but a note that sprawls past it fails validation and goes back to the model.

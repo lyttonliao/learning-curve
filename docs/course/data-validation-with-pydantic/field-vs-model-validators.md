@@ -104,6 +104,8 @@ Most read two fields, such as `ref` against `kind`. The unique-option-names rule
 
 `check_unique_option_names` exists because of `check_valid_chosen`: with two options of the same name, "`chosen` names one" becomes ambiguous ([ADR 0009](../../decisions/0009-reject-duplicate-option-names.md)).
 
+Notes: [Cross-field rules need a model validator](../../concepts/cross-field-rules-need-a-model-validator.md), [`after` validators get typed fields; `before` gets raw input](../../concepts/after-validators-get-typed-fields-before-gets-raw-input.md), [A model validator's error has no field `loc`](../../concepts/a-model-validator-s-error-has-no-field-loc.md), [Pydantic turns only `ValueError` and `AssertionError` into validation errors](../../concepts/pydantic-turns-only-valueerror-and-assertionerror-into-valid.md), [Pydantic's `pattern` searches, so anchor it](../../concepts/pydantic-s-pattern-searches-so-anchor-it.md)
+
 ## Footnotes
 
 - `check_ref_is_entry_marker` splits `ref` on `":L"` without checking the format, because `check_ref_matches_kind`, defined above it, already rejected a malformed ref (`6c3f50b:learning_curve/models.py:L76`).

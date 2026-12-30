@@ -106,6 +106,8 @@ with path.open("x" if concept.updates is None else "w", encoding="utf-8") as f:
 
 The mode states the intent: a new concept's file must not exist yet; an update's file must, which `plan_concept` checks by reading it first (`6c3f50b:learning_curve/concept.py:L99-100`). `plan_concept` also checks `path.exists()` for a new concept (`6c3f50b:learning_curve/concept.py:L96-97`), but `"x"` stays on the write: the check runs before the write and can go stale. See [All-or-nothing batches](all-or-nothing-batches.md).
 
+Notes: [Exclusive-create mode closes the check-then-write race](../../concepts/exclusive-create-mode-closes-the-check-then-write-race.md), [Next ADR number is highest + 1, not count + 1](../../concepts/next-adr-number-is-highest-1-not-count-1.md), [Idempotent setup with `exist_ok=True`](../../concepts/idempotent-setup-with-exist-ok-true.md)
+
 ## Footnotes
 
 - `render(...)` runs inside the `with` block (`6c3f50b:learning_curve/adr.py:L89`). It cannot fail on a validated `Decision`, and under `"x"` a failure would leave a new, empty file rather than an erased old one.

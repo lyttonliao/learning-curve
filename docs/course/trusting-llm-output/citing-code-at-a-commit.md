@@ -90,6 +90,8 @@ Every code citation in a note or a course opening is pinned, as `<sha>:<path>:L<
 
 5. **Review drift.** `code drift <note>` prints each cited file that changed since its ref's commit, with the diff (`6c3f50b:learning_curve/code.py:L177-200`); renames are followed, as [History and renames](../git-as-a-data-source/history-and-renames.md) explains. The drift skill re-cites each block by finding it by content at `HEAD`, never by shifting old line numbers (`6c3f50b:skills/drift/SKILL.md:L30`), and refuses to run with uncommitted edits (`6c3f50b:skills/drift/SKILL.md:L18`). Decision: **code gathers, the model judges** ([ADR 0092](../../decisions/0092-drift-review-code-gathers-the-diff-the-model-judges-the-less.md)). Code lists the notes whose cited file changed, with the diff; the model rules whether the lesson is unchanged, changed or gone. A rename keeps the lesson and a deleted feature ends it, and only judgment tells them apart.
 
+Notes: [A line citation pins a version that cannot move; drift is checked against HEAD](../../concepts/a-line-citation-needs-a-source-that-has-stopped-changing.md), [Re-find a cited block by its content, not by shifting its line numbers](../../concepts/re-find-a-cited-block-by-its-content-not-by-shifting-its-lin.md), [Two tools that number the same lines must share one line splitter](../../concepts/two-tools-that-number-the-same-lines-must-share-one-line-spl.md)
+
 ## Footnotes
 
 - `_REF_CANDIDATE` is looser than the ref format on purpose (`6c3f50b:learning_curve/code.py:L152-159`): it catches malformed refs, such as `HEAD` in place of a SHA, so `Source` rejects them loudly instead of skipping them.

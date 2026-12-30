@@ -138,6 +138,8 @@ def test_valid_stdin(
 
 The same shape tests the hook's fail-open contract: fake stdin with a missing transcript, call `main(["session-end"])`, assert it did not raise and that stderr starts with an ISO timestamp (`6c3f50b:tests/test_course.py:L154-164`).
 
+Notes: [Test a CLI's streams with `capsys` and `monkeypatch`](../../concepts/test-a-cli-s-streams-with-capsys-and-monkeypatch.md), [`main(argv) -> int` makes a CLI testable in-process](../../concepts/main-argv-int-makes-a-cli-testable-in-process.md), [Keep only one call that can raise inside `pytest.raises`](../../concepts/keep-only-one-call-that-can-raise-inside-pytest-raises.md), [`pytest.raises(match=)` searches the message as a regex](../../concepts/pytest-raises-match-searches-the-message-as-a-regex.md)
+
 ## Footnotes
 
 - Every command except `transcript` takes `--root`, defaulting to `Path.cwd()` (`6c3f50b:learning_curve/notes.py:L28`); tests point it at `tmp_path`.

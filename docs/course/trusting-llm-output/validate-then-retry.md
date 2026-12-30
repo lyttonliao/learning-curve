@@ -114,6 +114,8 @@ Every CLI that takes a payload from a skill is the validate stage, and the skill
 
 An id is the slip that is easiest to miss, because a wrong one still looks right. The `select` skill acts on notes by slug, and a slug typed from memory may be stale or invented, so the skill takes slugs only from the latest `course list` output (`6c3f50b:skills/select/SKILL.md:L35`). The CLI rejects the whole call if any slug is unknown and saves nothing (`6c3f50b:learning_curve/course.py:L100-102`), so a bad id costs one re-list and retry, never a change applied to half the picks.
 
+Notes: [Return validation errors as JSON so Claude can fix the field](../../concepts/return-validation-errors-as-json-so-claude-can-fix-the-field.md), [`include_context=False` keeps Pydantic errors JSON-serializable](../../concepts/include-context-false-keeps-pydantic-errors-json-serializabl.md), [A union field's error `loc` names the failing branch](../../concepts/a-union-field-s-error-loc-names-the-failing-branch.md), [Each list item validates on its own, and every item's errors are collected](../../concepts/each-list-item-validates-on-its-own-and-every-item-s-errors.md), [Take ids from the latest tool output, never from the model's memory](../../concepts/take-ids-from-the-latest-tool-output-never-from-the-model-s.md)
+
 ## Footnotes
 
 - `include_context=False` drops `ctx`, which can hold exception objects `json.dumps` cannot serialize (`6c3f50b:learning_curve/cli.py:L36-38`).

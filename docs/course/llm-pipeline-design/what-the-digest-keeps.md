@@ -77,6 +77,8 @@ The repo builds two views: a session's digest from a Claude Code transcript, and
 
 The code path chooses its source the same way. `history` keeps commit bodies because subjects alone would drop the reasons. Commit `a5285dc` explains a pathspec bug that no line of code describes (`6c3f50b:learning_curve/code.py:L129`).
 
+Notes: [The digest keeps conversation, not bookkeeping](../../concepts/the-digest-keeps-conversation-not-bookkeeping.md), [A digest entry is one JSONL line with text](../../concepts/a-digest-entry-is-one-jsonl-line-with-text.md), [Digest entries keep the transcript's own line numbers](../../concepts/digest-entries-keep-the-transcript-s-own-line-numbers.md), [A compaction summary is model text in a user entry](../../concepts/a-compaction-summary-is-model-text-in-a-user-entry.md), [A truncation marker should say how much was cut](../../concepts/a-truncation-marker-should-say-how-much-was-cut.md)
+
 ## Footnotes
 
 - An entry is one JSONL line that still has text after filtering, not a request and its reply. One prompt can produce dozens of raw lines and a single text answer.

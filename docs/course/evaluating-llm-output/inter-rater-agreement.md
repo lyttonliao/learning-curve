@@ -103,6 +103,8 @@ The run 6 files are kept, so kappa can be computed from them. Each grader file h
 
 The grades are skewed, 86-88 of 143 at level 1 for each grader, which is why 80-89% exact agreement comes out as κ 0.66-0.80. The two Opus runs agree most, as a shared model would. Against the developer's 18 scored labels (`evals/grader-runs/run6-dev.json`), the grader median reaches 13 of 18 exact but κ 0.461 (0.536 linear-weighted): the developer used level 1 for 11 of 18, so chance agreement is high. Eighteen cases is too few to rank that against the grader pairs. One more match would give 0.553 and one more miss 0.372. A bootstrap (resample the 18 cases with replacement 10,000 times and recompute κ each time) puts 95% of the values between 0.08 and 0.79. The grader pairs rest on 143 cases each.
 
+Notes: [Cohen's kappa corrects agreement for chance](../../concepts/cohen-s-kappa-corrects-agreement-for-chance.md), [Pairwise order agreement compares two rankings and skips ties](../../concepts/pairwise-order-agreement-compares-two-rankings-and-skips-tie.md), [Use the median, not the mean, to combine ordinal grades](../../concepts/use-the-median-not-the-mean-to-combine-ordinal-grades.md), [Graded one at a time, an LLM clusters; grade a category side by side](../../concepts/graded-one-at-a-time-an-llm-clusters-grade-a-category-side-b.md)
+
 ## Sources
 
 - [Inter-rater reliability § Joint probability of agreement](https://en.wikipedia.org/wiki/Inter-rater_reliability#Joint_probability_of_agreement), accessed 2026-12-27

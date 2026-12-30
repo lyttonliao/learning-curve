@@ -103,6 +103,8 @@ Skills write JSON; the CLIs validate it before anything reaches disk. In this re
 
 5. **Dump, and validate again on the way back in.** Writing a note dumps the nested models into its front matter: `json.dumps(concept.rubric.model_dump(), ensure_ascii=False)` (`6c3f50b:learning_curve/concept.py:L19`). Reading the note later validates them again with `Rubric.model_validate(...)` (`6c3f50b:learning_curve/concept.py:L55-56`), because a file on disk is outside data too.
 
+Notes: [`extra="forbid"` turns a hallucinated key into an error](../../concepts/extra-forbid-turns-a-hallucinated-key-into-an-error.md), [A `Literal` type rejects other values with no validator](../../concepts/a-literal-type-rejects-other-values-with-no-validator.md), [`Annotated` attaches constraints without changing the type](../../concepts/annotated-attaches-constraints-without-changing-the-type.md), [TypeAdapter validates types that are not models](../../concepts/typeadapter-validates-types-that-are-not-models.md), [A computed field is dumped; a property is not](../../concepts/a-computed-field-is-dumped-a-property-is-not.md)
+
 ## Footnotes
 
 - A `pattern` constraint matches anywhere in the string unless anchored: `Field(pattern=r"[a-z]+")` accepts `"Hello World!"`. Both repo patterns use `^…$` (`6c3f50b:learning_curve/models.py:L17-19`).

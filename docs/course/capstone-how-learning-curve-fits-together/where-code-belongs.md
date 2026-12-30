@@ -121,6 +121,8 @@ The data-flow rules still apply: snapshot the comments, give them stable positio
 - **A second numbering function.** The function that numbers a source must be the one that checks refs into it: `blob_lines` is "the single source of line numbers for both the digest and the code-ref check" (`6c3f50b:learning_curve/code.py:L19-30`).
 - **An import from a lower layer to a higher one.** It risks a circular import; see [Module responsibilities](module-responsibilities.md).
 
+Notes: [Check a shared precondition once, where it is first needed](../../concepts/check-a-shared-precondition-once-where-it-is-first-needed.md), [Catch at each step only the failures that step can raise](../../concepts/catch-at-each-step-only-the-failures-that-step-can-raise.md), [A plugin ships hooks; a bare skill is instructions only](../../concepts/a-plugin-ships-hooks-a-bare-skill-is-instructions-only.md)
+
 ## Sources
 
 - [The Clean Architecture § Interface Adapters](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html#interface-adapters), accessed 2026-12-27

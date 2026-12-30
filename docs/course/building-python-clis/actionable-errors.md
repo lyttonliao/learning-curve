@@ -102,6 +102,8 @@ The tests pin the message, not only the exception type: each malformed config, f
 
 The other two rules, in the repo's own commands: `course check typo` fails with `"msg": "no note named typo"` and exits 1, while `course done` with an unknown session id removes nothing and leaves the queue as the caller wanted (`6c3f50b:learning_curve/course.py:L183-188`). `code refs notes.md two.md missing.md`, given a folder, a binary file and a missing file, reports all three: `check_refs` appends each file's error and `continue`s (`6c3f50b:learning_curve/code.py:L207-211`).
 
+Notes: [A config error should name the file and the command that fixes it](../../concepts/a-config-error-should-name-the-file-and-the-command-that-fix.md), [Collect every input's errors before failing, so one bad file hides nothing](../../concepts/collect-every-input-s-errors-before-failing-so-one-bad-file.md), [Reject a name that matches nothing, or the command silently does nothing](../../concepts/reject-a-name-that-matches-nothing-or-the-command-silently-d.md), [Decoding text is a separate failure from I/O](../../concepts/decoding-text-is-a-separate-failure-from-i-o.md), [`raise X from e` marks a deliberate translation](../../concepts/raise-x-from-e-marks-a-deliberate-translation.md)
+
 ## Footnotes
 
 - A decode failure is not an I/O failure. `UnicodeDecodeError` is a `ValueError`, not an `OSError`, so `check_refs` catches `(OSError, UnicodeDecodeError)` to report a binary file instead of crashing (`6c3f50b:learning_curve/code.py:L209`).

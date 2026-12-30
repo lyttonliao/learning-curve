@@ -58,6 +58,8 @@ Keeping the inputs was an earlier decision. Decision: **store the rubric answers
 
 Narrowing came later. Commit `a13d7b0` removed the fourth level, `staff`. Notes graded 3 were mapped to 2, with a backup of the staged notes kept before the mapping.
 
+Notes: [Add a required field in two steps: backfill old data, then require it (expand, then contract)](../../concepts/add-a-required-field-in-two-steps-backfill-old-data-then-req.md), [Rename a stored field before any data uses it; after that, every record needs a migration](../../concepts/change-a-stored-field-s-shape-before-any-data-uses-it.md), [Quote YAML frontmatter strings with `json.dumps`](../../concepts/quote-yaml-frontmatter-strings-with-json-dumps.md), [Persist a derived value's inputs, not only its output](../../concepts/persist-a-derived-value-s-inputs-not-only-its-output.md)
+
 ## Footnotes
 
 - Martin Fowler names the same three phases "parallel change", or expand and contract, for any interface. His page has no section anchors, so it is named here rather than cited.

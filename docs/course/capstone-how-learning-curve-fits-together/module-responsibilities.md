@@ -119,6 +119,8 @@ Each step calls down. Nothing below `adr` knows it exists.
 - **`slugify` and `yaml_str` to `text.py`.** They began in `adr.py`, so the note renderer imported the ADR CLI; commit `d79481d` moved them "so concept no longer imports the ADR CLI".
 - **`fail` and `Errors` to `errors.py`** ([ADR 0098](../../decisions/0098-every-cli-main-returns-an-exit-code-course-included.md)). Once `course` and `transcript` returned exit codes with JSON errors, they needed `fail`, which lived in `cli`; but `cli` imports both of them (`6c3f50b:learning_curve/cli.py:L10-12`). The ADR moves `fail` to a leaf "to break the import cycle", the example above at repo scale.
 
+Notes: [A leaf module breaks an import cycle](../../concepts/a-leaf-module-breaks-an-import-cycle.md), [A dependency points from the step that builds to the step it builds on](../../concepts/a-dependency-points-from-the-step-that-builds-to-the-step-it.md)
+
 ## Footnotes
 
 - `cli.py` imports `course` for one function, `transcript_path` (`6c3f50b:learning_curve/cli.py:L10`): the path rule for transcript copies, which `course.session_end` uses when it writes them (`6c3f50b:learning_curve/course.py:L206`).

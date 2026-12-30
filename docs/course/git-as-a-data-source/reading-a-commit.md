@@ -120,6 +120,8 @@ The `code` CLI prints files at a commit so a model can cite their lines, and lat
 
 The pinned SHA is [ADR 0090](../../decisions/0090-pin-a-code-ref-to-a-commit.md). The problem: the cited file keeps changing after a note is written. The options: a working-tree ref `<path>:L<n>`, short but shifted by any edit above the range, or a ref pinned to a commit, like a GitHub permalink. The choice: pinned, at the cost of showing old code once the file changes, which drift review pays for (see [History and renames](history-and-renames.md)).
 
+Notes: [Resolve a revision to one commit SHA before reading files at it](../../concepts/resolve-a-revision-to-one-commit-sha-before-reading-files-at.md), [Read a file at a commit with `git cat-file blob`, not `git show`](../../concepts/read-a-file-at-a-commit-with-git-cat-file-blob-not-git-show.md), [Two tools that number the same lines must share one line splitter](../../concepts/two-tools-that-number-the-same-lines-must-share-one-line-spl.md)
+
 ## Footnotes
 
 - `blob_lines` splits `bytes`, not `str`: `str.splitlines` also splits on form feed `\x0c`, so the digest and the check would disagree on line numbers (`6c3f50b:tests/test_code.py:L46-50`).

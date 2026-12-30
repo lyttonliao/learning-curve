@@ -76,6 +76,8 @@ The repo ships no `agents/` directory. Its one use of subagents is in `code-less
 
 3. **Return.** The report is a path and a pass or fail, not the notes (`6c3f50b:skills/code-lessons/SKILL.md:L39`). The main conversation reads the notes from the staged files, so their full text never passes through a report.
 
+Notes: [A subagent sees only its prompt and shares the filesystem](../../concepts/a-subagent-sees-only-its-prompt-and-shares-the-filesystem.md)
+
 ## Footnotes
 
 - Isolation is also why the drift check runs as two parallel subagents: each extracts from the same session without seeing the other's result or the golden set ([ADR 0066](../../decisions/0066-run-the-drift-check-as-two-blind-subagent-extractions.md)).

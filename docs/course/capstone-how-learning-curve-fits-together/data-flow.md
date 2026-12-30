@@ -135,6 +135,8 @@ Each was decided for one path; the other path has a counterpart.
 
 The last row is the rule "a second entry point joins the flow" applied: the code path got its own Enter and Snapshot and hands off at Validate.
 
+Notes: [Order queued work by when it happened, not when it was queued](../../concepts/order-queued-work-by-when-it-happened-not-when-it-was-queued.md), [A project opts in by running init; `.course/` ignores its transcripts](../../concepts/a-project-opts-in-by-running-init-course-ignores-its-transcr.md), [Fail loudly on what you write to disk; skip bad input to a throwaway view](../../concepts/reject-what-you-persist-skip-what-you-only-read.md)
+
 ## Sources
 
 - [Architecture Patterns with Python, ch. 4 § Putting things in folders to see where it all belongs](https://www.cosmicpython.com/book/chapter_04_service_layer.html#_putting_things_in_folders_to_see_where_it_all_belongs), accessed 2026-12-27

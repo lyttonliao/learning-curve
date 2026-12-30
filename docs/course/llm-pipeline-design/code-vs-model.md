@@ -74,6 +74,8 @@ learning-curve splits every command along this line. Capture, numbering, validat
 
 The drift review follows the same pattern. Decision: **code gathers, model judges** ([ADR 0092](../../decisions/0092-drift-review-code-gathers-the-diff-the-model-judges-the-less.md)). A diff cannot say whether a rename kept the lesson. A model cannot reliably find every note whose file changed. So `git diff --quiet` finds the candidates, and the model judges only those.
 
+Notes: [Deterministic work is code; only judgment goes to the model](../../concepts/deterministic-work-is-code-only-judgment-goes-to-the-model.md), [Resolve a conflict when the information to resolve it exists](../../concepts/resolve-a-conflict-when-the-information-to-resolve-it-exists.md)
+
 ## Footnotes
 
 - The hook is pure code because it runs while the session exits, where a model call would cost tokens and time on every session (`6c3f50b:hooks/hooks.json:L8`); see [Hooks](../building-claude-code-plugins/hooks.md).

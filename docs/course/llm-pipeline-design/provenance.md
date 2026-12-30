@@ -63,6 +63,8 @@ Every ADR and note carries typed sources. Each `Source` has a `kind` from a clos
 3. **Cite.** `Source` checks the ref against its kind's pattern with `fullmatch` (`6c3f50b:learning_curve/models.py:L58`), and code and transcript refs against the lines they name (see [Grounding claims in citations](../trusting-llm-output/grounding-claims-in-citations.md)).
 4. **Rationale.** The skill fills `context`, `options_considered` and `tradeoffs` only from what the user says (`6c3f50b:skills/decision/SKILL.md:L36`), and a suggestion is used only after the user accepts it.
 
+Notes: [A source kind records provenance a format check cannot](../../concepts/a-source-kind-records-provenance-a-format-check-cannot.md), [A recorded decision takes its rationale only from the person who made it](../../concepts/a-recorded-decision-takes-its-rationale-only-from-the-person.md), [WebFetch drops heading ids, so take a cited fragment from the HTML](../../concepts/webfetch-drops-heading-ids-so-take-a-cited-fragment-from-the.md)
+
 ## Footnotes
 
 - `accessed` is left out of a dump when unset (`exclude_if`), so records without it keep their old shape (`6c3f50b:learning_curve/models.py:L53`).

@@ -108,6 +108,8 @@ The repo checks citations, a transcript ref's lines and a code ref's file and li
 
 4. **Fail closed elsewhere.** `validate` closes the same gap another way: a transcript ref without `--session` is an error, not a skip (`6c3f50b:learning_curve/validate.py:L26-28`, [ADR 0058](../../decisions/0058-validate-and-adr-reject-a-transcript-ref-without-session.md)). `notes` passes the empty marker set instead ([ADR 0091](../../decisions/0091-make-session-optional-instead-of-adding-a-code-flag.md)).
 
+Notes: [Validation context passes outside state to a validator](../../concepts/validation-context-passes-outside-state-to-a-validator.md), [Pass a lookup function in the validation context, not the data](../../concepts/pass-a-lookup-function-in-the-validation-context-not-the-dat.md), [A check that skips without context must be refused at the CLI](../../concepts/a-check-that-skips-without-context-must-fail-closed-at-the-c.md)
+
 ## Footnotes
 
 - `code refs`, which checks these course pages, calls `Source.model_validate` per ref with the same `code_context` (`6c3f50b:learning_curve/code.py:L162-174`).

@@ -69,6 +69,8 @@ A concept note is the stored entity, and its slug is the key. A session is the i
 
 Matching only works against notes that exist. When every queued session was extracted up front, session B never saw the note session A was about to write and proposed a duplicate instead of an update. Decision: **finish one session before extracting the next** ([ADR 0056](../../decisions/0056-finish-one-session-before-extracting-the-next.md)), re-listing slugs each time. The tradeoff accepted: one review per session instead of one per batch.
 
+Notes: [Two kinds of duplicate note, two different guards](../../concepts/two-kinds-of-duplicate-note-two-different-guards.md), [An update replaces a note's code refs but keeps its history](../../concepts/an-update-replaces-a-note-s-code-refs-but-keeps-its-history.md), [A category mismatch on update can mean the wrong note](../../concepts/a-category-mismatch-on-update-can-mean-the-wrong-note.md)
+
 ## Footnotes
 
 - Without `replace_code`, files are matched by exact path. A harvest update citing `c.py` after a rename from `a.py` keeps the old `a.py` ref; the next drift review, which sets the flag, clears it.

@@ -86,6 +86,8 @@ A trigger can also fire without reversing the decision. ADR 0006 chose argparse 
 
 The rationale rule shaped the `decision` skill: "Never propose options, tradeoffs or an upgrade trigger the user did not give" (`6c3f50b:skills/decision/SKILL.md:L36`). A model asked to fill a template will invent a plausible reason, and the log would then record a reason nobody held.
 
+Notes: [Supersede an ADR by its status; never edit its text](../../concepts/supersede-an-adr-by-its-status-never-edit-its-text.md), [A provisional decision names the trigger that reopens it](../../concepts/a-provisional-decision-names-the-trigger-that-reopens-it.md), [A recorded decision takes its rationale only from the person who made it](../../concepts/a-recorded-decision-takes-its-rationale-only-from-the-person.md), [Next ADR number is highest + 1, not count + 1](../../concepts/next-adr-number-is-highest-1-not-count-1.md)
+
 ## Footnotes
 
 - `next_number` takes the highest number plus one, not the file count, so a gap in `0001`, `0002`, `0004` gives 5, not a taken 4 (`6c3f50b:tests/test_adr.py:L25-27`). Deleting the highest file would reuse its number; ADRs are never deleted.

@@ -102,6 +102,8 @@ All six commands are modules run as `uv run -q --project "${CLAUDE_PLUGIN_ROOT}"
 
    Decision: **entry points return an exit code; only `__main__` exits** ([ADR 0004](../../decisions/0004-cli-entry-points-return-an-exit-code-only-main-exits.md)), over a `main` that calls `sys.exit` at each failure, which would make every test catch `SystemExit`.
 
+Notes: [`main(argv) -> int` makes a CLI testable in-process](../../concepts/main-argv-int-makes-a-cli-testable-in-process.md), [`python -m` imports from the current directory](../../concepts/python-m-imports-from-the-current-directory.md)
+
 ## Footnotes
 
 - `python -c` sets `sys.argv[0]` to `'-c'`, so the unguarded import above ran `main([])`.

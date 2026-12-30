@@ -90,6 +90,8 @@ The skills that write a decision print its schema before collecting fields, so t
 
 Decision: **schema is a flag on `validate`, not a subcommand** ([ADR 0007](../../decisions/0007-schema-is-a-flag-on-validate-not-a-subcommand.md)). Subcommands (`validate check`, `validate schema`) would make invalid combinations impossible to type; the flag is a three-line branch in the same entry point. The ADR is provisional and names its cost: `--schema payload.json` silently ignores the file.
 
+Notes: [Generate the schema from the model and test for drift](../../concepts/generate-the-schema-from-the-model-and-test-for-drift.md), [Pydantic copies model docstrings into the JSON Schema](../../concepts/pydantic-copies-model-docstrings-into-the-json-schema.md), [`model_dump(mode="json")` converts to JSON types](../../concepts/model-dump-mode-json-converts-to-json-types.md)
+
 ## Footnotes
 
 - The concept-note skill has no schema export; its field rules are written out in the skill body instead (`6c3f50b:skills/learning-curve/SKILL.md:L57`).

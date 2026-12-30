@@ -106,6 +106,8 @@ Every command's caller is a skill, a hook or a test. Every command follows one c
 
 `session-end` is the one exception to "nonzero on failure": it logs the failure to stderr and returns 0, so a broken hook cannot disturb session exit (`6c3f50b:learning_curve/course.py:L235-244`).
 
+Notes: [Exit codes are a CLI's contract with its caller](../../concepts/exit-codes-are-a-cli-s-contract-with-its-caller.md), [An uncaught exception exits nonzero with a traceback](../../concepts/an-uncaught-exception-exits-nonzero-with-a-traceback.md), [A pipe hides the exit code of the command before it](../../concepts/a-pipe-hides-the-exit-code-of-the-command-before-it.md)
+
 ## Footnotes
 
 - The fail-open decision behind `session-end` is in [Hooks](../building-claude-code-plugins/hooks.md).

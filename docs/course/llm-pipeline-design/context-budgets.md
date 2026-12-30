@@ -73,6 +73,8 @@ The batch cap follows the same reasoning. Decision: **five sessions per run** ([
 
 Paging replaced a refusal. `history` first refused output over the cap, like `files` still does, which failed for one file whose history alone passed it. It now splits at commit boundaries (commit `37c6ef4`, `6c3f50b:learning_curve/code.py:L141-146`).
 
+Notes: [Batch size is a context budget; consistency crosses batches through disk](../../concepts/batch-size-is-a-context-budget-consistency-crosses-batches-t.md), [Cap tool output at one model read, and say how to ask for less](../../concepts/cap-tool-output-at-one-model-read-and-say-how-to-ask-for-les.md), [Estimate tokens at about 4 characters each](../../concepts/estimate-tokens-at-about-4-characters-each.md), [Split pages at record boundaries; an oversized record gets its own page](../../concepts/split-pages-at-record-boundaries-an-oversized-record-gets-it.md), [Clip head and tail, since a message ends on its conclusion](../../concepts/clip-head-and-tail-since-a-message-ends-on-its-conclusion.md)
+
 ## Footnotes
 
 - ADR 0023 estimated tokens at about 4 characters each. The glossary's 3.5 for earlier models, and fewer characters per token on newer ones, put the same digest at 20-30% more tokens than that.

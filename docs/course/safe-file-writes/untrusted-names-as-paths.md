@@ -95,6 +95,8 @@ The check first lived in `session_end` alone. Commit `de67b65` moved it into `tr
 
 The `updates` slug takes the other route to the same rule. `plan_concept` joins it straight to `docs/concepts/` (`6c3f50b:learning_curve/concept.py:L99`), so the check runs earlier: Pydantic validates the payload against `Slug` before `plan_concept` sees it, and `../secrets` fails there (`6c3f50b:tests/test_models.py:L261-262`). The pattern is exactly what `slugify` produces (`6c3f50b:learning_curve/text.py:L10-14`), so a valid `updates` names a file `notes` could have written.
 
+Notes: [Validate an id before it becomes a filename](../../concepts/validate-an-id-before-it-becomes-a-filename.md), [Normalize a slug again after truncating it](../../concepts/normalize-a-slug-again-after-truncating-it.md), [`re.fullmatch` rejects trailing junk that `re.match` lets through](../../concepts/regex-dispatch-table-with-fullmatch.md)
+
 ## Footnotes
 
 - `[\w-]` in a `str` pattern matches Unicode letters and digits too, such as `é`; that is safe for a filename but not ASCII-only. `Slug` uses `[a-z0-9]` instead.

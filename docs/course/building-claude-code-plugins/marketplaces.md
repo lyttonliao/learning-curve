@@ -104,6 +104,8 @@ The repo is its own marketplace: one `marketplace.json` beside `plugin.json` lis
 
    Decision: **rely on the installed plugin's hook** ([ADR 0097](../../decisions/0097-rely-on-the-installed-plugin-s-sessionend-hook-and-drop-the.md)). While the plugin was not installed, no session was captured, so ADR 0074 copied the hook into a gitignored local settings file ([ADR 0074](../../decisions/0074-restore-the-sessionend-hook-in-settings-local-json-instead-o.md)). Once the plugin was installed, both hooks fired at every session end and 3 of 18 sessions were queued twice; the local copy was removed. Capture now depends on the plugin staying installed and enabled.
 
+Notes: [`--plugin-dir` loads a plugin for one run; a marketplace installs it](../../concepts/plugin-dir-loads-a-plugin-for-one-run-a-marketplace-installs.md)
+
 ## Footnotes
 
 - `claude plugin validate .` on the repo passes with warnings: no marketplace `description`, and no `author` in the plugin's manifest.

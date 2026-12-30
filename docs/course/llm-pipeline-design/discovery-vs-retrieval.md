@@ -70,6 +70,8 @@ Both of the repo's model jobs are discovery: find what a session taught, and fin
 
 For a session, the same choice was made earlier and more simply. Decision: **read every chunk, no RAG or embeddings** ([ADR 0031](../../decisions/0031-read-the-whole-digest-for-extraction-no-rag-or-embeddings.md)). Its tradeoff gives the reason: "importance has no embedding signature, so retrieval cannot find what nobody asked about".
 
+Notes: [Retrieval needs a query; discovery means reading everything](../../concepts/retrieval-needs-a-query-discovery-means-reading-everything.md), [Lessons in code nobody discussed never reach a transcript](../../concepts/lessons-in-code-nobody-discussed-never-reach-a-transcript.md), [A transcript holds what code cannot: the why and the mistakes](../../concepts/a-transcript-holds-what-code-cannot-the-why-and-the-mistakes.md)
+
 ## Sources
 
 - [Contextual retrieval § A primer on RAG: scaling to larger knowledge bases](https://www.anthropic.com/news/contextual-retrieval#a-primer-on-rag-scaling-to-larger-knowledge-bases), accessed 2026-12-29

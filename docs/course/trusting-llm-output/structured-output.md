@@ -84,6 +84,8 @@ The skills run inside Claude Code, not through the API, so there is no `output_c
 
 5. **Use.** A valid decision is printed back normalized, `decision.model_dump_json(indent=2)` (`6c3f50b:learning_curve/validate.py:L54`), with trimmed strings and typed values, ready for `adr` to write.
 
+Notes: [`extra="forbid"` turns a hallucinated key into an error](../../concepts/extra-forbid-turns-a-hallucinated-key-into-an-error.md), [Name each LLM answer; a list carries meaning only by position](../../concepts/name-each-llm-answer-a-list-carries-meaning-only-by-position.md), [Reject a model's slip instead of patching it in code](../../concepts/reject-a-model-s-slip-instead-of-patching-it-in-code.md)
+
 ## Footnotes
 
 - `grade` is `strict=True` (`6c3f50b:learning_curve/models.py:L149`): lax mode would turn `true` and `"2"` into `1` and `2`. See [Strict vs lax](../data-validation-with-pydantic/strict-vs-lax.md).

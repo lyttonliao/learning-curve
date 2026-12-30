@@ -96,6 +96,8 @@ Step 3's build system is [ADR 0034](../../decisions/0034-add-a-build-system-inst
 
 The floor at `6c3f50b:pyproject.toml:L4` is [ADR 0001](../../decisions/0001-require-python-3-12-not-3-14.md): every plugin user needs the required Python; 3.12 is common on user machines and covers every feature used. Requiring 3.14 would force most users to download a Python through uv. This repo's `.venv` runs 3.14.7, so the tests run above the floor, as the fourth rule warns.
 
+Notes: [A lockfile pins what the manifest only declares](../../concepts/a-lockfile-pins-what-the-manifest-only-declares.md), [`requires-python` sets the floor every user must meet](../../concepts/requires-python-sets-the-floor-every-user-must-meet.md), [`uv run --project` needs the package importable](../../concepts/uv-run-project-needs-the-package-importable.md)
+
 ## Footnotes
 
 - An editor checks imports against one interpreter. `.vscode/settings.json` points it at the project's `.venv/bin/python` (`6c3f50b:.vscode/settings.json:L1-3`); pointed at a system Python, it flagged `pydantic` and `pytest` as unresolved (commit `36ca160`).

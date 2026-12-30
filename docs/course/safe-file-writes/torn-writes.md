@@ -101,6 +101,8 @@ The repo has no write-aside helper: every whole-file rewrite is in place. The on
    `write_text` truncates at open, so a kill before the bytes reach the operating system leaves an empty or partial queue. No `fsync` follows.
 4. **No publish step.** There is no temporary file and no rename; the upgrade the comment names is the recipe above. The risk is accepted because each queued session's transcript was already copied to `.course/transcripts/` by the hook (`6c3f50b:learning_curve/course.py:L206`), so a lost queue entry can be appended again from the transcript's id.
 
+Notes: [Rewriting a file in place is not atomic](../../concepts/rewriting-a-file-in-place-is-not-atomic.md), [A copied transcript may end in a half-written line](../../concepts/a-copied-transcript-may-end-in-a-half-written-line.md), [Check one byte at the end, not the whole file](../../concepts/check-one-byte-at-the-end-not-the-whole-file.md)
+
 ## Footnotes
 
 - `fsync` on a file "does not necessarily ensure that the entry in the directory containing the file has also reached disk"; for a rename to survive power loss, `fsync` the directory too ([fsync(2) § Description](https://man7.org/linux/man-pages/man2/fsync.2.html#DESCRIPTION)).

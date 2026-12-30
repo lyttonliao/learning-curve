@@ -134,6 +134,8 @@ The suite pins two kinds of guarantee this way: ordering rules, with inputs whos
    - The reason. Errors print as JSON on stdout ([ADR 0005](../../decisions/0005-validation-errors-print-as-json-on-stdout.md)). The problem: `validate`'s main reader is Claude, which needs errors as JSON. The options: stdout, one stream for results and errors, or stderr by convention. The choice: stdout, where "the JSON body's `type` tells failures apart" (`6c3f50b:docs/decisions/0005-validation-errors-print-as-json-on-stdout.md:L17`). So the test reads `out["errors"][0]["loc"] == ["title"]` (`6c3f50b:tests/test_adr.py:L119-120`): status 1 for a different reason fails here.
    - The absence: `not (tmp_path / "docs").exists()`, under a comment saying why: `# The exit code alone would pass even if docs/ were created before validation.` (`6c3f50b:tests/test_adr.py:L121-122`).
 
+Notes: [A test of an ordering rule needs conflicting inputs](../../concepts/a-test-of-an-ordering-rule-needs-conflicting-inputs.md), [Test a no-side-effect guarantee by asserting the absence](../../concepts/test-a-no-side-effect-guarantee-by-asserting-the-absence.md), [A negative test must assert why it failed](../../concepts/a-negative-test-must-assert-why-it-failed.md)
+
 ## Footnotes
 
 - Ruff's PT012 counts statements, so one statement with nested calls, such as `check(load(text))`, passes the lint and still has two calls that can raise ([Ruff § PT012](https://docs.astral.sh/ruff/rules/pytest-raises-with-multiple-statements/#what-it-does)). This repo's Ruff config does not select the `PT` rules (`6c3f50b:pyproject.toml:L24`).

@@ -150,6 +150,8 @@ The suite builds every test's world from three built-ins, `tmp_path`, `monkeypat
 
 The same split runs through the suite: many fast cases against a fake for a rule, a few against real git for the integration. `test_code_ref_checked_against_context` checks three bad code refs against `fake_line_count`, with no repo at all (`6c3f50b:tests/test_models.py:L163-174`); `test_code_context_counts_lines_at_commit` checks the real line counter on one commit (`6c3f50b:tests/test_code.py:L33-38`). The fake works because the model takes its outside state as an argument (see [Validation context](../data-validation-with-pydantic/validation-context.md)).
 
+Notes: [`tmp_path` isolates tests that write files](../../concepts/tmp-path-isolates-tests-that-write-files.md), [pytest fills test parameters only from parametrize and fixtures](../../concepts/pytest-fills-test-parameters-only-from-parametrize-and-fixtu.md), [`pytest.param` ids label parametrized cases](../../concepts/pytest-param-ids-label-parametrized-cases.md)
+
 ## Footnotes
 
 - `test_models.py` is the heaviest user of parametrize, 13 decorators, with ids such as `pytest.param(..., id="2-blank-title")` so a failing case has a readable name (`6c3f50b:tests/test_models.py:L43-51`).

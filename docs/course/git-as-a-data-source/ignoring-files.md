@@ -127,6 +127,8 @@ The split between ignored and committed is [ADR 0033](../../decisions/0033-commi
 
 The repo has hit the silent failure twice. Its first `.gitignore` held `/docs`, which would have kept every ADR out; commit `c1d27d8` removed it. Later, the golden set of reference grades "lived only in gitignored .course/staged/", and commit `6a56d91` moved it to `evals/`.
 
+Notes: [A slash inside a `.gitignore` pattern anchors it](../../concepts/a-slash-inside-a-gitignore-pattern-anchors-it.md), [An ignored directory never reaches the repo](../../concepts/an-ignored-directory-never-reaches-the-repo.md), [A project opts in by running init; `.course/` ignores its transcripts](../../concepts/a-project-opts-in-by-running-init-course-ignores-its-transcr.md)
+
 ## Footnotes
 
 - `init` overwrites `.course/.gitignore`, so a rule a user adds there by hand is lost on the next `course init`.

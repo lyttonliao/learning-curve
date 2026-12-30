@@ -71,6 +71,8 @@ The repo validates lax everywhere except the one field where a converted value w
 2. **Type check.** `Grade.grade` is strict, so `True` fails with `int_type` at a `loc` such as `[0, "rubric", "usage", "grade"]`; lax mode would have turned it into `1`.
 3. **Result.** The error goes back to the model, which writes a number. Three of the four grades feed `importance` (`6c3f50b:learning_curve/models.py:L160-163`), so a converted `true` would have moved the note's rank without any error.
 
+Notes: [Pydantic's lax mode coerces "2" and true to ints](../../concepts/pydantic-s-lax-mode-coerces-2-and-true-to-ints.md), [`bool` is a subclass of `int`](../../concepts/bool-is-a-subclass-of-int.md)
+
 ## Footnotes
 
 - `Strict` names the base class for `extra="forbid"`, which is not Pydantic's strict mode; the two are independent settings.

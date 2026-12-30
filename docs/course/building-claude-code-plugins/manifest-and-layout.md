@@ -127,6 +127,8 @@ learning-curve ships as a plugin so that one install gives a project its skills 
 
 5. **State.** The code writes outside the plugin directory: `.course/` in the user's project, and `~/.learning-curve/hook.log` from the hook command. Nothing it keeps lives under `${CLAUDE_PLUGIN_ROOT}`.
 
+Notes: [A plugin ships hooks; a bare skill is instructions only](../../concepts/a-plugin-ships-hooks-a-bare-skill-is-instructions-only.md), [`uv run --project` needs the package importable](../../concepts/uv-run-project-needs-the-package-importable.md)
+
 ## Footnotes
 
 - This repo's install loads in place: `claude plugin list` shows it `Read from: /…/learning-curve`, because the marketplace was added from a local path. Such a plugin loads its current source files at every session start, whatever its `version` says ([§ Versions and updates](https://code.claude.com/docs/en/plugins/loading#versions-and-updates)).
