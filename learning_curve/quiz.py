@@ -1,0 +1,56 @@
+"""`quiz` CLI: append graded answers to `.course/quiz.jsonl` and derive each note's state."""
+
+import argparse
+import datetime as dt
+import subprocess
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+from pydantic import TypeAdapter
+
+from learning_curve.cli import PayloadError, load
+from learning_curve.course import append_jsonl
+from learning_curve.errors import fail
+from learning_curve.models import Answer, AnswerRecord
+
+
+def record(root: Path, answer: Answer) -> AnswerRecord:
+    """Stamp `answer` with today's date and HEAD's full SHA, then append it to the log.
+
+    Raises:
+        subprocess.CalledProcessError: `root` is not a git repo or has no commits.
+        OSError: `.course/` is missing (no `init`) or unwritable.
+    """
+    head = subprocess.run(
+        ["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+    ).stdout.strip()
+    entry = AnswerRecord(**answer.model_dump(), date=dt.date.today(), commit=head)
+    append_jsonl(root / ".course" / "quiz.jsonl", entry.model_dump(mode="json"))
+    return entry
+
+
+def main(argv: Sequence[str]) -> int:
+    """Run `record`: validate a staged Answer (file or stdin), log it, print the record.
+
+    Failures return 1 with JSON errors.
+    """
+    parser = argparse.ArgumentParser(description="Record and report quiz answers.")
+    parser.add_argument("--root", type=Path, default=Path.cwd(), help="project root")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("record", help="log one graded answer").add_argument("file", nargs="?")
+    args = parser.parse_args(argv)
+
+    try:
+        print(record(args.root, load(TypeAdapter(Answer), args.file)).model_dump_json())
+    except PayloadError as e:
+        return fail(e.errors)
+    except subprocess.CalledProcessError as e:
+        return fail([{"type": "git_error", "loc": [], "msg": e.stderr.strip()}])
+    except OSError as e:
+        return fail([{"type": "io_error", "loc": [], "msg": str(e)}])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
