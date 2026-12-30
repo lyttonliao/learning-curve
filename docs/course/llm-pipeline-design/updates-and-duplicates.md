@@ -57,21 +57,21 @@ A concept note is the stored entity, and its slug is the key. A session is the i
 | Match | `updates`, an optional `Slug`: a slug the model copies from the list of existing notes (`6c3f50b:learning_curve/models.py:L184`) |
 | Create or check the match | a new slug must be free; an `updates` slug must name a file (`6c3f50b:learning_curve/concept.py:L94-100`) |
 | Guard | refuse an update that changes `category` or `part` (`6c3f50b:learning_curve/concept.py:L102-108`) |
-| Merge | replace code refs, union `session_ids` and `sources`, keep `misconception` (`6c3f50b:learning_curve/concept.py:L109-120`) |
+| Merge | replace code refs into re-cited files, union `session_ids` and `sources`, keep `misconception` (`7cf1113:learning_curve/concept.py:L109-124`) |
 
 ### Traced flow: a concept recurs in a new session
 
 1. **Match.** The extractor sees the existing note slugs and sets `updates: <slug>` on the candidate. `Slug` allows only the shape `slugify` outputs, so the slug is safe to use as a path (see [Untrusted names as paths](../safe-file-writes/untrusted-names-as-paths.md)).
 2. **Check.** `plan_concept` reads `docs/concepts/<slug>.md`. A slug with no note raises `FileNotFoundError` (`6c3f50b:learning_curve/concept.py:L99-100`).
 3. **Guard.** If the candidate's category or part differs from the note's, the update is refused with `reuse <old>` in the message (`6c3f50b:learning_curve/concept.py:L106-108`). Decision: **refuse an update that changes a note's category** ([ADR 0061](../../decisions/0061-refuse-an-update-that-changes-a-note-s-category.md)). Keeping the old category silently would keep the note tidy, but a mismatch such as `updates: regex-dispatch-table` with category "Error handling" usually means the wrong note was matched.
-4. **Merge.** Old code refs are dropped when the update brings new ones, because a code ref points at one commit, and a stale one would keep `code drift` flagging the note (`6c3f50b:learning_curve/concept.py:L109-111`). `session_ids` and `sources` are unioned, old first. A misconception the update omits is kept, since a past mistake remains evidence of a gap (`6c3f50b:learning_curve/concept.py:L114-118`). The rubric and explanation come from the new candidate.
+4. **Merge.** An old code ref is dropped when the update cites the same file again, because a code ref points at one commit, and a stale one would keep `code drift` flagging the note. Old refs into files the update does not cite stay, since they are still the note's only evidence for those files. A drift update is different: it re-cites all the code the note still needs, so it sets `replace_code` and every old code ref goes (`7cf1113:learning_curve/concept.py:L109-115`). Decision: **drift updates replace code refs, harvest updates keep refs into other files** ([ADR 0106](../../decisions/0106-drift-updates-replace-code-refs-harvest-updates-keep-other-files.md)). One fixed rule failed one caller or the other: replace-all lost a harvest note's only ref into a file its session did not touch, and the narrow rule left a renamed file's old ref for drift to report forever. `session_ids` and `sources` are unioned, old first. A misconception the update omits is kept, since a past mistake remains evidence of a gap (`7cf1113:learning_curve/concept.py:L118-119`). The rubric and explanation come from the new candidate.
 5. **Mark done.** Only when the session's writes succeed does the skill run `course done <session_id>`. A failed write leaves the session queued (`6c3f50b:skills/learning-curve/SKILL.md:L128-129`).
 
 Matching only works against notes that exist. When every queued session was extracted up front, session B never saw the note session A was about to write and proposed a duplicate instead of an update. Decision: **finish one session before extracting the next** ([ADR 0056](../../decisions/0056-finish-one-session-before-extracting-the-next.md)), re-listing slugs each time. The tradeoff accepted: one review per session instead of one per batch.
 
 ## Footnotes
 
-- `plan_concept` drops every old code ref when an update brings any, even refs into files the update does not re-cite. A narrower rule, which drops only refs into re-cited files, is an agreed follow-up.
+- Without `replace_code`, files are matched by exact path. A harvest update citing `c.py` after a rename from `a.py` keeps the old `a.py` ref; the next drift review, which sets the flag, clears it.
 - The PostgreSQL page cited is the current version's (19).
 
 ## Sources
