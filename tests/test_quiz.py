@@ -104,7 +104,7 @@ def test_queue_keeps_unpassed_used_notes_of_checked_sections_by_importance(
         for n, v in [("passed", "pass"), ("half", "partial")]
     ]
     (tmp_path / ".course" / "quiz.jsonl").write_text("".join(json.dumps(e) + "\n" for e in log))
-    assert queue(tmp_path) == ["top", "tie-1", "tie-2", "low", "half"]
+    assert queue(tmp_path) == [("a/two", ["top", "tie-2", "half"]), ("a/one", ["tie-1", "low"])]
 
 
 def test_next_prints_queue_and_fails_on_bad_config(
@@ -117,7 +117,7 @@ def test_next_prints_queue_and_fails_on_bad_config(
     )
     write_note(tmp_path, "x", 1, 1)
     assert main(["--root", str(tmp_path), "next"]) == 0
-    assert capsys.readouterr().out == "x\n"
+    assert capsys.readouterr().out == "a/one: x\n"
     (tmp_path / ".course" / "config.json").write_text("{}")  # no level
     assert main(["--root", str(tmp_path), "next"]) == 1
     assert json.loads(capsys.readouterr().out)["errors"][0]["type"] == "value_error"

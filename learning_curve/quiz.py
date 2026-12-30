@@ -54,32 +54,47 @@ def status(root: Path) -> dict[str, str]:
 _NOTE_LINK = re.compile(r"\]\(\.\./\.\./concepts/([^)/]+)\.md\)")
 
 
-def queue(root: Path) -> list[str]:
-    """Return note slugs to quiz: linked from checked sections, not passed, usage above 0,
-    highest importance first; ties keep reading order.
+def queue(root: Path) -> list[tuple[str, list[str]]]:
+    """Return `(section id, eligible note slugs)` per checked section, most important first.
+
+    Eligible: not passed, usage above 0, and not already eligible in an earlier section.
+    Slugs sort by importance, sections by their top slug; ties keep reading order.
 
     Raises:
         FileNotFoundError: a `Notes:` link names a missing note, or `init` never ran.
         ValueError: a linked note's front matter is malformed.
     """
     course = root / "docs" / "course"
-    slugs: dict[str, None] = {}  # dict keeps first-seen order and drops repeats
+    links: dict[str, list[str]] = {}
     for chapter, section, checked in outline(root):
-        if not checked:
-            continue
-        text = (course / chapter / f"{section}.md").read_text(encoding="utf-8")
-        for line in text.splitlines():
-            if line.startswith("Notes:"):
-                slugs.update(dict.fromkeys(_NOTE_LINK.findall(line)))
+        if checked:
+            lines = (course / chapter / f"{section}.md").read_text(encoding="utf-8").splitlines()
+            notes_lines = [line for line in lines if line.startswith("Notes:")]
+            links[f"{chapter}/{section}"] = [
+                s for line in notes_lines for s in _NOTE_LINK.findall(line)
+            ]
     passed = {note for note, verdict in status(root).items() if verdict == "pass"}
     notes = root / "docs" / "concepts"
     rubrics = {
         slug: read_front((notes / f"{slug}.md").read_text(encoding="utf-8"))[4]
+        for slugs in links.values()
         for slug in slugs
         if slug not in passed
     }
-    kept = [slug for slug, rubric in rubrics.items() if rubric.usage.grade > 0]
-    return sorted(kept, key=lambda slug: rubrics[slug].importance, reverse=True)
+    seen: set[str] = set()
+    groups = []
+    for section_id, slugs in links.items():
+        eligible = [
+            s
+            for s in dict.fromkeys(slugs)
+            if s in rubrics and s not in seen and rubrics[s].usage.grade > 0
+        ]
+        seen.update(eligible)
+        if eligible:
+            groups.append(
+                (section_id, sorted(eligible, key=lambda s: rubrics[s].importance, reverse=True))
+            )
+    return sorted(groups, key=lambda group: rubrics[group[1][0]].importance, reverse=True)
 
 
 def main(argv: Sequence[str]) -> int:
@@ -98,7 +113,8 @@ def main(argv: Sequence[str]) -> int:
 
     try:
         if args.command == "next":
-            print("\n".join(queue(args.root)))
+            for section_id, slugs in queue(args.root):
+                print(f"{section_id}: {' '.join(slugs)}")
         elif args.command == "status":
             for note, verdict in sorted(status(args.root).items()):
                 print(f"{verdict:7} {note}")
