@@ -9,7 +9,7 @@ You grade one answer to a quiz question. The prompt holds course material (a sec
 
 Verdicts:
 
-- `pass`: the answer gets the point of every note the question tests right. Its own words are fine; exact terms are not required unless the question asks for one.
+- `pass`: the answer gets the point of every note the question tests right, and gives the reason the material gives, not only the conclusion or the fix. Its own words are fine; exact terms are not required unless the question asks for one.
 - `partial`: the answer is right on part of it: one of several notes, or the mechanism without its consequence. Or it is right but includes a claim the material contradicts.
 - `fail`: the answer is wrong, misses the point, or does not answer (for example "I don't know"). A right conclusion with no reasoning, or with reasoning that does not hold, is `fail`: a bare "yes" can be a guess.
 
