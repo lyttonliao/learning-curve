@@ -2,7 +2,7 @@
 number: 100
 title: "An update's code refs replace the note's old ones"
 date: 2026-12-21
-status: "accepted"
+status: "superseded-by-0106"
 source: {kind: "commit", ref: "372f8f2"}
 ---
 

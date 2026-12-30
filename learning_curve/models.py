@@ -188,6 +188,7 @@ class Concept(Strict):
     misconception: NonEmpty | None = None
     tags: list[NonEmpty] = Field(default_factory=list)
     updates: Slug | None = None  # slug of the note this concept recurs in
+    replace_code: bool = False  # drift: the update's code refs are all the code the note keeps
 
     @property
     def signals(self) -> set[str]:

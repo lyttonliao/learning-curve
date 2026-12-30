@@ -102,6 +102,22 @@ def test_write_concept_update_keeps_code_refs_into_other_files(tmp_path: Path) -
     assert [s.ref for s in sources] == ["abc-123:L40-48", "abc1234:b.py:L1", "def5678:a.py:L2"]
 
 
+def test_write_concept_update_replace_code_drops_every_old_code_ref(tmp_path: Path) -> None:
+    transcript = CONCEPT_GOOD["sources"][0]
+    old_a, old_b, new_c = (
+        {"kind": "code", "ref": ref}
+        for ref in ("abc1234:a.py:L1", "abc1234:b.py:L1", "def5678:c.py:L2")
+    )
+    path = write_concept(
+        Concept.model_validate({**CONCEPT_GOOD, "sources": [transcript, old_a, old_b]}), tmp_path
+    )
+    update = {**AGAIN, "sources": [new_c], "replace_code": True}
+    write_concept(Concept.model_validate(update), tmp_path)
+    sources = read_front(path.read_text(encoding="utf-8"))[1]
+    # drift sends the note's whole code evidence: a rename (a.py to c.py) leaves no stale ref
+    assert [s.ref for s in sources] == ["abc-123:L40-48", "def5678:c.py:L2"]
+
+
 def test_write_concept_update_needs_existing_note(tmp_path: Path) -> None:
     concept = Concept.model_validate(AGAIN)
     with pytest.raises(FileNotFoundError):

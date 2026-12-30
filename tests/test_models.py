@@ -229,6 +229,7 @@ CONCEPT_GOOD: dict[str, Any] = {
     "misconception": "Thought `.*` needed a match, so empty blocks would fail.",
     "tags": ["regex"],
     "updates": None,
+    "replace_code": False,
 }
 
 
