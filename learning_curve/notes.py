@@ -50,7 +50,7 @@ def main(argv: Sequence[str]) -> int:
     for i, concept in enumerate(concepts):
         try:
             path, _ = plan_concept(concept, args.root)
-        except (OSError, ValueError) as e:  # taken slug, missing note, dropped section
+        except (OSError, ValueError) as e:  # taken slug, missing note, changed category or part
             conflicts.append({"type": "note_conflict", "loc": [i], "msg": str(e)})
             continue
         if path in targets:
