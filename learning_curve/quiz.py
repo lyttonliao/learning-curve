@@ -46,7 +46,8 @@ def status(root: Path) -> dict[str, str]:
             entry = AnswerRecord.model_validate_json(line)
         except ValidationError:
             continue
-        latest[entry.note] = entry.verdict
+        for note in entry.notes:
+            latest[note] = entry.verdict
     return latest
 
 

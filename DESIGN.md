@@ -142,7 +142,7 @@ Model grades are checked by blind graders in `evals/`. Numbers per run in `evals
 - **Principle:** if the dev can't answer, they shouldn't continue; tech debt grows where understanding is missing.
 - **Selection:** the reader's checked sections in `.course/selection.json` (ADR 0104); code follows each section's `Notes:` links, drops passed notes and `usage` 0 notes, and orders the rest by importance.
 - **Grading:** against the notes and ADRs plus a rubric, shown after answering, by a subagent (`Agent` tool) that sees only the note, the question and the answer. A headless `claude -p` call was the first plan; it fires the installed plugin's `SessionEnd` hook on every run and adds a subprocess to test.
-- **Records:** one append-only JSONL log per reader, `.course/quiz.jsonl`, gitignored like `selection.json`: one line per graded answer (note slug, question, answer, grade, reason, date, commit). A concept's state is derived from the log on read, never stored. Answers stay on one machine; committing them would put one reader's wrong answers in a shared repo.
+- **Records:** one append-only JSONL log per reader, `.course/quiz.jsonl`, gitignored like `selection.json`: one line per graded answer (the note slugs it tests, question, answer, grade, reason, date, commit). A concept's state is derived from the log on read, never stored. Answers stay on one machine; committing them would put one reader's wrong answers in a shared repo.
 
 | Difficulty | Behavior |
 |---|---|

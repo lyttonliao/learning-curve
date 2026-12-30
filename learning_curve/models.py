@@ -215,7 +215,7 @@ class Concept(Strict):
 class Answer(Strict):
     """One graded quiz answer as the `/quiz` skill stages it; `quiz record` adds date and commit."""
 
-    note: Slug  # the concept note the question tests
+    notes: Annotated[list[Slug], Field(min_length=1)]  # pass means every listed note is shown
     question: NonEmpty
     answer: NonEmpty
     reason: NonEmpty  # before the verdict, so the grader reasons first

@@ -351,7 +351,7 @@ def test_decision_accepts_ref_at_entry_marker() -> None:
 
 
 ANSWER = {
-    "note": "pydantic-strict-models",
+    "notes": ["pydantic-strict-models"],
     "question": "What does extra='forbid' do?",
     "answer": "Unknown keys raise a ValidationError",
     "reason": "Names the error and the trigger.",
@@ -363,7 +363,8 @@ ANSWER = {
     ("patch", "loc"),
     [
         ({"verdict": "maybe"}, ("verdict",)),
-        ({"note": "Not A Slug"}, ("note",)),
+        ({"notes": ["Not A Slug"]}, ("notes", 0)),
+        ({"notes": []}, ("notes",)),
         ({"answer": "   "}, ("answer",)),
         ({"date": "2026-12-29"}, ("date",)),
     ],

@@ -9,7 +9,7 @@ from tests.test_code import commit_file
 from tests.test_course import make_course
 
 ANSWER = {
-    "note": "pydantic-strict-models",
+    "notes": ["pydantic-strict-models"],
     "question": "What does extra='forbid' do?",
     "answer": "Unknown keys raise a ValidationError.",
     "reason": "Names the error and the trigger.",
@@ -47,7 +47,7 @@ def test_status_latest_verdict_wins_and_skips_torn_lines(
         payload.write_text(json.dumps({**ANSWER, "verdict": verdict}))
         main(["--root", str(tmp_path), "record", str(payload)])
     with (tmp_path / ".course" / "quiz.jsonl").open("a") as f:
-        f.write('{"note": "torn}')  # a crash mid-append
+        f.write('{"notes": ["torn}')  # a crash mid-append
     capsys.readouterr()
     assert main(["--root", str(tmp_path), "status"]) == 0
     assert capsys.readouterr().out == "pass    pydantic-strict-models\n"
@@ -100,7 +100,7 @@ def test_queue_keeps_unpassed_used_notes_of_checked_sections_by_importance(
         write_note(tmp_path, slug, usage, gap_cost)
     pick(tmp_path, ["a/off"], checked=False)
     log = [
-        {**ANSWER, "note": n, "verdict": v, "date": "2026-12-30", "commit": "0" * 40}
+        {**ANSWER, "notes": [n], "verdict": v, "date": "2026-12-30", "commit": "0" * 40}
         for n, v in [("passed", "pass"), ("half", "partial")]
     ]
     (tmp_path / ".course" / "quiz.jsonl").write_text("".join(json.dumps(e) + "\n" for e in log))
@@ -121,3 +121,16 @@ def test_next_prints_queue_and_fails_on_bad_config(
     (tmp_path / ".course" / "config.json").write_text("{}")  # no level
     assert main(["--root", str(tmp_path), "next"]) == 1
     assert json.loads(capsys.readouterr().out)["errors"][0]["type"] == "value_error"
+
+
+def test_status_applies_one_verdict_to_every_listed_note(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    commit_file(tmp_path, "a.txt", "x\n")
+    init(tmp_path)
+    payload = tmp_path / "answer.json"
+    payload.write_text(json.dumps({**ANSWER, "notes": ["a-note", "b-note"], "verdict": "partial"}))
+    main(["--root", str(tmp_path), "record", str(payload)])
+    capsys.readouterr()
+    assert main(["--root", str(tmp_path), "status"]) == 0
+    assert capsys.readouterr().out == "partial a-note\npartial b-note\n"
