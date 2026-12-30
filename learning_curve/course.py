@@ -27,7 +27,7 @@ def init(root: Path, level: str | None = None) -> None:
     (course / "transcripts").mkdir(parents=True, exist_ok=True)
     (course / "staged").mkdir(exist_ok=True)
     (course / ".gitignore").write_text(
-        "transcripts/\nstaged/\nconfig.json\nselection.json\n", encoding="utf-8"
+        "transcripts/\nstaged/\nconfig.json\nselection.json\nquiz.jsonl\n", encoding="utf-8"
     )
     if level is not None:
         config = {"level": LEVELS.index(level)}
