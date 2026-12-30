@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from learning_curve.models import Concept, Decision, Source
+from learning_curve.models import Answer, AnswerRecord, Concept, Decision, Source
 
 GOOD: dict[str, Any] = {
     "title": "Use uv",
@@ -348,3 +348,34 @@ def test_decision_rejects_ref_not_at_entry_marker() -> None:
 def test_decision_accepts_ref_at_entry_marker() -> None:
     payload = {**GOOD, "source": {"kind": "transcript", "ref": "abc-123:L40"}}
     Decision.model_validate(payload, context=MARKERS)
+
+
+ANSWER = {
+    "note": "pydantic-strict-models",
+    "question": "What does extra='forbid' do?",
+    "answer": "Unknown keys raise a ValidationError",
+    "reason": "Names the error and the trigger.",
+    "verdict": "pass",
+}
+
+
+@pytest.mark.parametrize(
+    ("patch", "loc"),
+    [
+        ({"verdict": "maybe"}, ("verdict",)),
+        ({"note": "Not A Slug"}, ("note",)),
+        ({"answer": "   "}, ("answer",)),
+        ({"date": "2026-12-29"}, ("date",)),
+    ],
+)
+def test_answer_rejects(patch: dict[str, Any], loc: tuple[str, ...]) -> None:
+    with pytest.raises(ValidationError) as err:
+        Answer.model_validate(ANSWER | patch)
+    assert err.value.errors()[0]["loc"] == loc
+
+
+def test_answer_record_needs_full_sha() -> None:
+    record = {**ANSWER, "date": "2006-12-29", "commit": "a" * 40}
+    assert AnswerRecord.model_validate(record).commit == "a" * 40
+    with pytest.raises(ValidationError):
+        AnswerRecord.model_validate(record | {"commit": "a64c89f"})
