@@ -130,7 +130,27 @@ def pick(root: Path, ids: Sequence[str], checked: bool) -> None:
     (course / "selection.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-_SITE_HEAD = ["site_name: learning-curve", "docs_dir: docs", "site_dir: site"]
+_SITE_HEAD = """\
+site_name: learning-curve
+docs_dir: docs
+site_dir: site
+theme:
+    palette:
+        - media: "(prefers-color-scheme: light)"
+          scheme: default
+          toggle:
+            icon: lucide/sun
+            name: Switch to dark mode
+        - media: "(prefers-color-scheme: dark)"
+          scheme: slate
+          toggle:
+            icon: lucide/moon
+            name: Switch to light mode
+extra_css:
+    - stylesheets/font-size.css
+extra_javascript:
+    - javascripts/font-size.js
+nav:"""
 
 
 def _title(page: Path) -> str:
@@ -153,7 +173,7 @@ def site_config(root: Path) -> str:
     Raises:
         FileNotFoundError, ValueError: as `outline`, or a chapter.md has no title.
     """
-    lines = [*_SITE_HEAD, "nav:"]
+    lines = [_SITE_HEAD]
     for chapter, rows in itertools.groupby(outline(root), lambda r: r[0]):
         picked = [section for _, section, checked in rows if checked]
         if not picked:
