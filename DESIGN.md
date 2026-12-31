@@ -231,7 +231,9 @@ v1 is Phase 2, then Phase 5. Phases 3 and 4 follow v1. Phase numbers stay as the
 
 **Phase 2 steps:** (1) `Answer` model and `quiz` CLI: `quiz record` validates and appends, `quiz status` derives each note's state. (2) Question pick in code from `selection.json` (§5 Selection). (3) `/quiz` skill, `learn` mode, subagent grader. (4) Eval: about 30 hand-graded answers, pass bar set before the run, one run and one fix pass. Done: kappa 0.90 after one fix, no false pass (`evals/quiz-runs/README.txt`); the shipped agent still needs one run with the plugin loaded. Deferred past v1: quiz readiness (question 12; the reader runs `/quiz`), the `SessionStart` prompt, quiz config (question 10).
 
-**Also after v1:** 1b incremental mode and `revisited` links; two `code-lessons` gaps (a harvest update copies the rubric, so `usage` goes stale: regrade it; when several areas rewrite one note, the main agent picks one wording); about 11 decision candidates from Phase 1 commits, recorded only if they shape code and are hard to reverse.
+**Phase 5 steps:** (1) Zensical builds `docs/` from `mkdocs.yml`. (2) `course site` writes `mkdocs.yml`: a `nav:` in `sections.txt` order with the sections left out of `selection.json` omitted, so the site and `/quiz` read one selection; changing it is `course check`/`uncheck`, then a rebuild. (3) Light/dark toggle from `theme.palette`; a font-size control kept in `localStorage`, since no other tool reads display preferences. (4) Home page and an ADR index. No level or selection controls on the site: a static page cannot write `.course/`.
+
+**Also after v1:** a local server (`course site --serve`, bound to `127.0.0.1`) so the site can change the level and the section selection through the same code as the CLI, then rebuild; 1b incremental mode and `revisited` links; two `code-lessons` gaps (a harvest update copies the rubric, so `usage` goes stale: regrade it; when several areas rewrite one note, the main agent picks one wording); about 11 decision candidates from Phase 1 commits, recorded only if they shape code and are hard to reverse.
 
 | Phase | Scope | Eval gate |
 |---|---|---|

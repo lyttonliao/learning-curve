@@ -5,7 +5,17 @@ from pathlib import Path
 
 import pytest
 
-from learning_curve.course import done, init, main, outline, pending, pick, sections, session_end
+from learning_curve.course import (
+    done,
+    init,
+    main,
+    outline,
+    pending,
+    pick,
+    sections,
+    session_end,
+    site_config,
+)
 
 
 def make_session(
@@ -281,3 +291,27 @@ def test_main_reports_failures_as_json(tmp_path: Path, capsys: pytest.CaptureFix
     assert "no section named typo" in capsys.readouterr().out
     assert main(["--root", str(tmp_path), "list"]) == 0
     assert capsys.readouterr().out == "a\n  [x] a/one\n"
+
+
+def test_site_config_keeps_checked_sections_in_order_and_drops_empty_chapters(
+    tmp_path: Path,
+) -> None:
+    init(tmp_path, "mid")
+    make_course(tmp_path, ["b/two", "b/low beginner", "a/one beginner"])
+    course = tmp_path / "docs" / "course"
+    (course / "b" / "chapter.md").write_text("# B: the model\n", encoding="utf-8")
+    nav = site_config(tmp_path).split("nav:\n")[1]
+    assert nav == (
+        '  - index.md\n  - "B: the model":\n    - course/b/chapter.md\n    - course/b/two.md\n'
+    )
+
+
+def test_site_config_lists_decisions_in_number_order(tmp_path: Path) -> None:
+    init(tmp_path, "mid")
+    make_course(tmp_path, ["a/one beginner"])  # unchecked, so no chapter.md is read
+    decisions = tmp_path / "docs" / "decisions"
+    decisions.mkdir(parents=True)
+    for name in ["0010-b.md", "0002-a.md", "notes.md"]:
+        (decisions / name).write_text("# x\n", encoding="utf-8")
+    nav = site_config(tmp_path).split("  - Decisions:\n")[1]
+    assert nav == "    - decisions/0002-a.md\n    - decisions/0010-b.md\n"
