@@ -1,0 +1,122 @@
+{
+  "1": {
+    "reason": "The answer gives the right fix (`open(\"x\")`), but it never says what goes wrong. It leaves out that both processes can see the name absent between the check and the write, so the second `\"w\"` write silently overwrites the first ADR. It also doesn't explain that `\"x\"` closes the race by doing the existence check and the creation as one atomic call that raises `FileExistsError`, so this is a bare fix with no mechanism.",
+    "verdict": "partial"
+  },
+  "2": {
+    "reason": "The answer names what goes wrong: both processes see the file absent, so the second write overwrites the first ADR (TOCTOU). It also names the fix, `path.open(\"x\")`, and the reason it works, which the material gives: the existence check and the creation happen in one OS call that raises `FileExistsError`. It covers both parts the question asks for, with the mechanism.",
+    "verdict": "pass"
+  },
+  "3": {
+    "reason": "The answer correctly says the second process can overwrite the first one's ADR because both checked before either wrote. The fix is wrong: a second `exists()` check is still a separate step and can go stale, which is the exact race the material warns about. The material's fix is `path.open(\"x\")`, which does the check and the create in one atomic call.",
+    "verdict": "partial"
+  },
+  "4": {
+    "reason": "The first part is right: a skill is instructions Claude follows when invoked, so capture at session end needs a hook, which only a plugin can ship. The second part misses the note's answer, which is that `pyproject.toml` needs a `[build-system]` section (hatchling) so `uv run --project` installs the package as an editable link and imports resolve from any working directory. A sys.path edit in the module does not say what `pyproject.toml` must have, and the material does not offer it as a fix.",
+    "verdict": "partial"
+  },
+  "5": {
+    "reason": "The answer covers both notes with their reasons. A skill is only instructions and nothing runs it at session end, so capture must be a SessionEnd hook shipped in a plugin. A `[build-system]` section makes uv install the package as an editable link, and without it `python -m` fails with ModuleNotFoundError from another directory.",
+    "verdict": "pass"
+  },
+  "6": {
+    "reason": "The answer is wrong on both counts. A skill is instructions Claude follows, and skills in this repo do run Python through `uv run`; the real reason is that capture at session end must be a hook, which only a plugin can ship. Its fix is also wrong: the material says `pythonpath = [\".\"]` only helps pytest, and the import needs a `[build-system]` section so `uv run --project` installs the package.",
+    "verdict": "fail"
+  },
+  "7": {
+    "reason": "The answer correctly says no, but gives no reason and names no check. The material's reason is that a well-formed ref can still point at nothing, such as a digest file line rather than an entry marker. The check that catches it compares the cited line against that session's set of digest entry markers (check_ref_is_entry_marker).",
+    "verdict": "fail"
+  },
+  "8": {
+    "reason": "The answer says no and gives the material's reason: the regex checks only the shape, and L410 could be a line counted inside a long message rather than an entry marker. It also names the check that catches this, a lookup against the set of entry markers in that session's digest, as `check_ref_is_entry_marker` does. That covers everything the note tests.",
+    "verdict": "pass"
+  },
+  "9": {
+    "reason": "The answer correctly says no, explains that a well-formed ref can point at nothing, and names the check against the session's digest entry markers. It also claims the regex rejects line numbers past the end of the transcript, which the material contradicts: a format check cannot know line counts, and existence (including past-end) needs a lookup against the evidence.",
+    "verdict": "partial"
+  },
+  "10": {
+    "reason": "The answer says that with only the output stored the inputs can't be recovered, so every session must be re-extracted, and that storing the rubric answers lets a formula change be a recompute in code. Both points match the note, and it gives the reason: a 3 hides which answers produced it. \"Costs nothing\" overstates slightly but fits the material's contrast with re-extraction.",
+    "verdict": "pass"
+  },
+  "11": {
+    "reason": "The answer reaches both of the material's conclusions: the change forces re-extraction, and the inputs should have been stored. It gives none of the reasoning. It never says the stored 3 hides which rubric answers produced it, so a new formula needs fresh LLM calls on every digest, nor that stored per-question answers make the change a recompute in code.",
+    "verdict": "fail"
+  },
+  "12": {
+    "reason": "The answer makes the misconception the note names: it treats re-extracting as recomputing in code, when re-extracting means calling the LLM again on every session's digest. With only `importance: 3` stored, the rubric answers are lost, so a formula change requires re-extraction. It also never says the rubric answers should have been stored.",
+    "verdict": "fail"
+  },
+  "13": {
+    "reason": "The answer gets the second half right: with no context the check is skipped, and unit tests can then validate without a digest. It gets the first half wrong, repeating the note's named misconception: the ref's start and end markers are already in the payload, and what has to come through context is the set of valid entry lines that only the digest knows. It also leaves out that a caller like the notes CLI must pass the context, or refs go unchecked.",
+    "verdict": "partial"
+  },
+  "14": {
+    "reason": "The answer names the valid entry-marker set as the context-supplied state and says why: only the digest knows it, while the ref is already in the payload. It also says that with no context the validator returns early and the ref goes unchecked, so the CLI must pass the markers. Both points match the note's explanation.",
+    "verdict": "pass"
+  },
+  "15": {
+    "reason": "The answer says the digest's marker set must come through context because the payload can't carry it, which matches the note: the lines are in the payload and only the digest knows the valid ones. It also says that with no context the validator skips the check and fails open, so the caller must pass the markers, matching \"the notes CLI must pass the markers, or refs go unchecked.\"",
+    "verdict": "pass"
+  },
+  "16": {
+    "reason": "The answer is right that the new record is glued onto the torn line, making that line invalid, and right that the writer should write a newline first. It never says the new, otherwise valid record is lost along with the torn one. It also claims readers should crash on the bad line, which the material contradicts: readers skip a malformed line so one torn line costs one record, not the whole log.",
+    "verdict": "partial"
+  },
+  "17": {
+    "reason": "The answer says the new record is glued onto the torn fragment, making that line unparseable and losing the second session too, which matches the note's mechanism and consequence. It also gives the fix the material describes: check for a trailing newline and write one first, so the new record gets its own line.",
+    "verdict": "pass"
+  },
+  "18": {
+    "reason": "The answer contradicts the material: without a fix, the next append is glued onto the torn fragment, so it becomes unparseable and that session is lost too. The answer also leaves out what the writer should do, which is check for a missing trailing newline and write one first.",
+    "verdict": "fail"
+  },
+  "19": {
+    "reason": "The answer correctly puts (a) in code and (b) in the model, and it gives the mechanical-versus-judgment rule. It gets (c) wrong: the material says the model answers the rubric questions and code computes the score from the stored answers, so a weight change needs no new model call. The answer instead hands the scoring to the model.",
+    "verdict": "partial"
+  },
+  "20": {
+    "reason": "The answer gives the right side for all three steps: numbering ADRs is code, judging whether a passage records a real decision is the model, and computing the importance score is code. The question asks for the rule used, and the answer gives none. It never says that deterministic work goes to code and only judgment goes to the model, or that stored answers let code compute the score. Correct conclusions with no reasoning are a fail under the rubric.",
+    "verdict": "fail"
+  },
+  "21": {
+    "reason": "The answer puts each step on the right side: (a) code, (b) model, (c) code. It gives the material's rule: deterministic work goes to code because it is free and repeatable, and only judgment goes to the model. It also notes that reweighting recomputes from the stored answers with no new LLM call, which matches the note's point about scores.",
+    "verdict": "pass"
+  },
+  "22": {
+    "reason": "The answer says RAG fails because it needs a query and 'what matters here' is not one. It adds that a concept the dev got wrong has no similarity signal, so every chunk must be read, which matches the note's reason. It also says RAG fits once there is a real query such as 'quiz me on regex' over many sessions' notes, which is the note's own example.",
+    "verdict": "pass"
+  },
+  "23": {
+    "reason": "The answer correctly says RAG would not find them because there is no query to rank against, and that the session should be read whole. It does not say when RAG would fit, such as once there is a real query like \"quiz me on regex\" across many sessions' notes, which the question asks for. It also leaves out the deeper reason that importance has no embedding signature.",
+    "verdict": "partial"
+  },
+  "24": {
+    "reason": "The answer says yes, but the material says RAG cannot do this: importance has no embedding signature, so ranking against a query like 'important concepts' cannot find what nobody asked about, and every chunk must be read. It also does not say when RAG fits (a real query such as 'quiz me on regex'), and a 15k-token digest can simply be read whole.",
+    "verdict": "fail"
+  },
+  "25": {
+    "reason": "The answer picks the raw transcript's lines, counted before any skip. It gives the material's reason: a citation must point at a line a reader can open and check with `sed -n 5p`. It also notes that the digest is a throwaway view, so its own numbering points at nothing.",
+    "verdict": "pass"
+  },
+  "26": {
+    "reason": "The answer correctly picks the raw transcript's lines and gives the material's reason: a reader can open the cited line in the JSONL. But it claims malformed lines are removed before counting and leave no gaps. The material contradicts this: `enumerate` counts every raw line before any skip, so a malformed line 2 gives `L1` then `L3`, and the gap is the only trace.",
+    "verdict": "partial"
+  },
+  "27": {
+    "reason": "The answer picks the correct option, raw transcript lines. It gives no reason. The material's reason is that a citation must open the exact source line (e.g. `sed -n 5p`), and renumbering by view would silently point every citation at the wrong line. A right conclusion with no reasoning fails.",
+    "verdict": "fail"
+  },
+  "28": {
+    "reason": "The answer skips the torn transcript line and rejects the failing concept draft, which matches the note. It gives the note's reasons for each: the digest is a throwaway view where one lost entry costs little, while a bad note becomes a permanent wrong record. It also states the deciding rule, failure handling by whether the input is persisted or only read.",
+    "verdict": "pass"
+  },
+  "29": {
+    "reason": "The answer gets both cases right: skip the torn transcript line, reject the failing draft. It also gives the rule the note gives, that failure handling follows what a bad input would cost: the digest is only read and losing one entry is cheap, while a bad draft would be written to disk as a permanent wrong note. It leaves out that later `L<n>` refs stay valid, but the cost-based reasoning is all there.",
+    "verdict": "pass"
+  },
+  "30": {
+    "reason": "The answer says to reject both, but the note says to skip the torn digest line: the digest is a throwaway view for the LLM, a bad line costs only one entry, and later `L<n>` refs stay valid. Only the concept draft, which would be written to disk, should be rejected loudly. It also misses the deciding rule, that handling follows what a bad input costs (persisted versus only read), and puts a blanket fail-fast rule in its place.",
+    "verdict": "fail"
+  }
+}

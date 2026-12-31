@@ -1,0 +1,76 @@
+{
+  "labels": {
+    "1": "partial",
+    "2": "pass",
+    "3": "fail",
+    "4": "partial",
+    "5": "pass",
+    "6": "fail",
+    "7": "partial",
+    "8": "pass",
+    "9": "pass",
+    "10": "pass",
+    "11": "partial",
+    "12": "fail",
+    "13": "pass",
+    "14": "pass",
+    "15": "pass",
+    "16": "partial",
+    "17": "pass",
+    "18": "fail",
+    "19": "pass",
+    "20": "fail",
+    "21": "fail",
+    "22": "pass",
+    "23": "partial",
+    "24": "fail",
+    "25": "pass",
+    "26": "fail",
+    "27": "partial",
+    "28": "pass",
+    "29": "partial",
+    "30": "fail"
+  },
+  "corrections": {
+    "7": {
+      "from": "partial",
+      "to": "fail",
+      "why": "bare right conclusion; the dev's own rule makes it fail"
+    },
+    "27": {
+      "from": "partial",
+      "to": "fail",
+      "why": "bare right conclusion; the dev's own rule makes it fail"
+    },
+    "3": {
+      "from": "fail",
+      "to": "partial",
+      "why": "mechanism right, fix wrong: partial under the rules"
+    },
+    "26": {
+      "from": "fail",
+      "to": "partial",
+      "why": "right, plus a contradicted claim: partial under the rules"
+    },
+    "9": {
+      "from": "pass",
+      "to": "partial",
+      "why": "the regex does not know the transcript's length; right plus a contradicted claim, so partial"
+    },
+    "13": {
+      "from": "pass",
+      "to": "partial",
+      "why": "context carries the digest's markers, not the ref's; second half right, so partial"
+    },
+    "19": {
+      "from": "pass",
+      "to": "partial",
+      "why": "dev misread (c): the LLM grades the inputs, code computes importance (models.py Rubric.importance)"
+    },
+    "21": {
+      "from": "fail",
+      "to": "pass",
+      "why": "same misreading as 19; the answer matches the reference"
+    }
+  }
+}

@@ -7,7 +7,7 @@ import json
 import re
 import shutil
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from learning_curve.errors import fail
@@ -27,7 +27,7 @@ def init(root: Path, level: str | None = None) -> None:
     (course / "transcripts").mkdir(parents=True, exist_ok=True)
     (course / "staged").mkdir(exist_ok=True)
     (course / ".gitignore").write_text(
-        "transcripts/\nstaged/\nconfig.json\nselection.json\n", encoding="utf-8"
+        "transcripts/\nstaged/\nconfig.json\nselection.json\nquiz.jsonl\n", encoding="utf-8"
     )
     if level is not None:
         config = {"level": LEVELS.index(level)}
@@ -211,6 +211,14 @@ def done(root: Path, ids: Sequence[str]) -> None:
     queue.write_text("".join(json.dumps(e) + "\n" for e in keep), encoding="utf-8")
 
 
+def append_jsonl(path: Path, entry: Mapping[str, object]) -> None:
+    """Append `entry` as one JSON line to `path`, creating it if missing."""
+    # Start a fresh line after a torn append, or this entry would be corrupted too.
+    torn = path.is_file() and path.stat().st_size > 0 and not path.read_bytes().endswith(b"\n")
+    with path.open("a", encoding="utf-8") as f:
+        f.write(("\n" if torn else "") + json.dumps(entry) + "\n")
+
+
 def session_end(payload: dict[str, str]) -> None:
     """Copy the session's transcript and queue it once. No-op unless `cwd` ran `init`.
 
@@ -228,10 +236,7 @@ def session_end(payload: dict[str, str]) -> None:
     if session_id in _queued_ids(queue):
         return
     entry = {"session_id": session_id, "ended_at": dt.datetime.now(dt.UTC).isoformat()}
-    # Start a fresh line after a torn append, or this entry would be corrupted too.
-    torn = queue.is_file() and queue.stat().st_size > 0 and not queue.read_bytes().endswith(b"\n")
-    with queue.open("a", encoding="utf-8") as f:
-        f.write(("\n" if torn else "") + json.dumps(entry) + "\n")
+    append_jsonl(queue, entry)
 
 
 def main(argv: Sequence[str]) -> int:

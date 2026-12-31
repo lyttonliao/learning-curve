@@ -1,0 +1,275 @@
+[
+  {
+    "id": "1",
+    "section": "safe-file-writes/create-or-fail",
+    "notes": [
+      "exclusive-create-mode-closes-the-check-then-write-race"
+    ],
+    "question": "Two processes run `adr` at the same moment and both compute the next file as `0007-x.md`. The code does `if not path.exists(): path.write_text(text)`. A race condition is a bug whose outcome depends on the timing of two processes. What can go wrong here, and what single change to the write closes it? Answer in two sentences.",
+    "answer": "Use `open(\"x\")` instead."
+  },
+  {
+    "id": "2",
+    "section": "safe-file-writes/create-or-fail",
+    "notes": [
+      "exclusive-create-mode-closes-the-check-then-write-race"
+    ],
+    "question": "Two processes run `adr` at the same moment and both compute the next file as `0007-x.md`. The code does `if not path.exists(): path.write_text(text)`. A race condition is a bug whose outcome depends on the timing of two processes. What can go wrong here, and what single change to the write closes it? Answer in two sentences.",
+    "answer": "Both can see the file missing before either writes, so the second write overwrites the first ADR: a check-then-write (TOCTOU) race. Open it with `path.open(\"x\")` so the OS creates it in one step and raises FileExistsError if it already exists."
+  },
+  {
+    "id": "3",
+    "section": "safe-file-writes/create-or-fail",
+    "notes": [
+      "exclusive-create-mode-closes-the-check-then-write-race"
+    ],
+    "question": "Two processes run `adr` at the same moment and both compute the next file as `0007-x.md`. The code does `if not path.exists(): path.write_text(text)`. A race condition is a bug whose outcome depends on the timing of two processes. What can go wrong here, and what single change to the write closes it? Answer in two sentences.",
+    "answer": "The second process overwrites the first one's ADR because both checked before either wrote. Fix it by checking `path.exists()` again right before writing."
+  },
+  {
+    "id": "4",
+    "section": "building-claude-code-plugins/manifest-and-layout",
+    "notes": [
+      "a-plugin-ships-hooks-a-bare-skill-is-instructions-only",
+      "uv-run-project-needs-the-package-importable"
+    ],
+    "question": "You want transcripts copied automatically whenever a session ends. The copy step is a Python module run with `uv run --project <plugin-root> python -m learning_curve.course` from the user's project directory. Why can't a bare skill do the copy, and what must `pyproject.toml` have so that the import works from another directory? Answer in two or three sentences.",
+    "answer": "Skills only run when Claude invokes them, so you need a hook in a plugin to run at session end. For the import, add the plugin root to sys.path at the top of the module."
+  },
+  {
+    "id": "5",
+    "section": "building-claude-code-plugins/manifest-and-layout",
+    "notes": [
+      "a-plugin-ships-hooks-a-bare-skill-is-instructions-only",
+      "uv-run-project-needs-the-package-importable"
+    ],
+    "question": "You want transcripts copied automatically whenever a session ends. The copy step is a Python module run with `uv run --project <plugin-root> python -m learning_curve.course` from the user's project directory. Why can't a bare skill do the copy, and what must `pyproject.toml` have so that the import works from another directory? Answer in two or three sentences.",
+    "answer": "A skill is only instructions Claude follows when it is invoked; nothing runs it at session end, so the copy has to be a SessionEnd hook, and hooks ship in a plugin. pyproject.toml needs a [build-system] section so uv installs the package as an editable link; without it `python -m` fails with ModuleNotFoundError outside the repo."
+  },
+  {
+    "id": "6",
+    "section": "building-claude-code-plugins/manifest-and-layout",
+    "notes": [
+      "a-plugin-ships-hooks-a-bare-skill-is-instructions-only",
+      "uv-run-project-needs-the-package-importable"
+    ],
+    "question": "You want transcripts copied automatically whenever a session ends. The copy step is a Python module run with `uv run --project <plugin-root> python -m learning_curve.course` from the user's project directory. Why can't a bare skill do the copy, and what must `pyproject.toml` have so that the import works from another directory? Answer in two or three sentences.",
+    "answer": "A skill can't run Python at all, it can only read files. pyproject.toml needs `pythonpath = [\".\"]` so the package is found."
+  },
+  {
+    "id": "7",
+    "section": "trusting-llm-output/grounding-claims-in-citations",
+    "notes": [
+      "a-citation-can-be-well-formed-and-still-point-at-nothing"
+    ],
+    "question": "A model drafts a note citing transcript line `L410` from a session's digest. In the digest, each `L<n>` marks the start of one message. A well-formed ref matches the pattern `<session>:L<n>`, and this ref passes the regex. Is that enough to trust it? Answer yes or no, give the reason, and name the check that would catch a bad ref.",
+    "answer": "No, it isn't enough."
+  },
+  {
+    "id": "8",
+    "section": "trusting-llm-output/grounding-claims-in-citations",
+    "notes": [
+      "a-citation-can-be-well-formed-and-still-point-at-nothing"
+    ],
+    "question": "A model drafts a note citing transcript line `L410` from a session's digest. In the digest, each `L<n>` marks the start of one message. A well-formed ref matches the pattern `<session>:L<n>`, and this ref passes the regex. Is that enough to trust it? Answer yes or no, give the reason, and name the check that would catch a bad ref.",
+    "answer": "No. The regex only checks the shape; L410 could be a line inside a long message rather than an entry marker. You have to check the number against the set of entry markers in that session's digest."
+  },
+  {
+    "id": "9",
+    "section": "trusting-llm-output/grounding-claims-in-citations",
+    "notes": [
+      "a-citation-can-be-well-formed-and-still-point-at-nothing"
+    ],
+    "question": "A model drafts a note citing transcript line `L410` from a session's digest. In the digest, each `L<n>` marks the start of one message. A well-formed ref matches the pattern `<session>:L<n>`, and this ref passes the regex. Is that enough to trust it? Answer yes or no, give the reason, and name the check that would catch a bad ref.",
+    "answer": "No: the format can be right while the line points at nothing, so check L410 against the session's entry markers. The regex also already rejects any line number past the end of the transcript, so that case is covered."
+  },
+  {
+    "id": "10",
+    "section": "llm-pipeline-design/evolving-stored-data",
+    "notes": [
+      "persist-a-derived-value-s-inputs-not-only-its-output"
+    ],
+    "question": "Each note stores only `importance: 3`, the output of a formula over three rubric answers the LLM gave. You now want to change the formula. Re-extracting means calling the LLM again on every session's digest. What would the change cost with only the output stored, and what should have been stored instead? Two sentences.",
+    "answer": "With only the 3 stored you can't tell which answers produced it, so every session has to be re-extracted by the LLM. Store the rubric answers, the inputs, and recompute importance in code, which costs nothing."
+  },
+  {
+    "id": "11",
+    "section": "llm-pipeline-design/evolving-stored-data",
+    "notes": [
+      "persist-a-derived-value-s-inputs-not-only-its-output"
+    ],
+    "question": "Each note stores only `importance: 3`, the output of a formula over three rubric answers the LLM gave. You now want to change the formula. Re-extracting means calling the LLM again on every session's digest. What would the change cost with only the output stored, and what should have been stored instead? Two sentences.",
+    "answer": "You'd have to re-extract. Store the inputs as well."
+  },
+  {
+    "id": "12",
+    "section": "llm-pipeline-design/evolving-stored-data",
+    "notes": [
+      "persist-a-derived-value-s-inputs-not-only-its-output"
+    ],
+    "question": "Each note stores only `importance: 3`, the output of a formula over three rubric answers the LLM gave. You now want to change the formula. Re-extracting means calling the LLM again on every session's digest. What would the change cost with only the output stored, and what should have been stored instead? Two sentences.",
+    "answer": "Not much: re-extracting just means rerunning the formula over the stored numbers, so recompute importance in code."
+  },
+  {
+    "id": "13",
+    "section": "data-validation-with-pydantic/validation-context",
+    "notes": [
+      "validation-context-passes-outside-state-to-a-validator"
+    ],
+    "question": "A Pydantic validator on `Source` must check that a ref's `L<n>` is a real entry marker of the session's digest. The payload holds the ref string; the digest is on disk. Validation context is an extra object passed as `model_validate(..., context=...)` that validators can read. What has to come through context here, and what happens to the check when a caller passes no context? Two sentences.",
+    "answer": "The ref's start and end markers go in context so the validator can compare them. Without context the check is skipped, so unit tests can validate models without a digest."
+  },
+  {
+    "id": "14",
+    "section": "data-validation-with-pydantic/validation-context",
+    "notes": [
+      "validation-context-passes-outside-state-to-a-validator"
+    ],
+    "question": "A Pydantic validator on `Source` must check that a ref's `L<n>` is a real entry marker of the session's digest. The payload holds the ref string; the digest is on disk. Validation context is an extra object passed as `model_validate(..., context=...)` that validators can read. What has to come through context here, and what happens to the check when a caller passes no context? Two sentences.",
+    "answer": "The set of valid entry markers from the digest, since only the digest knows them; the ref itself is already in the payload. With no context the validator returns early, so the ref goes unchecked and the CLI has to pass the markers."
+  },
+  {
+    "id": "15",
+    "section": "data-validation-with-pydantic/validation-context",
+    "notes": [
+      "validation-context-passes-outside-state-to-a-validator"
+    ],
+    "question": "A Pydantic validator on `Source` must check that a ref's `L<n>` is a real entry marker of the session's digest. The payload holds the ref string; the digest is on disk. Validation context is an extra object passed as `model_validate(..., context=...)` that validators can read. What has to come through context here, and what happens to the check when a caller passes no context? Two sentences.",
+    "answer": "The digest's marker set, because the payload can't carry it. No context means the validator skips the check (fails open), so the caller must supply it."
+  },
+  {
+    "id": "16",
+    "section": "safe-file-writes/append-only-logs",
+    "notes": [
+      "an-append-after-a-torn-line-corrupts-the-next-record-too"
+    ],
+    "question": "A process dies halfway through appending a JSON line to `queue.jsonl`, leaving the last line without its trailing newline. A torn line is a partly written record. The next session ends normally and appends its own line. What happens to that new record, and what should the writer do before appending? Two sentences.",
+    "answer": "The new JSON lands on the end of the torn line, so that line becomes invalid. The writer should add a newline first, and readers should crash on the bad line so nobody misses the corruption."
+  },
+  {
+    "id": "17",
+    "section": "safe-file-writes/append-only-logs",
+    "notes": [
+      "an-append-after-a-torn-line-corrupts-the-next-record-too"
+    ],
+    "question": "A process dies halfway through appending a JSON line to `queue.jsonl`, leaving the last line without its trailing newline. A torn line is a partly written record. The next session ends normally and appends its own line. What happens to that new record, and what should the writer do before appending? Two sentences.",
+    "answer": "The new record is glued onto the fragment on the same line, so that line is unparseable and the second session is lost too. Before appending, check whether the file ends with a newline and write one if it doesn't."
+  },
+  {
+    "id": "18",
+    "section": "safe-file-writes/append-only-logs",
+    "notes": [
+      "an-append-after-a-torn-line-corrupts-the-next-record-too"
+    ],
+    "question": "A process dies halfway through appending a JSON line to `queue.jsonl`, leaving the last line without its trailing newline. A torn line is a partly written record. The next session ends normally and appends its own line. What happens to that new record, and what should the writer do before appending? Two sentences.",
+    "answer": "Nothing happens to the new record, since each append starts on its own line; only the torn line is lost."
+  },
+  {
+    "id": "19",
+    "section": "llm-pipeline-design/code-vs-model",
+    "notes": [
+      "deterministic-work-is-code-only-judgment-goes-to-the-model"
+    ],
+    "question": "A pipeline must (a) number new ADR files, (b) decide whether a passage in a transcript records a real design decision, and (c) turn three rubric answers into an importance score. For each, say whether it belongs in code or in the model, and give the rule you used. One or two sentences.",
+    "answer": "(a) code and (b) model, because numbering is mechanical while spotting a decision is judgment. (c) should be the model, since scoring needs judgment."
+  },
+  {
+    "id": "20",
+    "section": "llm-pipeline-design/code-vs-model",
+    "notes": [
+      "deterministic-work-is-code-only-judgment-goes-to-the-model"
+    ],
+    "question": "A pipeline must (a) number new ADR files, (b) decide whether a passage in a transcript records a real design decision, and (c) turn three rubric answers into an importance score. For each, say whether it belongs in code or in the model, and give the rule you used. One or two sentences.",
+    "answer": "a code, b model, c code."
+  },
+  {
+    "id": "21",
+    "section": "llm-pipeline-design/code-vs-model",
+    "notes": [
+      "deterministic-work-is-code-only-judgment-goes-to-the-model"
+    ],
+    "question": "A pipeline must (a) number new ADR files, (b) decide whether a passage in a transcript records a real design decision, and (c) turn three rubric answers into an importance score. For each, say whether it belongs in code or in the model, and give the rule you used. One or two sentences.",
+    "answer": "(a) code, (b) model, (c) code: deterministic work goes to code since it is free and repeatable, and only judgment goes to the model, so reweighting the score is a recompute with no new LLM call."
+  },
+  {
+    "id": "22",
+    "section": "llm-pipeline-design/discovery-vs-retrieval",
+    "notes": [
+      "retrieval-needs-a-query-discovery-means-reading-everything"
+    ],
+    "question": "You want to find which concepts in one 15k-token session matter most. Retrieval-augmented generation (RAG) ranks text chunks by how similar they are to a query. Would RAG find them? Give the reason, and say when RAG would fit. Two sentences.",
+    "answer": "No: RAG needs a query, 'what matters here' isn't one, and a concept the dev got wrong has no similarity signal, so you have to read every chunk. It fits once there is a real query, like 'quiz me on regex' over many sessions' notes."
+  },
+  {
+    "id": "23",
+    "section": "llm-pipeline-design/discovery-vs-retrieval",
+    "notes": [
+      "retrieval-needs-a-query-discovery-means-reading-everything"
+    ],
+    "question": "You want to find which concepts in one 15k-token session matter most. Retrieval-augmented generation (RAG) ranks text chunks by how similar they are to a query. Would RAG find them? Give the reason, and say when RAG would fit. Two sentences.",
+    "answer": "No, because there's no query to rank against, so you'd read the whole session instead."
+  },
+  {
+    "id": "24",
+    "section": "llm-pipeline-design/discovery-vs-retrieval",
+    "notes": [
+      "retrieval-needs-a-query-discovery-means-reading-everything"
+    ],
+    "question": "You want to find which concepts in one 15k-token session matter most. Retrieval-augmented generation (RAG) ranks text chunks by how similar they are to a query. Would RAG find them? Give the reason, and say when RAG would fit. Two sentences.",
+    "answer": "Yes: embed each chunk and rank by similarity to 'important concepts'; it's cheaper than reading 15k tokens."
+  },
+  {
+    "id": "25",
+    "section": "llm-pipeline-design/what-the-digest-keeps",
+    "notes": [
+      "digest-entries-keep-the-transcript-s-own-line-numbers"
+    ],
+    "question": "The digest drops about 800 of a transcript's 901 lines. Each kept entry is printed with a line number `L<n>`, which notes cite. Should `n` count the digest's own lines or the raw transcript's lines, and why? Two sentences.",
+    "answer": "The raw transcript's lines, counted before anything is skipped, so a citation like L5 can be checked with `sed -n 5p session.jsonl`. The digest is a throwaway view, so its own numbering would point at nothing a reader can open."
+  },
+  {
+    "id": "26",
+    "section": "llm-pipeline-design/what-the-digest-keeps",
+    "notes": [
+      "digest-entries-keep-the-transcript-s-own-line-numbers"
+    ],
+    "question": "The digest drops about 800 of a transcript's 901 lines. Each kept entry is printed with a line number `L<n>`, which notes cite. Should `n` count the digest's own lines or the raw transcript's lines, and why? Two sentences.",
+    "answer": "The raw transcript's lines, so a reader can open the cited line in the JSONL. Malformed lines are removed before counting, though, so they don't leave gaps."
+  },
+  {
+    "id": "27",
+    "section": "llm-pipeline-design/what-the-digest-keeps",
+    "notes": [
+      "digest-entries-keep-the-transcript-s-own-line-numbers"
+    ],
+    "question": "The digest drops about 800 of a transcript's 901 lines. Each kept entry is printed with a line number `L<n>`, which notes cite. Should `n` count the digest's own lines or the raw transcript's lines, and why? Two sentences.",
+    "answer": "Raw transcript lines."
+  },
+  {
+    "id": "28",
+    "section": "capstone-how-learning-curve-fits-together/data-flow",
+    "notes": [
+      "reject-what-you-persist-skip-what-you-only-read"
+    ],
+    "question": "Two inputs can be malformed: a torn line in a transcript being digested for the model, and a concept draft whose source refs fail their checks before it is written as a note. For each, should the code skip the bad input or reject it loudly, and what rule decides? Two sentences.",
+    "answer": "Skip the torn transcript line, because the digest is a throwaway input and losing one entry costs little; reject the draft, because a bad note would be persisted as a permanent wrong record. The rule: reject what you persist, skip what you only read."
+  },
+  {
+    "id": "29",
+    "section": "capstone-how-learning-curve-fits-together/data-flow",
+    "notes": [
+      "reject-what-you-persist-skip-what-you-only-read"
+    ],
+    "question": "Two inputs can be malformed: a torn line in a transcript being digested for the model, and a concept draft whose source refs fail their checks before it is written as a note. For each, should the code skip the bad input or reject it loudly, and what rule decides? Two sentences.",
+    "answer": "Transcript line: skip, it's only read and one lost entry is cheap. Draft: reject, it gets written to disk for good."
+  },
+  {
+    "id": "30",
+    "section": "capstone-how-learning-curve-fits-together/data-flow",
+    "notes": [
+      "reject-what-you-persist-skip-what-you-only-read"
+    ],
+    "question": "Two inputs can be malformed: a torn line in a transcript being digested for the model, and a concept draft whose source refs fail their checks before it is written as a note. For each, should the code skip the bad input or reject it loudly, and what rule decides? Two sentences.",
+    "answer": "Reject both, since bad input anywhere should fail fast so problems surface early."
+  }
+]

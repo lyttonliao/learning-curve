@@ -140,9 +140,9 @@ Model grades are checked by blind graders in `evals/`. Numbers per run in `evals
 - **Prompt:** a `SessionStart` hook prints one line, e.g. "5 new notes on *Database transactions*: quiz ready, run /learning-curve". `SessionEnd` cannot show output. `/clear` ends a session; `/compact` does not.
 - **Format:** open-ended: key concepts, tradeoffs, project decisions, "what breaks if we switched to Y", "what would trigger replacing this".
 - **Principle:** if the dev can't answer, they shouldn't continue; tech debt grows where understanding is missing.
-- **Selection:** the reader's checked sections in `.course/selection.json` (ADR 0104); code follows each section's `Notes:` links, drops passed notes and `usage` 0 notes, and orders the rest by importance.
-- **Grading:** against the notes and ADRs plus a rubric, shown after answering, by a subagent (`Agent` tool) that sees only the note, the question and the answer. A headless `claude -p` call was the first plan; it fires the installed plugin's `SessionEnd` hook on every run and adds a subprocess to test.
-- **Records:** one append-only JSONL log per reader, `.course/quiz.jsonl`, gitignored like `selection.json`: one line per graded answer (note slug, question, answer, grade, reason, date, commit). A concept's state is derived from the log on read, never stored. Answers stay on one machine; committing them would put one reader's wrong answers in a shared repo.
+- **Selection:** the reader's checked sections in `.course/selection.json` (ADR 0104); code follows each section's `Notes:` links, drops passed notes and `usage` 0 notes, and groups the rest by section: notes by importance, sections by their top note; a note is eligible only in the first section that links it. The skill asks one question per section (3 per run), built from the section, all its notes and their cited code; it may combine notes but must test at least one eligible one.
+- **Grading:** against the notes and ADRs plus a rubric, shown after answering, by the plugin subagent `agents/grader.md` with no tools and no CLAUDE.md, which sees only the material the question was built from, the question and the answer (ADR 0108). A right conclusion without the material's reason fails. A headless `claude -p` call was the first plan; it fires the installed plugin's `SessionEnd` hook on every run and adds a subprocess to test.
+- **Records:** one append-only JSONL log per reader, `.course/quiz.jsonl`, gitignored like `selection.json`: one line per graded answer (the note slugs it tests, question, answer, grade, reason, date, commit). A concept's state is derived from the log on read, never stored (ADR 0107). Answers stay on one machine; committing them would put one reader's wrong answers in a shared repo.
 
 | Difficulty | Behavior |
 |---|---|
@@ -173,7 +173,7 @@ No backend. The user's own Claude session is the model.
 | `learning_curve/` + `schemas/` | Pydantic validation of model output and the writers, run through `uv run --project ${CLAUDE_PLUGIN_ROOT}` |
 | `SessionEnd` hook | Copies the transcript and queues the session; no LLM call |
 | `PreToolUse` hook (planned) | Strict-mode gate |
-| Headless grader (planned) | `claude -p` with a fixed rubric |
+| Grader subagent | `agents/grader.md`: no tools, returns reason and verdict (ADR 0108) |
 | State | `.course/` (config, staged payloads, transcripts; gitignored), `docs/decisions/`, `docs/concepts/`, `docs/course/` |
 | Retrieval | None: the model reads whole digests (ADR 0031). Add search only when notes outgrow one request. |
 
@@ -229,7 +229,7 @@ Shipped: `Decision` and `Concept` models, `validate`, `adr` and `notes` CLIs, th
 
 v1 is Phase 2, then Phase 5. Phases 3 and 4 follow v1. Phase numbers stay as they are.
 
-**Phase 2 steps:** (1) `Answer` model and `quiz` CLI: `quiz record` validates and appends, `quiz status` derives each note's state. (2) Question pick in code from `selection.json` (§5 Selection). (3) `/quiz` skill, `learn` mode, subagent grader. (4) Eval: about 30 hand-graded answers, pass bar set before the run, one run and one fix pass. Deferred past v1: quiz readiness (question 12; the reader runs `/quiz`), the `SessionStart` prompt, quiz config (question 10).
+**Phase 2 steps:** (1) `Answer` model and `quiz` CLI: `quiz record` validates and appends, `quiz status` derives each note's state. (2) Question pick in code from `selection.json` (§5 Selection). (3) `/quiz` skill, `learn` mode, subagent grader. (4) Eval: about 30 hand-graded answers, pass bar set before the run, one run and one fix pass. Done: kappa 0.90 after one fix, no false pass (`evals/quiz-runs/README.txt`); the shipped agent still needs one run with the plugin loaded. Deferred past v1: quiz readiness (question 12; the reader runs `/quiz`), the `SessionStart` prompt, quiz config (question 10).
 
 **Also after v1:** 1b incremental mode and `revisited` links; two `code-lessons` gaps (a harvest update copies the rubric, so `usage` goes stale: regrade it; when several areas rewrite one note, the main agent picks one wording); about 11 decision candidates from Phase 1 commits, recorded only if they shape code and are hard to reverse.
 

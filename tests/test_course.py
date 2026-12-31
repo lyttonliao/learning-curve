@@ -29,7 +29,7 @@ def test_init_creates_dirs_and_gitignore_and_is_rerunnable(tmp_path: Path) -> No
     assert (tmp_path / ".course" / "staged").is_dir()
     assert (
         tmp_path / ".course" / ".gitignore"
-    ).read_text() == "transcripts/\nstaged/\nconfig.json\nselection.json\n"
+    ).read_text() == "transcripts/\nstaged/\nconfig.json\nselection.json\nquiz.jsonl\n"
 
 
 def test_session_end_copies_transcript_and_queues(tmp_path: Path) -> None:

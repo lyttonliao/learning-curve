@@ -40,4 +40,4 @@ After each change, run `course list` again and show the updated counts. Repeat u
 
 ## 4. Finish
 
-Summarize: per chapter, how many sections are checked. Nothing reads the selection yet, so stop there.
+Summarize: per chapter, how many sections are checked. `/quiz` asks about the checked sections only.

@@ -210,3 +210,20 @@ class Concept(Strict):
             if source.kind == "transcript" and session not in self.session_ids:
                 raise ValueError(f"ref {source.ref!r} is not from a session in session_ids")
         return self
+
+
+class Answer(Strict):
+    """One graded quiz answer as the `/quiz` skill stages it; `quiz record` adds date and commit."""
+
+    notes: Annotated[list[Slug], Field(min_length=1)]  # pass means every listed note is shown
+    question: NonEmpty
+    answer: NonEmpty
+    reason: NonEmpty  # before the verdict, so the grader reasons first
+    verdict: Literal["pass", "partial", "fail"]
+
+
+class AnswerRecord(Answer):
+    """One line of `.course/quiz.jsonl`: an answer plus when and at which commit it was graded."""
+
+    date: dt.date
+    commit: Annotated[str, Field(pattern=r"^[0-9a-f]{40}$")]
