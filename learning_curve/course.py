@@ -11,6 +11,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from learning_curve.errors import fail
+from learning_curve.text import yaml_str
 
 _COURSE_DIR = ".course"
 _SESSION_ID = re.compile(r"[\w-]+")
@@ -129,6 +130,40 @@ def pick(root: Path, ids: Sequence[str], checked: bool) -> None:
     (course / "selection.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
+_SITE_HEAD = ["site_name: learning-curve", "docs_dir: docs", "site_dir: site"]
+
+
+def _title(page: Path) -> str:
+    """Return the page's first `# ` heading.
+
+    Raises:
+        ValueError: the page has no `# ` heading.
+    """
+    for line in page.read_text(encoding="utf-8").splitlines():
+        if line.startswith("# "):
+            return line[2:].strip()
+    raise ValueError(f"{page} has no `# ` title")
+
+
+def site_config(root: Path) -> str:
+    """Return mkdocs.yml text: a nav in reading order holding only the checked sections.
+
+    A chapter with no checked section is left out. Titles are quoted, so a `:` stays text.
+
+    Raises:
+        FileNotFoundError, ValueError: as `outline`, or a chapter.md has no title.
+    """
+    lines = [*_SITE_HEAD, "nav:"]
+    for chapter, rows in itertools.groupby(outline(root), lambda r: r[0]):
+        picked = [section for _, section, checked in rows if checked]
+        if not picked:
+            continue
+        title = _title(root / "docs" / "course" / chapter / "chapter.md")
+        lines.append(f"  - {yaml_str(title)}:")
+        lines += [f"    - course/{chapter}/{page}.md" for page in ["chapter", *picked]]
+    return "\n".join(lines) + "\n"
+
+
 def _queue_path(course: Path) -> Path:
     return course / "staged" / "queue.jsonl"
 
@@ -240,7 +275,8 @@ def session_end(payload: dict[str, str]) -> None:
 
 
 def main(argv: Sequence[str]) -> int:
-    """Run one subcommand: `init`, `session-end`, `queue`, `done`, `list`, `check` or `uncheck`.
+    """Run one subcommand: `init`, `session-end`, `queue`, `done`, `list`, `check`,
+    `uncheck` or `site`.
 
     `session-end` always returns 0, so a broken hook cannot disturb session exit. Other
     failures return 1 with JSON errors.
@@ -255,6 +291,7 @@ def main(argv: Sequence[str]) -> int:
     sub.add_parser("list", help="sections by chapter; [ ] = left out or below your level")
     sub.add_parser("check", help="include these sections").add_argument("ids", nargs="+")
     sub.add_parser("uncheck", help="leave these sections out").add_argument("ids", nargs="+")
+    sub.add_parser("site", help="write mkdocs.yml: checked sections in reading order")
     args = parser.parse_args(argv)
 
     if args.command == "session-end":
@@ -290,6 +327,8 @@ def run(args: argparse.Namespace) -> None:
                 print(f"  [{'x' if checked else ' '}] {chapter}/{section}")
     elif args.command in ("check", "uncheck"):
         pick(args.root, args.ids, checked=args.command == "check")
+    elif args.command == "site":
+        (args.root / "mkdocs.yml").write_text(site_config(args.root), encoding="utf-8")
     else:
         done(args.root, args.ids)
 

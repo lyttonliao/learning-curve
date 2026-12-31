@@ -5,3 +5,4 @@ __pycache__/
 # personal study notes, not shared
 study/
 site/
+mkdocs.yml
