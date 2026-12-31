@@ -168,12 +168,13 @@ def _title(page: Path) -> str:
 def site_config(root: Path) -> str:
     """Return mkdocs.yml text: a nav in reading order holding only the checked sections.
 
-    A chapter with no checked section is left out. Titles are quoted, so a `:` stays text.
+    The home page comes first and the ADRs last, in number order. A chapter with no
+    checked section is left out. Titles are quoted, so a `:` stays text.
 
     Raises:
         FileNotFoundError, ValueError: as `outline`, or a chapter.md has no title.
     """
-    lines = [_SITE_HEAD]
+    lines = [_SITE_HEAD, "  - index.md"]
     for chapter, rows in itertools.groupby(outline(root), lambda r: r[0]):
         picked = [section for _, section, checked in rows if checked]
         if not picked:
@@ -181,6 +182,10 @@ def site_config(root: Path) -> str:
         title = _title(root / "docs" / "course" / chapter / "chapter.md")
         lines.append(f"  - {yaml_str(title)}:")
         lines += [f"    - course/{chapter}/{page}.md" for page in ["chapter", *picked]]
+    decisions = sorted((root / "docs" / "decisions").glob("[0-9][0-9][0-9][0-9]-*.md"))
+    if decisions:
+        lines.append("  - Decisions:")
+        lines += [f"    - decisions/{page.name}" for page in decisions]
     return "\n".join(lines) + "\n"
 
 
