@@ -34,6 +34,7 @@ Phase 1 (code lessons) in progress. Working: session capture, decision and note 
 | `/code-lessons` | Builds course chapters from the committed code (`.lc-course/docs/course/`) |
 | `/drift` | Re-checks notes whose cited code changed: keeps, rewrites or flags each lesson |
 | `/select` | Picks which notes your course covers |
+| `/site` | Builds your course as a local website and serves it on 127.0.0.1; nothing to install |
 | `decision` | Records one decision as an ADR; starts when you ask to log a decision |
 
 ## How it fits together

@@ -302,9 +302,7 @@ def test_site_config_keeps_checked_sections_in_order_and_drops_empty_chapters(
     course = tmp_path / ".lc-course" / "docs" / "course"
     (course / "b" / "chapter.md").write_text("# B: the model\n", encoding="utf-8")
     nav = site_config(tmp_path).split("nav:\n")[1]
-    assert nav == (
-        '  - index.md\n  - "B: the model":\n    - course/b/chapter.md\n    - course/b/two.md\n'
-    )
+    assert nav == ('  - "B: the model":\n    - course/b/chapter.md\n    - course/b/two.md\n')
 
 
 def test_site_config_links_the_decision_table_last_and_only_when_adrs_exist(
@@ -316,7 +314,35 @@ def test_site_config_links_the_decision_table_last_and_only_when_adrs_exist(
     decisions = tmp_path / ".lc-course" / "docs" / "decisions"
     decisions.mkdir(parents=True)
     (decisions / "0001-a.md").write_text("# 0001. A\n", encoding="utf-8")
-    assert site_config(tmp_path).endswith("  - index.md\n  - decisions/index.md\n")
+    assert site_config(tmp_path).endswith("nav:\n  - decisions/index.md\n")
+
+
+def test_site_writes_everything_inside_lc_course_and_names_the_site_after_the_folder(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "my-app"
+    init(root, "mid")
+    make_course(root, ["a/one beginner"])
+    assert main(["--root", str(root), "site"]) == 0
+    assert 'site_name: "my-app"\n' in (root / ".lc-course" / "mkdocs.yml").read_text()
+    assert (root / ".lc-course" / "docs" / "stylesheets" / "theme.css").is_file()
+    assert sorted(p.name for p in root.iterdir()) == [".lc-course"]
+    assert not (root / ".lc-course" / "docs" / "index.html").exists()  # empty nav
+    decisions = root / ".lc-course" / "docs" / "decisions"
+    decisions.mkdir()
+    (decisions / "0001-a.md").write_text("# 0001. A\n", encoding="utf-8")
+    assert main(["--root", str(root), "site"]) == 0
+    redirect = (root / ".lc-course" / "docs" / "index.html").read_text()
+    assert 'url=decisions/"' in redirect
+
+
+def test_site_root_redirects_to_the_first_page_in_the_nav(tmp_path: Path) -> None:
+    init(tmp_path, "mid")
+    make_course(tmp_path, ["b/two"])
+    (tmp_path / ".lc-course" / "docs" / "course" / "b" / "chapter.md").write_text("# B\n")
+    assert main(["--root", str(tmp_path), "site"]) == 0
+    redirect = (tmp_path / ".lc-course" / "docs" / "index.html").read_text()
+    assert 'url=course/b/chapter/"' in redirect
 
 
 def test_decision_index_is_one_row_per_adr_in_number_order(tmp_path: Path) -> None:

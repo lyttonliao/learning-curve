@@ -4,5 +4,3 @@ __pycache__/
 *.egg-info/
 # personal study notes, not shared
 study/
-site/
-mkdocs.yml
