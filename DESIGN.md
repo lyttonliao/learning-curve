@@ -140,16 +140,10 @@ Model grades are checked by blind graders in `evals/`. Numbers per run in `evals
 - **When:** once enough material builds up. A category is quiz-ready when it holds N notes not yet quizzed at or above an importance threshold (open question 12), counted in code.
 - **Prompt:** a `SessionStart` hook prints one line, e.g. "5 new notes on *Database transactions*: quiz ready, run /learning-curve". `SessionEnd` cannot show output. `/clear` ends a session; `/compact` does not.
 - **Format:** open-ended: key concepts, tradeoffs, project decisions, "what breaks if we switched to Y", "what would trigger replacing this".
-- **Principle:** if the dev can't answer, they shouldn't continue; tech debt grows where understanding is missing.
+- **Principle:** quizzes teach; they never block work. A failed answer points at what to reread, nothing more.
 - **Selection:** the reader's checked sections in `.lc-course/selection.json` (ADR 0104); code follows each section's `Notes:` links, drops passed notes and `usage` 0 notes, and groups the rest by section: notes by importance, sections by their top note; a note is eligible only in the first section that links it. The skill asks one question per section (3 per run), built from the section, all its notes and their cited code; it may combine notes but must test at least one eligible one.
 - **Grading:** against the notes and ADRs plus a rubric, shown after answering, by the plugin subagent `agents/grader.md` with no tools and no CLAUDE.md, which sees only the material the question was built from, the question and the answer (ADR 0109). A right conclusion without the material's reason fails. A headless `claude -p` call was the first plan; it fires the installed plugin's `SessionEnd` hook on every run and adds a subprocess to test.
 - **Records:** one append-only JSONL log per reader, `.lc-course/quiz.jsonl`, gitignored like `selection.json`: one line per graded answer (the note slugs it tests, question, answer, grade, reason, date, commit). A concept's state is derived from the log on read, never stored (ADR 0107). Answers stay on one machine; committing them would put one reader's wrong answers in a shared repo.
-
-| Difficulty | Behavior |
-|---|---|
-| `learn` | Quiz offered, no consequence |
-| `standard` | Quiz required. Fail → gap report; may continue. |
-| `strict` | Must pass (e.g. ≥80%). Fail = hard stop, enforced by a `PreToolUse` hook on `Edit\|Write` reading `.lc-course/state.json`. |
 
 Frequency: every chapter (default), every N chapters, or on demand.
 
@@ -160,9 +154,6 @@ Frequency: every chapter (default), every N chapters, or on demand.
 3. **Targeted remediation:** a section for failed concepts only.
 4. **Retest** failed concepts only, with fresh questions from a new angle.
 5. **Spaced review** at 1 / 3 / 7 / 21 days; shorter after a failure.
-6. **Escape hatch** (even in strict): after N failures or an override, continue but log `knowledge-debt: <concepts>`, which resurfaces in the next quiz.
-
-The gate is a commitment device for a solo dev, not anti-cheat.
 
 ## 7. Stack
 
@@ -173,14 +164,15 @@ No backend. The user's own Claude session is the model.
 | `skills/*/SKILL.md` | Prompts: extraction, code lessons, selection, decisions; later question generation and grading |
 | `learning_curve/` + `schemas/` | Pydantic validation of model output and the writers, run through `uv run --project ${CLAUDE_PLUGIN_ROOT}` |
 | `SessionEnd` hook | Copies the transcript and queues the session; no LLM call |
-| `PreToolUse` hook (planned) | Strict-mode gate |
 | Grader subagent | `agents/grader.md`: no tools, returns reason and verdict (ADR 0109) |
 | State | `.lc-course/`, gitignored whole: config, staged payloads, transcripts, quiz log, and `docs/` with `decisions/`, `concepts/`, `course/` (ADR 0109) |
 | Retrieval | None: the model reads whole digests (ADR 0031). Add search only when notes outgrow one request. |
 
-Dev-only: eval harness for grader agreement (Cohen's kappa on ~30 hand-graded answers; below ~0.6 the strict gate is not trustworthy), run in GitHub Actions on prompt changes.
+Dev-only: eval harness for grader agreement (Cohen's kappa on ~30 hand-graded answers; below ~0.6 grades are not trustworthy), run in GitHub Actions on prompt changes.
 
 ## 8. Dropped for now
+
+Quiz as a gate (dropped 2027-01-01): `standard` and `strict` difficulty, a `PreToolUse` hook that stops edits until a quiz passes, and its escape hatch. Quizzes teach; they never block work.
 
 Hosted tier: embeddings / vector DB, fine-tuning, XGBoost recall model, MCP server, Prometheus metrics. Local retrieval could ship inside a skill.
 
@@ -190,7 +182,7 @@ Hosted tier: embeddings / vector DB, fine-tuning, XGBoost recall model, MCP serv
 |---|---|
 | Hallucinated decisions or lessons | Every claim cites a source, checked in code |
 | Token cost on the user's plan | Prompt efficiency is a feature |
-| Grading too lenient or strict | Grader-agreement eval (kappa ≥ ~0.6 before trusting strict) |
+| Grading too lenient or strict | Grader-agreement eval (kappa ≥ ~0.6 before trusting grades) |
 | Decisions made outside transcripts | `/decision` |
 | Transcripts expire before capture (`cleanupPeriodDays`, default 30) | `course init` and the `SessionEnd` hook from project start |
 
@@ -228,7 +220,7 @@ Shipped: `Decision` and `Concept` models, `validate`, `adr` and `notes` CLIs, th
 
 ### Later phases
 
-v1 is Phase 2, then Phase 5. Phases 3 and 4 follow v1. Phase numbers stay as they are.
+v1 is Phase 2, then Phase 5. Phase 3 (enforcement) is dropped (§8). Phase 4 and the local server below wait until real use shows a problem they solve. Phase numbers stay as they are.
 
 **Phase 2 steps:** (1) `Answer` model and `quiz` CLI: `quiz record` validates and appends, `quiz status` derives each note's state. (2) Question pick in code from `selection.json` (§5 Selection). (3) `/quiz` skill, `learn` mode, subagent grader. (4) Eval: about 30 hand-graded answers, pass bar set before the run, one run and one fix pass. Done: kappa 0.90 after one fix, no false pass (`evals/quiz-runs/README.txt`); the shipped agent still needs one run with the plugin loaded. Deferred past v1: quiz readiness (question 12; the reader runs `/quiz`), the `SessionStart` prompt, quiz config (question 10).
 
@@ -240,13 +232,12 @@ v1 is Phase 2, then Phase 5. Phases 3 and 4 follow v1. Phase numbers stay as the
 |---|---|---|
 | 2 — Quizzes (`learn`), v1 | Question generation, subagent grader, per-concept rubric | Grader agreement on ~30 hand-graded answers |
 | 5 — HTML site, v1 | Static site from the Markdown course | — |
-| 3 — Enforcement, after v1 | `standard` + `strict`, `PreToolUse` gate, gap report, retest, escape hatch | Strict ships only if kappa ≥ ~0.6 |
-| 4 — Spaced review, after v1 | Scheduler, frequency config | — |
+| 4 — Spaced review, when needed | Scheduler, frequency config | — |
 
 ## 11. Open questions
 
-1. **Pass threshold for `standard`.** Does it use one to trigger the gap report?
-2. **Escape-hatch N.** How many failures before it opens? Configurable?
+1. **Pass threshold for `standard`.** Dropped with the gate (§8).
+2. **Escape-hatch N.** Dropped with the gate (§8).
 3. **Retest intervals after failure.** Exact schedule?
 4. **ADR status transitions.** Who moves `provisional` → `accepted`, and sets `upgrade_trigger` for inferred ADRs?
 5. **Quiz records.** Resolved: `.lc-course/quiz.jsonl`, state derived on read (§5 Records).
