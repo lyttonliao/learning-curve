@@ -1,4 +1,4 @@
-"""`quiz` CLI: append graded answers to `.course/quiz.jsonl` and derive each note's state."""
+"""`quiz` CLI: append graded answers to `.lc-course/quiz.jsonl` and derive each note's state."""
 
 import argparse
 import datetime as dt
@@ -15,6 +15,7 @@ from learning_curve.concept import read_front
 from learning_curve.course import append_jsonl, outline
 from learning_curve.errors import fail
 from learning_curve.models import Answer, AnswerRecord
+from learning_curve.paths import COURSE_DIR
 
 
 def record(root: Path, answer: Answer) -> AnswerRecord:
@@ -22,13 +23,13 @@ def record(root: Path, answer: Answer) -> AnswerRecord:
 
     Raises:
         subprocess.CalledProcessError: `root` is not a git repo or has no commits.
-        OSError: `.course/` is missing (no `init`) or unwritable.
+        OSError: `.lc-course/` is missing (no `init`) or unwritable.
     """
     head = subprocess.run(
         ["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
     ).stdout.strip()
     entry = AnswerRecord(**answer.model_dump(), date=dt.date.today(), commit=head)
-    append_jsonl(root / ".course" / "quiz.jsonl", entry.model_dump(mode="json"))
+    append_jsonl(root / COURSE_DIR / "quiz.jsonl", entry.model_dump(mode="json"))
     return entry
 
 
@@ -37,7 +38,7 @@ def status(root: Path) -> dict[str, str]:
 
     Invalid lines are skipped, so one torn append cannot block every later call.
     """
-    log = root / ".course" / "quiz.jsonl"
+    log = root / COURSE_DIR / "quiz.jsonl"
     if not log.is_file():
         return {}
     latest: dict[str, str] = {}

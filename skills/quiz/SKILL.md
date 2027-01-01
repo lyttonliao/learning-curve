@@ -60,7 +60,7 @@ Pipe the record on stdin to `quiz record`, with `notes` listing every note the q
     {"notes": ["<slug>", "..."], "question": "<question>", "answer": "<answer>", "reason": "<reason>", "verdict": "<verdict>"}
     EOF
 
-The question and answer go in verbatim. If it fails with JSON errors, fix the payload and retry; never edit `.course/quiz.jsonl` yourself.
+The question and answer go in verbatim. If it fails with JSON errors, fix the payload and retry; never edit `.lc-course/quiz.jsonl` yourself.
 
 Then show the user the verdict and the grader's reason. On `partial` or `fail`, give the correct answer in two or three sentences and link the section. Then go to the next topic.
 

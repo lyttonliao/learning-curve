@@ -37,7 +37,7 @@ Judge only from the diff, the `HEAD` code, commit messages and the project's des
 
 ## 4. Stage updates
 
-For every unchanged or changed note, stage a concept with `updates: <slug>`. All of them go in one JSON list at `.course/staged/drift-<short sha of HEAD>.json`.
+For every unchanged or changed note, stage a concept with `updates: <slug>`. All of them go in one JSON list at `.lc-course/staged/drift-<short sha of HEAD>.json`.
 
 - Copy `title`, `kind`, `category`, `part`, `rubric` and `tags` from the note's front matter, and `explanation` and `why_it_came_up` from its sections.
 - **Sources:** list every code location the lesson still needs, at `HEAD`, as `{"kind": "code", "ref": "<sha>:<path>:L<n>-<m>"}` from the `code files` header and markers. Set `"replace_code": true`, so they replace all of the note's old code refs: a location you leave out is lost, and a renamed file leaves no ref to its old path. Transcript, commit and doc sources stay without being listed.

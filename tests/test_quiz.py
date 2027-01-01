@@ -24,7 +24,7 @@ def test_record_appends_stamped_line(tmp_path: Path) -> None:
     payload.write_text(json.dumps(ANSWER))
     for _ in range(2):
         assert main(["--root", str(tmp_path), "record", str(payload)]) == 0
-    lines = (tmp_path / ".course" / "quiz.jsonl").read_text().splitlines()
+    lines = (tmp_path / ".lc-course" / "quiz.jsonl").read_text().splitlines()
     assert len(lines) == 2
     assert json.loads(lines[0]) == {**ANSWER, "date": json.loads(lines[0])["date"], "commit": sha}
 
@@ -46,7 +46,7 @@ def test_status_latest_verdict_wins_and_skips_torn_lines(
     for verdict in ("fail", "pass"):
         payload.write_text(json.dumps({**ANSWER, "verdict": verdict}))
         main(["--root", str(tmp_path), "record", str(payload)])
-    with (tmp_path / ".course" / "quiz.jsonl").open("a") as f:
+    with (tmp_path / ".lc-course" / "quiz.jsonl").open("a") as f:
         f.write('{"notes": ["torn}')  # a crash mid-append
     capsys.readouterr()
     assert main(["--root", str(tmp_path), "status"]) == 0
@@ -103,7 +103,7 @@ def test_queue_keeps_unpassed_used_notes_of_checked_sections_by_importance(
         {**ANSWER, "notes": [n], "verdict": v, "date": "2026-12-30", "commit": "0" * 40}
         for n, v in [("passed", "pass"), ("half", "partial")]
     ]
-    (tmp_path / ".course" / "quiz.jsonl").write_text("".join(json.dumps(e) + "\n" for e in log))
+    (tmp_path / ".lc-course" / "quiz.jsonl").write_text("".join(json.dumps(e) + "\n" for e in log))
     assert queue(tmp_path) == [("a/two", ["top", "tie-2", "half"]), ("a/one", ["tie-1", "low"])]
 
 
@@ -118,7 +118,7 @@ def test_next_prints_queue_and_fails_on_bad_config(
     write_note(tmp_path, "x", 1, 1)
     assert main(["--root", str(tmp_path), "next"]) == 0
     assert capsys.readouterr().out == "a/one: x\n"
-    (tmp_path / ".course" / "config.json").write_text("{}")  # no level
+    (tmp_path / ".lc-course" / "config.json").write_text("{}")  # no level
     assert main(["--root", str(tmp_path), "next"]) == 1
     assert json.loads(capsys.readouterr().out)["errors"][0]["type"] == "value_error"
 

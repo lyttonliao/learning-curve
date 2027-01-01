@@ -34,7 +34,7 @@ Launch one subagent per area with the `Agent` tool, in parallel. A subagent sees
 1. Runs `code --rev <sha> files <path>...` for its area's files, grouping calls under 100,000 chars. `--rev` goes before the subcommand. It never reads `docs/course/`: openings are outputs of this run, not evidence. It reads a `docs/concepts/` note only after matching a candidate to it (step 5).
 2. Runs `code --rev <sha> history <path>...` for the area, then every page the `page N of M` header names (`--page N`). Where a message hints at a reason, it may read that commit's diff with `git show <sha> -- <path>`.
 3. Finds the concepts the code relies on: the techniques it repeats, the libraries and platform features it uses, the reasons its history states. Also concepts no line shows but the code depends on, such as a framework's internals or why one technology over its alternatives; weigh whether an engineer on this repo needs them.
-4. Writes candidate concept notes, following the rules in step 4, as one JSON list to `.course/staged/harvest-<sha>-<area>.json`, then runs `notes --check <file>` without `--session` and fixes the payload until it passes. A note it cannot pass without inventing something is dropped.
+4. Writes candidate concept notes, following the rules in step 4, as one JSON list to `.lc-course/staged/harvest-<sha>-<area>.json`, then runs `notes --check <file>` without `--session` and fixes the payload until it passes. A note it cannot pass without inventing something is dropped.
 5. Matches each candidate against the existing notes list: a candidate that teaches the same concept as an existing note gets `updates: <slug>`, keeping its `category` and `part`. A concept an existing note already covers is still a candidate, never skipped: the outline is built from candidates, so a skipped concept is a lost topic. Such an update copies the existing note's `explanation`, `why_it_came_up`, `rubric`, `category`, `part` and `tags` word for word and replaces only its old code refs into the files it re-cites at `<sha>` (leave `replace_code` unset, so refs into other areas' files stay); an update replaces the note's text, so rewording an unchanged lesson is churn the user must review. Change the text only where the cited code contradicts it, and say which sentence and why in the reply.
 6. Stages every candidate. Returns only: the staged file's path, whether `notes --check` passed, each update whose text it changed (slug, sentence, why), and any decision a commit states with its alternatives, as a candidate for `/decision`. The notes themselves are read from the staged file in step 5. Subagents never write notes, ADRs or openings.
 
@@ -56,7 +56,7 @@ Follow the concept note rules, rubric and examples in `${CLAUDE_PLUGIN_ROOT}/ski
 
 1. Read every staged file. Merge candidates from different areas that teach the same concept into one note, joining their sources; keep the clearest explanation. Where two areas mapped one concept to different existing notes, pick the one that teaches it and point `updates` there.
 2. Drop what step 8's footnote rule (3.3) covers, then rank the rest by the rubric. A concept is worth teaching if it is vital to this codebase, whatever its size. Regrade `centrality` across the whole pool and the existing notes of each category: a subagent sees one area, so it cannot apply the rubric's cap on 3s.
-3. Write the merged list to `.course/staged/code-<sha>-concepts.json` and run `notes --check <file>`. On errors, fix the payload from the cited code and rerun. For an `already exists` conflict, set that note's `updates` to the existing slug and rerun.
+3. Write the merged list to `.lc-course/staged/code-<sha>-concepts.json` and run `notes --check <file>`. On errors, fix the payload from the cited code and rerun. For an `already exists` conflict, set that note's `updates` to the existing slug and rerun.
 4. Do not show notes to the user (ADR 0104): they pick topics at the end with `/select`, never notes. Show the note count per category, and list the subagents' candidate decisions for `/decision`.
 
 ## 6. Outline
@@ -102,7 +102,7 @@ Teach before quizzing: a chapter opens with the why, each section with the conce
 
 ## 9. Write notes
 
-1. Rerun `notes --check .course/staged/code-<sha>-concepts.json`.
+1. Rerun `notes --check .lc-course/staged/code-<sha>-concepts.json`.
 2. Run `notes <file>` once. It writes all notes or none. If the write fails, show the error and stop.
 3. Add the notes each section leads into (`docs/concepts/<slug>.md`) at the end of its In this repo part, above its footnotes, and rerun `code refs` on the changed openings.
 

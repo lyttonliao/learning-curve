@@ -24,8 +24,8 @@ Phase 1 (code lessons) in progress. Working: session capture, decision and note 
    ```
 
    `claude --plugin-dir <clone>` also loads it, but only for that one run: a session started or resumed without the flag is not captured.
-2. In your project, opt in once: `uv run --project <clone> python -m learning_curve.course init --level <beginner|mid|senior>`. Without `.course/`, the hook does nothing.
-3. Work as usual. Each session end copies the transcript into `.course/transcripts/` (gitignored) and queues it. No model call.
+2. In your project, opt in once: `uv run --project <clone> python -m learning_curve.course init --level <beginner|mid|senior>`. Without `.lc-course/`, the hook does nothing.
+3. Work as usual. Each session end copies the transcript into `.lc-course/transcripts/` (gitignored) and queues it. No model call.
 4. Run the skills when you choose:
 
 | Skill | Does |
@@ -38,7 +38,7 @@ Phase 1 (code lessons) in progress. Working: session capture, decision and note 
 
 ## How it fits together
 
-The model never writes to `docs/` directly. A skill stages JSON in `.course/staged/`; a CLI validates it with Pydantic, checks every citation against its source (a transcript line in the session's digest, or a file and line range at a commit), then writes every file or none.
+The model never writes to `docs/` directly. A skill stages JSON in `.lc-course/staged/`; a CLI validates it with Pydantic, checks every citation against its source (a transcript line in the session's digest, or a file and line range at a commit), then writes every file or none.
 
 | Module | Role |
 |---|---|

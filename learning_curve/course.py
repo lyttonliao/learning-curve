@@ -1,4 +1,4 @@
-"""`.course/` state: transcript copies and the queue of sessions awaiting extraction."""
+"""`.lc-course/` state: transcript copies and the queue of sessions awaiting extraction."""
 
 import argparse
 import datetime as dt
@@ -11,9 +11,9 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from learning_curve.errors import fail
+from learning_curve.paths import COURSE_DIR
 from learning_curve.text import yaml_str
 
-_COURSE_DIR = ".course"
 _SESSION_ID = re.compile(r"[\w-]+")
 LEVELS = ("beginner", "mid", "senior")  # position is the rubric level grade
 
@@ -24,7 +24,7 @@ def init(root: Path, level: str | None = None) -> None:
 
     Safe to re-run; `level` (one of LEVELS) is written only when given.
     """
-    course = root / _COURSE_DIR
+    course = root / COURSE_DIR
     (course / "transcripts").mkdir(parents=True, exist_ok=True)
     (course / "staged").mkdir(exist_ok=True)
     (course / ".gitignore").write_text(
@@ -86,10 +86,10 @@ def outline(root: Path) -> list[tuple[str, str, bool]]:
     An explicit pick in `selection.json` beats the level default.
 
     Raises:
-        FileNotFoundError: no `.course/config.json`; `init --level` writes it.
+        FileNotFoundError: no `.lc-course/config.json`; `init --level` writes it.
         ValueError: config.json is malformed or its level is not 0-2.
     """
-    config = root / _COURSE_DIR / "config.json"
+    config = root / COURSE_DIR / "config.json"
     hint = f"run `course init --level {'|'.join(LEVELS)}`"
     if not config.is_file():
         raise FileNotFoundError(f"{config} missing; {hint}")
@@ -100,7 +100,7 @@ def outline(root: Path) -> list[tuple[str, str, bool]]:
     # type check: True and 1.0 compare equal to 1, so `in range` alone accepts them
     if type(user) is not int or user not in range(len(LEVELS)):
         raise ValueError(f"{config} has no valid level; {hint}")
-    picks = _picks(root / _COURSE_DIR)
+    picks = _picks(root / COURSE_DIR)
     rows = []
     for section_id, grade in sections(root):
         chapter, _, section = section_id.partition("/")
@@ -121,7 +121,7 @@ def pick(root: Path, ids: Sequence[str], checked: bool) -> None:
     unknown = set(ids) - {section_id for section_id, _ in sections(root)}
     if unknown:
         raise ValueError(f"no section named {', '.join(sorted(unknown))}")
-    course = root / _COURSE_DIR
+    course = root / COURSE_DIR
     picks = _picks(course)
     add, drop = ("checked", "unchecked") if checked else ("unchecked", "checked")
     picks[add] |= set(ids)
@@ -244,7 +244,7 @@ def transcript_path(root: Path, session_id: str) -> Path:
     """
     if not _SESSION_ID.fullmatch(session_id):  # it becomes a filename: block "../x"
         raise ValueError(f"bad session_id: {session_id!r}")
-    return root / _COURSE_DIR / "transcripts" / f"{session_id}.jsonl"
+    return root / COURSE_DIR / "transcripts" / f"{session_id}.jsonl"
 
 
 def _read_queue(queue: Path) -> list[dict[str, str]]:
@@ -298,14 +298,14 @@ def pending(root: Path) -> list[str]:
     Raises:
         OSError, ValueError: a queued session's start time cannot be read (see `_started_at`).
     """
-    ids = [e["session_id"] for e in _read_queue(_queue_path(root / _COURSE_DIR))]
+    ids = [e["session_id"] for e in _read_queue(_queue_path(root / COURSE_DIR))]
     # dedupe in queue order: two hooks racing past session_end's queued check append an id twice
     return sorted(dict.fromkeys(ids), key=lambda sid: _started_at(root, sid))
 
 
 def done(root: Path, ids: Sequence[str]) -> None:
     """Remove `ids` from the queue. Unknown ids are ignored."""
-    queue = _queue_path(root / _COURSE_DIR)
+    queue = _queue_path(root / COURSE_DIR)
     if not queue.is_file():
         return
     keep = [e for e in _read_queue(queue) if e["session_id"] not in ids]
@@ -330,7 +330,7 @@ def session_end(payload: dict[str, str]) -> None:
     Raises:
         ValueError: `session_id` is not safe to use as a filename.
     """
-    course = Path(payload["cwd"]) / _COURSE_DIR
+    course = Path(payload["cwd"]) / COURSE_DIR
     if not course.is_dir():
         return
     session_id = payload["session_id"]
@@ -349,7 +349,7 @@ def main(argv: Sequence[str]) -> int:
     `session-end` always returns 0, so a broken hook cannot disturb session exit. Other
     failures return 1 with JSON errors.
     """
-    parser = argparse.ArgumentParser(description="Manage the .course/ session queue.")
+    parser = argparse.ArgumentParser(description="Manage the .lc-course/ session queue.")
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="project root")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("init").add_argument("--level", choices=LEVELS)

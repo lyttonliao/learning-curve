@@ -13,7 +13,7 @@ from tests.test_models import CONCEPT_GOOD
 
 def seed_transcript(root: Path) -> None:
     """Seed a 48-line transcript for `abc-123`: every line 1-48 is an entry marker."""
-    transcripts = root / ".course" / "transcripts"
+    transcripts = root / ".lc-course" / "transcripts"
     transcripts.mkdir(parents=True)
     entries = [{"type": "user", "message": {"content": f"m{n}"}} for n in range(1, 49)]
     (transcripts / "abc-123.jsonl").write_text("\n".join(map(json.dumps, entries)) + "\n")

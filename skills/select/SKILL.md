@@ -34,7 +34,7 @@ Show one line per chapter: its header and how many of its sections are checked, 
 - A whole chapter: run `course check` or `course uncheck` with every id listed under that header, in one call.
 - Single sections: run it with those ids.
 - Take ids only from the latest `course list` output; never type one from memory. An unknown id fails the whole call and saves nothing: list again and retry.
-- Never edit `.course/selection.json` yourself. The CLI keeps an id in only one of its two lists.
+- Never edit `.lc-course/selection.json` yourself. The CLI keeps an id in only one of its two lists.
 
 After each change, run `course list` again and show the updated counts. Repeat until the user says they are done.
 

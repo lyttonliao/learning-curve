@@ -29,24 +29,24 @@ def make_session(
 
 
 def queue_lines(root: Path) -> list[dict[str, str]]:
-    text = (root / ".course" / "staged" / "queue.jsonl").read_text(encoding="utf-8")
+    text = (root / ".lc-course" / "staged" / "queue.jsonl").read_text(encoding="utf-8")
     return [json.loads(line) for line in text.splitlines()]
 
 
 def test_init_creates_dirs_and_gitignore_and_is_rerunnable(tmp_path: Path) -> None:
     init(tmp_path)
     init(tmp_path)
-    assert (tmp_path / ".course" / "transcripts").is_dir()
-    assert (tmp_path / ".course" / "staged").is_dir()
+    assert (tmp_path / ".lc-course" / "transcripts").is_dir()
+    assert (tmp_path / ".lc-course" / "staged").is_dir()
     assert (
-        tmp_path / ".course" / ".gitignore"
+        tmp_path / ".lc-course" / ".gitignore"
     ).read_text() == "transcripts/\nstaged/\nconfig.json\nselection.json\nquiz.jsonl\n"
 
 
 def test_session_end_copies_transcript_and_queues(tmp_path: Path) -> None:
     init(tmp_path)
     session_end(make_session(tmp_path, "s1", "line\n"))
-    copy = tmp_path / ".course" / "transcripts" / "s1.jsonl"
+    copy = tmp_path / ".lc-course" / "transcripts" / "s1.jsonl"
     assert copy.read_text() == "line\n"
     [entry] = queue_lines(tmp_path)
     assert entry["session_id"] == "s1"
@@ -57,14 +57,14 @@ def test_resumed_session_recopies_but_keeps_one_queue_entry(tmp_path: Path) -> N
     init(tmp_path)
     session_end(make_session(tmp_path, "s1", "short\n"))
     session_end(make_session(tmp_path, "s1", "short\nlonger\n"))
-    copy = tmp_path / ".course" / "transcripts" / "s1.jsonl"
+    copy = tmp_path / ".lc-course" / "transcripts" / "s1.jsonl"
     assert copy.read_text() == "short\nlonger\n"
     assert len(queue_lines(tmp_path)) == 1
 
 
 def test_opted_out_project_is_untouched(tmp_path: Path) -> None:
     session_end(make_session(tmp_path))
-    assert not (tmp_path / ".course").exists()
+    assert not (tmp_path / ".lc-course").exists()
 
 
 @pytest.mark.parametrize("session_id", ["../evil", "a/b", "", "a b"])
@@ -73,7 +73,7 @@ def test_bad_session_id_is_rejected_before_any_write(tmp_path: Path, session_id:
     payload = make_session(tmp_path, session_id)
     with pytest.raises(ValueError, match="bad session_id"):
         session_end(payload)
-    assert list((tmp_path / ".course" / "transcripts").iterdir()) == []
+    assert list((tmp_path / ".lc-course" / "transcripts").iterdir()) == []
 
 
 def test_pending_lists_in_order_and_is_empty_without_a_queue(tmp_path: Path) -> None:
@@ -107,7 +107,7 @@ def test_pending_fails_on_an_unreadable_start_time(tmp_path: Path, text: str, ma
 def test_pending_lists_a_session_queued_twice_once(tmp_path: Path) -> None:
     init(tmp_path)
     session_end(make_session(tmp_path, "s1"))
-    queue = tmp_path / ".course" / "staged" / "queue.jsonl"
+    queue = tmp_path / ".lc-course" / "staged" / "queue.jsonl"
     queue.write_text(queue.read_text() * 2, encoding="utf-8")  # two hooks raced past the check
     assert pending(tmp_path) == ["s1"]
 
@@ -115,7 +115,7 @@ def test_pending_lists_a_session_queued_twice_once(tmp_path: Path) -> None:
 def test_pending_fails_on_a_missing_transcript(tmp_path: Path) -> None:
     init(tmp_path)
     session_end(make_session(tmp_path, "s1"))
-    (tmp_path / ".course" / "transcripts" / "s1.jsonl").unlink()
+    (tmp_path / ".lc-course" / "transcripts" / "s1.jsonl").unlink()
     with pytest.raises(FileNotFoundError):
         pending(tmp_path)
 
@@ -136,13 +136,13 @@ def test_done_on_a_missing_queue_does_not_crash(tmp_path: Path) -> None:
 
 def test_done_without_init_does_not_crash(tmp_path: Path) -> None:
     done(tmp_path, ["a"])
-    assert not (tmp_path / ".course").exists()
+    assert not (tmp_path / ".lc-course").exists()
 
 
 def test_corrupt_queue_line_is_skipped(tmp_path: Path) -> None:
     init(tmp_path)
     session_end(make_session(tmp_path, "a"))
-    queue = tmp_path / ".course" / "staged" / "queue.jsonl"
+    queue = tmp_path / ".lc-course" / "staged" / "queue.jsonl"
     with queue.open("a", encoding="utf-8") as f:
         f.write('{"session_id": "b", "ended')  # half-written append
     session_end(make_session(tmp_path, "c"))
@@ -194,7 +194,7 @@ def test_main_init_queue_done_round_trip(
 def test_init_writes_level_only_when_given(tmp_path: Path) -> None:
     init(tmp_path, "senior")
     init(tmp_path)  # re-run without --level keeps it
-    config = json.loads((tmp_path / ".course" / "config.json").read_text(encoding="utf-8"))
+    config = json.loads((tmp_path / ".lc-course" / "config.json").read_text(encoding="utf-8"))
     assert config == {"level": 2}
 
 
@@ -225,7 +225,7 @@ def test_outline_applies_explicit_picks_over_level_default(tmp_path: Path) -> No
     init(tmp_path, "senior")
     make_course(tmp_path, ["a/basic beginner", "a/top senior"])
     picks = {"checked": ["a/basic"], "unchecked": ["a/top"]}
-    (tmp_path / ".course" / "selection.json").write_text(json.dumps(picks), encoding="utf-8")
+    (tmp_path / ".lc-course" / "selection.json").write_text(json.dumps(picks), encoding="utf-8")
     assert outline(tmp_path) == [("a", "basic", True), ("a", "top", False)]
 
 
@@ -252,7 +252,7 @@ def test_outline_without_config_hints_at_init(tmp_path: Path) -> None:
 )
 def test_outline_rejects_malformed_config(tmp_path: Path, text: str) -> None:
     init(tmp_path)
-    (tmp_path / ".course" / "config.json").write_text(text, encoding="utf-8")
+    (tmp_path / ".lc-course" / "config.json").write_text(text, encoding="utf-8")
     with pytest.raises(ValueError, match="init --level"):
         outline(tmp_path)
 
@@ -261,7 +261,7 @@ def test_outline_rejects_malformed_config(tmp_path: Path, text: str) -> None:
 def test_outline_rejects_malformed_selection(tmp_path: Path, text: str) -> None:
     init(tmp_path, "mid")
     make_course(tmp_path, ["a/one"])
-    (tmp_path / ".course" / "selection.json").write_text(text, encoding="utf-8")
+    (tmp_path / ".lc-course" / "selection.json").write_text(text, encoding="utf-8")
     with pytest.raises(ValueError, match="selection.json is malformed"):
         outline(tmp_path)
 
@@ -271,7 +271,7 @@ def test_pick_moves_an_id_between_lists(tmp_path: Path) -> None:
     make_course(tmp_path, ["a/one"])
     pick(tmp_path, ["a/one"], checked=True)
     pick(tmp_path, ["a/one"], checked=False)
-    data = json.loads((tmp_path / ".course" / "selection.json").read_text(encoding="utf-8"))
+    data = json.loads((tmp_path / ".lc-course" / "selection.json").read_text(encoding="utf-8"))
     assert data == {"checked": [], "unchecked": ["a/one"]}
 
 
@@ -280,7 +280,7 @@ def test_pick_rejects_unknown_id_and_saves_nothing(tmp_path: Path) -> None:
     make_course(tmp_path, ["a/one"])
     with pytest.raises(ValueError, match="no section named a/typo"):
         pick(tmp_path, ["a/one", "a/typo"], checked=False)
-    assert not (tmp_path / ".course" / "selection.json").exists()
+    assert not (tmp_path / ".lc-course" / "selection.json").exists()
 
 
 def test_main_reports_failures_as_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

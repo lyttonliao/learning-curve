@@ -223,7 +223,7 @@ class Answer(Strict):
 
 
 class AnswerRecord(Answer):
-    """One line of `.course/quiz.jsonl`: an answer plus when and at which commit it was graded."""
+    """One line of `.lc-course/quiz.jsonl`: an answer plus the date and commit it was graded."""
 
     date: dt.date
     commit: Annotated[str, Field(pattern=r"^[0-9a-f]{40}$")]
