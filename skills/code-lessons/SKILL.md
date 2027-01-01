@@ -19,6 +19,15 @@ Run every command from the project root as:
 
 Steps 6 to 8 (outline, research, openings) need the strongest model available. If this session runs on a Sonnet or Haiku model, say so before step 1 and ask the user to switch with `/model opus`, or to confirm they want to go on. A smaller model wrote sections of about 200 words, most with no example.
 
+## 0. Extend or rebuild
+
+If `.lc-course/docs/concepts/` holds no notes, skip to step 1. Otherwise ask with `AskUserQuestion`:
+
+- **Extend (Recommended):** keep the course. New concepts become notes; a concept an existing note covers keeps its text and gets fresh code refs (step 3.5).
+- **Rebuild:** write the course again from scratch, for example after a run on a weaker model. Extend never rewrites a lesson whose code is unchanged, so only a rebuild replaces weak text.
+
+On Rebuild, move `.lc-course/docs/concepts/` and `.lc-course/docs/course/` into `.lc-course/old/<YYYYMMDD-HHMM>/`, never delete them, and tell the user where they went. Leave `.lc-course/docs/decisions/`: ADRs come from `/decision` and `/learning-curve`, not from this skill.
+
 ## 1. Commit first
 
 The digest reads committed code only, so uncommitted edits are invisible and cannot be cited. Run `git status --porcelain`. Plugin output is never the user's to commit: everything the plugin writes belongs under `.lc-course/`, which ignores itself. If the list holds a path the plugin wrote elsewhere (a `.course/` from plugin 0.2.0 or earlier, a `.cache/` from Zensical), append it to `.git/info/exclude`, which ignores it in this clone without editing the project's `.gitignore`; tell the user which paths, and leave them out of the list. If anything else remains, tell the user which files are uncommitted and ask them to commit (or stash) and rerun. Stop.
