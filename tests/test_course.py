@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from learning_curve.course import (
+    decision_index,
     done,
     init,
     main,
@@ -306,12 +307,31 @@ def test_site_config_keeps_checked_sections_in_order_and_drops_empty_chapters(
     )
 
 
-def test_site_config_lists_decisions_in_number_order(tmp_path: Path) -> None:
+def test_site_config_links_the_decision_table_last_and_only_when_adrs_exist(
+    tmp_path: Path,
+) -> None:
     init(tmp_path, "mid")
     make_course(tmp_path, ["a/one beginner"])  # unchecked, so no chapter.md is read
+    assert "decisions/index.md" not in site_config(tmp_path)
     decisions = tmp_path / "docs" / "decisions"
     decisions.mkdir(parents=True)
-    for name in ["0010-b.md", "0002-a.md", "notes.md"]:
-        (decisions / name).write_text("# x\n", encoding="utf-8")
-    nav = site_config(tmp_path).split("  - Decisions:\n")[1]
-    assert nav == "    - decisions/0002-a.md\n    - decisions/0010-b.md\n"
+    (decisions / "0001-a.md").write_text("# 0001. A\n", encoding="utf-8")
+    assert site_config(tmp_path).endswith("  - index.md\n  - decisions/index.md\n")
+
+
+def test_decision_index_is_one_row_per_adr_in_number_order(tmp_path: Path) -> None:
+    decisions = tmp_path / "docs" / "decisions"
+    decisions.mkdir(parents=True)
+    (decisions / "0010-b.md").write_text(
+        '---\ndate: 2026-12-02\nstatus: "superseded-by-0011"\n---\n\n# 0010. Pick a | b\n',
+        encoding="utf-8",
+    )
+    (decisions / "0002-a.md").write_text(
+        '---\ndate: 2026-12-01\nstatus: "accepted"\n---\n\n# 0002. Use A\n', encoding="utf-8"
+    )
+    (decisions / "notes.md").write_text("# not an ADR\n", encoding="utf-8")
+    rows = decision_index(tmp_path).splitlines()[-2:]
+    assert rows == [
+        "| 0002 | [Use A](0002-a.md) | accepted | 2026-12-01 |",
+        "| 0010 | [Pick a \\| b](0010-b.md) | superseded by 0011 | 2026-12-02 |",
+    ]

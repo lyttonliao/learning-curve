@@ -1,0 +1,237 @@
+/* Slate neutrals with a sky accent. Both schemes set every variable the theme reads. */
+[data-md-color-scheme="default"] {
+  --md-default-bg-color: #ffffff;
+  --md-default-fg-color: #0f172a;
+  --md-default-fg-color--light: #475569;
+  --md-default-fg-color--lighter: #94a3b8;
+  --md-default-fg-color--lightest: #e2e8f0;
+  --md-primary-fg-color: #0f172a;
+  --md-accent-fg-color: #0284c7;
+  --md-accent-fg-color--transparent: rgb(14 165 233 / 10%);
+  --md-typeset-a-color: #0284c7;
+  --md-typeset-color: #334155;
+  --lc-border: rgb(15 23 42 / 8%);
+}
+
+[data-md-color-scheme="slate"] {
+  --md-default-bg-color: #020617;
+  --md-default-fg-color: #f8fafc;
+  --md-default-fg-color--light: #94a3b8;
+  --md-default-fg-color--lighter: #64748b;
+  --md-default-fg-color--lightest: #1e293b;
+  --md-primary-fg-color: #f8fafc;
+  --md-accent-fg-color: #38bdf8;
+  --md-accent-fg-color--transparent: rgb(56 189 248 / 10%);
+  --md-typeset-a-color: #38bdf8;
+  --md-typeset-color: #cbd5e1;
+  --lc-border: rgb(255 255 255 / 10%);
+}
+
+/* Translucent header with a hairline under it; content blurs behind on scroll. */
+.md-header {
+  background-color: color-mix(in srgb, var(--md-default-bg-color) 75%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--lc-border);
+  box-shadow: none;
+}
+
+/* Nav: small, tight gray links. */
+.md-nav__link {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.62rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.md-nav__link:hover {
+  color: var(--md-default-fg-color);
+}
+
+.md-nav--primary .md-nav__link--active {
+  color: var(--md-accent-fg-color);
+  font-weight: 600;
+  background: none;
+  box-shadow: inset 2px 0 0 var(--md-accent-fg-color);
+}
+
+/* Chapter titles read as section labels. */
+.md-nav--primary > .md-nav__list > .md-nav__item--nested > .md-nav__link {
+  color: var(--md-default-fg-color);
+  font-weight: 600;
+}
+
+/* Headings: heavier, tighter tracking. */
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  color: var(--md-default-fg-color);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.md-typeset h1 {
+  font-size: 1.9em;
+}
+
+.md-typeset {
+  line-height: 1.75;
+}
+
+/* Code blocks stay dark in both schemes, with rounded corners. */
+.md-typeset pre > code {
+  --md-code-bg-color: #0f172a;
+  --md-code-fg-color: #e2e8f0;
+  border-radius: 0.75rem;
+  padding: 1em 1.25em;
+}
+
+.md-typeset pre {
+  border-radius: 0.75rem;
+  box-shadow: inset 0 0 0 1px var(--lc-border);
+}
+
+/* Inline code: plain monospace in the heading color, no pill. */
+.md-typeset :not(pre) > code {
+  background: none;
+  padding: 0;
+  color: var(--md-default-fg-color);
+  font-weight: 600;
+}
+
+/* Tables: centered in the page, a step smaller than body text, no outer box, hairline rows. */
+.md-typeset__scrollwrap {
+  text-align: center;
+}
+
+.md-typeset .md-typeset__table table:not([class]) {
+  border: none;
+  box-shadow: none;
+  font-size: 0.875em;
+  text-align: left;
+}
+
+.md-typeset table:not([class]) th {
+  color: var(--md-default-fg-color);
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+}
+
+.md-typeset table:not([class]) td {
+  border-top: 1px solid var(--lc-border);
+}
+
+/* Full-width bars: the nav hugs the left edge, header groups sit at the edges. */
+.md-grid {
+  max-width: none;
+}
+
+.md-header__source:not(:has(*)) {
+  display: none; /* no repo_url, but it still reserves width */
+}
+
+.md-sidebar--primary .md-nav__link {
+  padding-left: 0.6rem;
+}
+
+/* The theme sizes the sidebar a frame after load; until then this cap lets nav-state.js
+   restore its scroll position before the first paint. The theme's height is always smaller. */
+.md-sidebar--primary .md-sidebar__scrollwrap {
+  max-height: calc(100vh - 2.4rem);
+}
+
+/* Page and table of contents stay together, centered in the space right of the nav. */
+.md-content {
+  flex: 0 1 46rem;
+  margin-left: auto;
+}
+
+.md-sidebar--secondary {
+  margin-right: auto;
+}
+
+/* TOC: the left rule is a reading-progress bar (toc-progress.js sets --lc-progress). */
+.md-nav--secondary > .md-nav__list {
+  position: relative;
+  border-left: 2px solid var(--md-default-fg-color--lightest);
+}
+
+.md-nav--secondary > .md-nav__list::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -2px;
+  height: 100%; /* the theme sets height: 0 on nested lists' ::before */
+  width: 2px;
+  background: var(--md-accent-fg-color);
+  transform: scaleY(var(--lc-progress, 0));
+  transform-origin: top;
+}
+
+.md-nav--secondary .md-nav__link--active,
+.md-nav--secondary .md-nav__link[href]:focus {
+  color: var(--md-default-fg-color--light);
+}
+
+.md-nav--secondary .md-nav__link[href]:hover {
+  color: var(--md-default-fg-color);
+  -webkit-text-stroke: 0.3px currentColor; /* bolder without widening, so no line rewraps */
+}
+
+/* Inline code in the TOC matches inline code in the page: no pill. */
+.md-nav code {
+  background: none;
+  padding: 0;
+}
+
+/* No side-nav animation until nav-state.js has restored the previous page's state. */
+.md-sidebar--primary:not(.lc-ready) .md-nav,
+.md-sidebar--primary:not(.lc-ready) .md-nav__link,
+.md-sidebar--primary:not(.lc-ready) .md-nav__icon::after {
+  transition: none !important;
+}
+
+/* About 100 characters per line of body text. */
+.md-content {
+  flex-basis: 38rem;
+}
+
+/* Current side-nav page: accent text and the left bar only, no rounded background. */
+.md-nav--primary .md-nav__link--active,
+.md-nav--primary .md-nav__item--active > .md-nav__link {
+  background: none;
+}
+
+/* Tag chips on concept pages lead nowhere: the search filter is hidden. */
+.md-tags {
+  display: none;
+}
+
+/* Previous/next links at the top and bottom of the text column (page-links.js). */
+.md-footer {
+  background: none;
+  color: var(--md-default-fg-color);
+}
+
+.md-footer__inner[hidden] {
+  display: none;
+}
+
+.md-typeset .lc-page-links {
+  margin: 0 0 1.5rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--lc-border);
+}
+
+.md-typeset .lc-page-links:last-child {
+  margin: 2.5rem 0 0;
+  border-top: 1px solid var(--lc-border);
+  border-bottom: none;
+}
+
+.md-typeset .lc-page-links a {
+  color: var(--md-default-fg-color);
+  text-decoration: none;
+}
+
+.md-typeset .lc-page-links a:hover {
+  color: var(--md-accent-fg-color);
+}

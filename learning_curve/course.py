@@ -132,9 +132,16 @@ def pick(root: Path, ids: Sequence[str], checked: bool) -> None:
 
 _SITE_HEAD = """\
 site_name: learning-curve
+site_author: Lytton Liao
+copyright: "© 2026 Lytton Liao · a course generated from the sessions that built learning-curve"
 docs_dir: docs
 site_dir: site
 theme:
+    font: false
+    features:
+        - navigation.footer
+        - navigation.top
+        - search.highlight
     palette:
         - media: "(prefers-color-scheme: light)"
           scheme: default
@@ -146,10 +153,20 @@ theme:
           toggle:
             icon: lucide/moon
             name: Switch to light mode
+extra:
+    generator: false
+    social:
+        - icon: fontawesome/brands/github
+          link: https://github.com/lyttonliao/learning-curve
+          name: learning-curve on GitHub
 extra_css:
-    - stylesheets/font-size.css
+    - stylesheets/theme.css
 extra_javascript:
-    - javascripts/font-size.js
+    - javascripts/toc-progress.js
+    - javascripts/external-links.js
+    - javascripts/nav-state.js
+    - javascripts/search-filters.js
+    - javascripts/page-links.js
 nav:"""
 
 
@@ -168,7 +185,7 @@ def _title(page: Path) -> str:
 def site_config(root: Path) -> str:
     """Return mkdocs.yml text: a nav in reading order holding only the checked sections.
 
-    The home page comes first and the ADRs last, in number order. A chapter with no
+    The home page comes first and the ADR table last. A chapter with no
     checked section is left out. Titles are quoted, so a `:` stays text.
 
     Raises:
@@ -182,11 +199,37 @@ def site_config(root: Path) -> str:
         title = _title(root / "docs" / "course" / chapter / "chapter.md")
         lines.append(f"  - {yaml_str(title)}:")
         lines += [f"    - course/{chapter}/{page}.md" for page in ["chapter", *picked]]
-    decisions = sorted((root / "docs" / "decisions").glob("[0-9][0-9][0-9][0-9]-*.md"))
-    if decisions:
-        lines.append("  - Decisions:")
-        lines += [f"    - decisions/{page.name}" for page in decisions]
+    if _decision_pages(root):
+        lines.append("  - decisions/index.md")
     return "\n".join(lines) + "\n"
+
+
+def _decision_pages(root: Path) -> list[Path]:
+    return sorted((root / "docs" / "decisions").glob("[0-9][0-9][0-9][0-9]-*.md"))
+
+
+def decision_index(root: Path) -> str:
+    """Return docs/decisions/index.md text: one table row per ADR, in number order.
+
+    Raises:
+        ValueError: an ADR has no `# ` title.
+    """
+    rows = [
+        "# Decisions",
+        "",
+        "Every architecture decision record (ADR), in number order.",
+        "",
+        "| # | Decision | Status | Date |",
+        "|---|---|---|---|",
+    ]
+    for page in _decision_pages(root):
+        front = page.read_text(encoding="utf-8").split("\n---", 1)[0]
+        fields = dict(re.findall(r'^(date|status): "?([^"\n]*)"?$', front, re.MULTILINE))
+        number, _, title = _title(page).partition(". ")
+        status = fields.get("status", "").replace("-by-", " by ")
+        link = f"[{title.replace('|', chr(92) + '|')}]({page.name})"
+        rows.append(f"| {number} | {link} | {status} | {fields.get('date', '')} |")
+    return "\n".join(rows) + "\n"
 
 
 def _queue_path(course: Path) -> Path:
@@ -316,7 +359,7 @@ def main(argv: Sequence[str]) -> int:
     sub.add_parser("list", help="sections by chapter; [ ] = left out or below your level")
     sub.add_parser("check", help="include these sections").add_argument("ids", nargs="+")
     sub.add_parser("uncheck", help="leave these sections out").add_argument("ids", nargs="+")
-    sub.add_parser("site", help="write mkdocs.yml: checked sections in reading order")
+    sub.add_parser("site", help="write mkdocs.yml and the ADR table for the site")
     args = parser.parse_args(argv)
 
     if args.command == "session-end":
@@ -354,6 +397,9 @@ def run(args: argparse.Namespace) -> None:
         pick(args.root, args.ids, checked=args.command == "check")
     elif args.command == "site":
         (args.root / "mkdocs.yml").write_text(site_config(args.root), encoding="utf-8")
+        if _decision_pages(args.root):
+            index = args.root / "docs" / "decisions" / "index.md"
+            index.write_text(decision_index(args.root), encoding="utf-8")
     else:
         done(args.root, args.ids)
 

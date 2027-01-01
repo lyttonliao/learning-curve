@@ -6,3 +6,4 @@ __pycache__/
 study/
 site/
 mkdocs.yml
+docs/decisions/index.md
