@@ -53,8 +53,9 @@ Outline for this repo (2026-12-17):
 Teach before quizzing (ADR 0093). Openings are plain Markdown at `.lc-course/docs/course/<chapter>/chapter.md` and `.lc-course/docs/course/<chapter>/<section>.md`.
 
 - **Chapter opening** (the why): the topic, what it is made of, each part with its code and the ADRs that shaped it, and the sections in reading order.
-- **Section opening** (the how): the concept, then a map of the code that implements it, each function's job, and one traced flow, citing `<sha>:<path>:L<n>` refs where pointing at a line helps.
-- `code refs <file>...` validates every code ref in an opening with the same check notes use.
+- **Section opening** (the how): the concept and why to use it, then the repo's own code, shown in blocks titled `<sha>:<path>:L<n>` and explained, then steps to write a new one here and an exercise. A reader should be able to write the thing without opening the docs or the cited files.
+- A chapter covers the tasks a developer does with its technology, basics first; notes lean towards quirks, so they do not make the outline alone.
+- `code refs <file>...` validates every code ref in an opening with the same check notes use. It also fails a section whose In this repo part shows no code, a block that differs from its cited lines, and note links off the `Notes:` line `/quiz` reads.
 
 ### Parts
 
