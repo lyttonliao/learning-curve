@@ -21,7 +21,7 @@ Steps 6 to 8 (outline, research, openings) need the strongest model available. I
 
 ## 1. Commit first
 
-The digest reads committed code only, so uncommitted edits are invisible and cannot be cited. Run `git status --porcelain`. If it prints anything, tell the user which files are uncommitted and ask them to commit (or stash) and rerun. Stop.
+The digest reads committed code only, so uncommitted edits are invisible and cannot be cited. Run `git status --porcelain`. Plugin output is never the user's to commit: everything the plugin writes belongs under `.lc-course/`, which ignores itself. If the list holds a path the plugin wrote elsewhere (a `.course/` from plugin 0.2.0 or earlier, a `.cache/` from Zensical), append it to `.git/info/exclude`, which ignores it in this clone without editing the project's `.gitignore`; tell the user which paths, and leave them out of the list. If anything else remains, tell the user which files are uncommitted and ask them to commit (or stash) and rerun. Stop.
 
 ## 2. Areas
 
