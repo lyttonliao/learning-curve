@@ -1,3 +1,4 @@
+import io
 import json
 from pathlib import Path
 
@@ -27,6 +28,15 @@ def test_record_appends_stamped_line(tmp_path: Path) -> None:
     lines = (tmp_path / ".lc-course" / "quiz.jsonl").read_text().splitlines()
     assert len(lines) == 2
     assert json.loads(lines[0]) == {**ANSWER, "date": json.loads(lines[0])["date"], "commit": sha}
+
+
+def test_record_reads_stdin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    commit_file(tmp_path, "a.txt", "x\n")
+    init(tmp_path)
+    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(ANSWER)))
+    assert main(["--root", str(tmp_path), "record"]) == 0
+    line = (tmp_path / ".lc-course" / "quiz.jsonl").read_text()
+    assert json.loads(line)["notes"] == ANSWER["notes"]
 
 
 def test_record_outside_git_faills(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
