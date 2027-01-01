@@ -7,7 +7,7 @@ allowed-tools: Bash(uv run *)
 
 # Record a decision
 
-Write one decision the user states as an ADR in `docs/decisions/`. The user is the only source: never fill a gap with your own rationale.
+Write one decision the user states as an ADR in `.lc-course/docs/decisions/`. The user is the only source: never fill a gap with your own rationale.
 
 Run every command from the project root as:
 

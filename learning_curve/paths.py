@@ -3,3 +3,4 @@
 from pathlib import Path
 
 COURSE_DIR = Path(".lc-course")
+DOCS_DIR = COURSE_DIR / "docs"  # course, concepts and decisions: the site's docs_dir

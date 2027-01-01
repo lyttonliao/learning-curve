@@ -2,7 +2,7 @@
 
 A Claude Code plugin that turns your project into a course. It records the design decisions you make as Architecture Decision Records (ADRs), and what you learn along the way as concept notes. It then builds chapters that teach the domains your code relies on and show how your project implements them. The goal: developers who build fast with AI keep the understanding they need to keep building.
 
-Design: [`DESIGN.md`](DESIGN.md). Decisions: [`docs/decisions/`](docs/decisions/).
+Design: [`DESIGN.md`](DESIGN.md).
 
 ## Status
 
@@ -30,15 +30,15 @@ Phase 1 (code lessons) in progress. Working: session capture, decision and note 
 
 | Skill | Does |
 |---|---|
-| `/learning-curve` | Turns queued sessions into ADRs (`docs/decisions/`) and concept notes (`docs/concepts/`), reviewed by category |
-| `/code-lessons` | Builds course chapters from the committed code (`docs/course/`) |
+| `/learning-curve` | Turns queued sessions into ADRs (`.lc-course/docs/decisions/`) and concept notes (`.lc-course/docs/concepts/`), reviewed by category |
+| `/code-lessons` | Builds course chapters from the committed code (`.lc-course/docs/course/`) |
 | `/drift` | Re-checks notes whose cited code changed: keeps, rewrites or flags each lesson |
 | `/select` | Picks which notes your course covers |
 | `decision` | Records one decision as an ADR; starts when you ask to log a decision |
 
 ## How it fits together
 
-The model never writes to `docs/` directly. A skill stages JSON in `.lc-course/staged/`; a CLI validates it with Pydantic, checks every citation against its source (a transcript line in the session's digest, or a file and line range at a commit), then writes every file or none.
+The model never writes to `.lc-course/docs/` directly. A skill stages JSON in `.lc-course/staged/`; a CLI validates it with Pydantic, checks every citation against its source (a transcript line in the session's digest, or a file and line range at a commit), then writes every file or none.
 
 | Module | Role |
 |---|---|

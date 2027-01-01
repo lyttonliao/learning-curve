@@ -38,9 +38,7 @@ def test_init_creates_dirs_and_gitignore_and_is_rerunnable(tmp_path: Path) -> No
     init(tmp_path)
     assert (tmp_path / ".lc-course" / "transcripts").is_dir()
     assert (tmp_path / ".lc-course" / "staged").is_dir()
-    assert (
-        tmp_path / ".lc-course" / ".gitignore"
-    ).read_text() == "transcripts/\nstaged/\nconfig.json\nselection.json\nquiz.jsonl\n"
+    assert (tmp_path / ".lc-course" / ".gitignore").read_text() == "*\n"
 
 
 def test_session_end_copies_transcript_and_queues(tmp_path: Path) -> None:
@@ -200,7 +198,7 @@ def test_init_writes_level_only_when_given(tmp_path: Path) -> None:
 
 def make_course(root: Path, lines: list[str], files: list[str] | None = None) -> None:
     """Write `sections.txt` (a bare id is level mid) and a file per id in `files` (default: all)."""
-    course = root / "docs" / "course"
+    course = root / ".lc-course" / "docs" / "course"
     for section_id in files if files is not None else [line.split()[0] for line in lines]:
         (course / f"{section_id}.md").parent.mkdir(parents=True, exist_ok=True)
         (course / f"{section_id}.md").write_text("# s\n", encoding="utf-8")
@@ -211,7 +209,9 @@ def make_course(root: Path, lines: list[str], files: list[str] | None = None) ->
 def test_outline_follows_sections_txt_order(tmp_path: Path) -> None:
     init(tmp_path, "mid")
     make_course(tmp_path, ["b/two", "a/one"])  # file order, not name order
-    (tmp_path / "docs" / "course" / "b" / "chapter.md").write_text("# b\n", encoding="utf-8")
+    (tmp_path / ".lc-course" / "docs" / "course" / "b" / "chapter.md").write_text(
+        "# b\n", encoding="utf-8"
+    )
     assert outline(tmp_path) == [("b", "two", True), ("a", "one", True)]
 
 
@@ -299,7 +299,7 @@ def test_site_config_keeps_checked_sections_in_order_and_drops_empty_chapters(
 ) -> None:
     init(tmp_path, "mid")
     make_course(tmp_path, ["b/two", "b/low beginner", "a/one beginner"])
-    course = tmp_path / "docs" / "course"
+    course = tmp_path / ".lc-course" / "docs" / "course"
     (course / "b" / "chapter.md").write_text("# B: the model\n", encoding="utf-8")
     nav = site_config(tmp_path).split("nav:\n")[1]
     assert nav == (
@@ -313,14 +313,14 @@ def test_site_config_links_the_decision_table_last_and_only_when_adrs_exist(
     init(tmp_path, "mid")
     make_course(tmp_path, ["a/one beginner"])  # unchecked, so no chapter.md is read
     assert "decisions/index.md" not in site_config(tmp_path)
-    decisions = tmp_path / "docs" / "decisions"
+    decisions = tmp_path / ".lc-course" / "docs" / "decisions"
     decisions.mkdir(parents=True)
     (decisions / "0001-a.md").write_text("# 0001. A\n", encoding="utf-8")
     assert site_config(tmp_path).endswith("  - index.md\n  - decisions/index.md\n")
 
 
 def test_decision_index_is_one_row_per_adr_in_number_order(tmp_path: Path) -> None:
-    decisions = tmp_path / "docs" / "decisions"
+    decisions = tmp_path / ".lc-course" / "docs" / "decisions"
     decisions.mkdir(parents=True)
     (decisions / "0010-b.md").write_text(
         '---\ndate: 2026-12-02\nstatus: "superseded-by-0011"\n---\n\n# 0010. Pick a | b\n',

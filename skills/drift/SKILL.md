@@ -19,7 +19,7 @@ New refs cite `HEAD`, so uncommitted edits cannot be cited. Run `git status --po
 
 ## 2. Find stale notes
 
-1. List the notes that cite code: `grep -l '"kind": "code"' docs/concepts/*.md`.
+1. List the notes that cite code: `grep -l '"kind": "code"' .lc-course/docs/concepts/*.md`.
 2. Run `code drift <note>` on each, one at a time: every diff is the whole file's, and several notes often cite the same file. A note that prints nothing is current; skip it.
 3. On exit 1, show the errors and stop. A ref whose commit is gone (after a rebase) needs the user to re-cite it by hand.
 

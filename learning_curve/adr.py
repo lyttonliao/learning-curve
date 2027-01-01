@@ -1,4 +1,4 @@
-"""Write validated decisions as numbered ADR files in `docs/decisions/`."""
+"""Write validated decisions as numbered ADR files in `.lc-course/docs/decisions/`."""
 
 import argparse
 import re
@@ -9,6 +9,7 @@ from pathlib import Path
 from learning_curve.cli import PayloadError
 from learning_curve.errors import fail
 from learning_curve.models import Decision
+from learning_curve.paths import DOCS_DIR
 from learning_curve.text import slugify, yaml_str
 from learning_curve.validate import load_decision
 
@@ -74,12 +75,12 @@ def render(decision: Decision, number: int) -> str:
 
 
 def write_adr(decision: Decision, root: Path) -> Path:
-    """Write `decision` to `<root>/docs/decisions/NNNN-slug.md` and return the path.
+    """Write `decision` to `<root>/.lc-course/docs/decisions/NNNN-slug.md` and return the path.
 
     Raises:
         FileExistsError: the file exists; nothing is overwritten.
     """
-    directory = root / "docs" / "decisions"
+    directory = root / DOCS_DIR / "decisions"
     directory.mkdir(parents=True, exist_ok=True)
     number = next_number(directory)
     path = directory / f"{number:04d}-{slugify(decision.title)}.md"

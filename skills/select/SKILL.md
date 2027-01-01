@@ -23,7 +23,7 @@ Run `course list`. It prints one header per chapter, then that chapter's section
 
 - `[x]` is in the course, `[ ]` is left out. A section starts `[ ]` when it is below the user's level; it is still there to pick.
 - If it fails with `config.json missing` or `has no valid level`, ask the user their level (`beginner`, `mid` or `senior`), run `course init --level <level>`, then list again.
-- If it fails on `sections.txt`, show the error and stop: `docs/course/sections.txt` lists every section in reading order, and fixing it is a course edit, not a pick.
+- If it fails on `sections.txt`, show the error and stop: `.lc-course/docs/course/sections.txt` lists every section in reading order, and fixing it is a course edit, not a pick.
 
 ## 2. Show the chapters
 

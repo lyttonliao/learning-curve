@@ -66,7 +66,7 @@ def write_note(root: Path, slug: str, usage: int, gap_cost: int) -> None:
     rubric = {key: {"reason": "r", "grade": g} for key, g in grades.items()}
     front = {"session_ids": [], "sources": [], "category": "c", "part": "project", "rubric": rubric}
     lines = "".join(f"{key}: {json.dumps(value)}\n" for key, value in front.items())
-    path = root / "docs" / "concepts" / f"{slug}.md"
+    path = root / ".lc-course" / "docs" / "concepts" / f"{slug}.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(f"---\n{lines}---\n# {slug}\n", encoding="utf-8")
 
@@ -83,7 +83,7 @@ def test_queue_keeps_unpassed_used_notes_of_checked_sections_by_importance(
     }
     for section, slugs in links.items():
         notes = ", ".join(f"[{s}](../../concepts/{s}.md)" for s in slugs)
-        (tmp_path / "docs" / "course" / "a" / f"{section}.md").write_text(
+        (tmp_path / ".lc-course" / "docs" / "course" / "a" / f"{section}.md").write_text(
             f"# s\n\nNotes: {notes}\n"
         )
     # importance = (usage + 1) * gap_cost
@@ -112,7 +112,7 @@ def test_next_prints_queue_and_fails_on_bad_config(
 ) -> None:
     init(tmp_path, "mid")
     make_course(tmp_path, ["a/one"])
-    (tmp_path / "docs" / "course" / "a" / "one.md").write_text(
+    (tmp_path / ".lc-course" / "docs" / "course" / "a" / "one.md").write_text(
         "# s\n\nNotes: [x](../../concepts/x.md)\n"
     )
     write_note(tmp_path, "x", 1, 1)

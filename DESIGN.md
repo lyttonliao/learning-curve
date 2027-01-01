@@ -2,7 +2,7 @@
 
 A Claude Code plugin that turns a project into a course, so developers who build fast with AI still learn the concepts, tradeoffs and fundamentals their code depends on.
 
-This file states the current design. Why each choice was made lives in its ADR (`docs/decisions/`); how the design got here lives in git history.
+This file states the current design. Why each choice was made lives in its ADR (`.lc-course/docs/decisions/`, gitignored like the rest of the course: one reader's record, ADR 0109); how the design got here lives in git history.
 
 ## 1. Why
 
@@ -50,7 +50,7 @@ Outline for this repo (2026-12-17):
 
 ### Openings
 
-Teach before quizzing (ADR 0093). Openings are plain Markdown at `docs/course/<chapter>/chapter.md` and `docs/course/<chapter>/<section>.md`.
+Teach before quizzing (ADR 0093). Openings are plain Markdown at `.lc-course/docs/course/<chapter>/chapter.md` and `.lc-course/docs/course/<chapter>/<section>.md`.
 
 - **Chapter opening** (the why): the topic, what it is made of, each part with its code and the ADRs that shaped it, and the sections in reading order.
 - **Section opening** (the how): the concept, then a map of the code that implements it, each function's job, and one traced flow, citing `<sha>:<path>:L<n>` refs where pointing at a line helps.
@@ -91,11 +91,11 @@ Every record cites at least one source, checked in code before a write:
 
 ### Decisions (ADRs)
 
-`docs/decisions/NNNN-slug.md`. Fields: `title`, `date`, `status` (`provisional` | `accepted` | `superseded-by-NNNN`), `context`, `options_considered` (2+), `chosen`, `tradeoffs`, `upgrade_trigger` (provisional only), `source`. Decisions backfilled from history are `inferred`. `/decision` records one made outside a transcript, citing a PR or commit.
+`.lc-course/docs/decisions/NNNN-slug.md`. Fields: `title`, `date`, `status` (`provisional` | `accepted` | `superseded-by-NNNN`), `context`, `options_considered` (2+), `chosen`, `tradeoffs`, `upgrade_trigger` (provisional only), `source`. Decisions backfilled from history are `inferred`. `/decision` records one made outside a transcript, citing a PR or commit.
 
 ### Concept notes
 
-`docs/concepts/<slug>.md`: what was learned along the way.
+`.lc-course/docs/concepts/<slug>.md`: what was learned along the way.
 
 | Field | Meaning |
 |---|---|
@@ -128,7 +128,7 @@ Importance only picks which notes get quizzed when notes outnumber question slot
 - **Reasons name the scenario first**, so disagreement shows as different scenarios. Boundary notes are graded three times and take the median.
 - **Level** (ADR 0085): the engineer level expected to know the concept already (0 beginner, 1 mid, 2 senior; senior is the top). Notes and course sections are both graded; a section below the user's level starts unchecked in `course list`, never dropped. Sections are written once for every level, so changing level regenerates nothing.
 - **Depth follows usage:** explain at the shallowest depth that explains behaviour the project hits.
-- **Selection:** by section, in the order `docs/course/sections.txt` lists them, each line `<chapter>/<section> <level>` (ADR 0104).
+- **Selection:** by section, in the order `.lc-course/docs/course/sections.txt` lists them, each line `<chapter>/<section> <level>` (ADR 0104).
 
 ### Grader evals
 
@@ -141,7 +141,7 @@ Model grades are checked by blind graders in `evals/`. Numbers per run in `evals
 - **Format:** open-ended: key concepts, tradeoffs, project decisions, "what breaks if we switched to Y", "what would trigger replacing this".
 - **Principle:** if the dev can't answer, they shouldn't continue; tech debt grows where understanding is missing.
 - **Selection:** the reader's checked sections in `.lc-course/selection.json` (ADR 0104); code follows each section's `Notes:` links, drops passed notes and `usage` 0 notes, and groups the rest by section: notes by importance, sections by their top note; a note is eligible only in the first section that links it. The skill asks one question per section (3 per run), built from the section, all its notes and their cited code; it may combine notes but must test at least one eligible one.
-- **Grading:** against the notes and ADRs plus a rubric, shown after answering, by the plugin subagent `agents/grader.md` with no tools and no CLAUDE.md, which sees only the material the question was built from, the question and the answer (ADR 0108). A right conclusion without the material's reason fails. A headless `claude -p` call was the first plan; it fires the installed plugin's `SessionEnd` hook on every run and adds a subprocess to test.
+- **Grading:** against the notes and ADRs plus a rubric, shown after answering, by the plugin subagent `agents/grader.md` with no tools and no CLAUDE.md, which sees only the material the question was built from, the question and the answer (ADR 0109). A right conclusion without the material's reason fails. A headless `claude -p` call was the first plan; it fires the installed plugin's `SessionEnd` hook on every run and adds a subprocess to test.
 - **Records:** one append-only JSONL log per reader, `.lc-course/quiz.jsonl`, gitignored like `selection.json`: one line per graded answer (the note slugs it tests, question, answer, grade, reason, date, commit). A concept's state is derived from the log on read, never stored (ADR 0107). Answers stay on one machine; committing them would put one reader's wrong answers in a shared repo.
 
 | Difficulty | Behavior |
@@ -173,8 +173,8 @@ No backend. The user's own Claude session is the model.
 | `learning_curve/` + `schemas/` | Pydantic validation of model output and the writers, run through `uv run --project ${CLAUDE_PLUGIN_ROOT}` |
 | `SessionEnd` hook | Copies the transcript and queues the session; no LLM call |
 | `PreToolUse` hook (planned) | Strict-mode gate |
-| Grader subagent | `agents/grader.md`: no tools, returns reason and verdict (ADR 0108) |
-| State | `.lc-course/` (config, staged payloads, transcripts; gitignored), `docs/decisions/`, `docs/concepts/`, `docs/course/` |
+| Grader subagent | `agents/grader.md`: no tools, returns reason and verdict (ADR 0109) |
+| State | `.lc-course/`, gitignored whole: config, staged payloads, transcripts, quiz log, and `docs/` with `decisions/`, `concepts/`, `course/` (ADR 0109) |
 | Retrieval | None: the model reads whole digests (ADR 0031). Add search only when notes outgrow one request. |
 
 Dev-only: eval harness for grader agreement (Cohen's kappa on ~30 hand-graded answers; below ~0.6 the strict gate is not trustworthy), run in GitHub Actions on prompt changes.

@@ -27,8 +27,8 @@ Run `quiz next`. Each line is a checked section and its eligible notes, most imp
 
 For one line, read:
 
-- the section, `docs/course/<chapter>/<section>.md`: what the user was taught;
-- every note on its `Notes:` line, `docs/concepts/<slug>.md`, eligible or not: passed notes are background;
+- the section, `.lc-course/docs/course/<chapter>/<section>.md`: what the user was taught;
+- every note on its `Notes:` line, `.lc-course/docs/concepts/<slug>.md`, eligible or not: passed notes are background;
 - the code those notes cite: for a ref `<sha>:<path>:L<n>-<m>`, run `code --rev <sha> files <path>` and read those lines.
 
 ## 3. Write the question

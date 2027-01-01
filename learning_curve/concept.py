@@ -1,9 +1,10 @@
-"""Write validated concepts as Markdown notes in `docs/concepts/`."""
+"""Write validated concepts as Markdown notes in `.lc-course/docs/concepts/`."""
 
 import json
 from pathlib import Path
 
 from learning_curve.models import Concept, Rubric, Source
+from learning_curve.paths import DOCS_DIR
 from learning_curve.text import slugify, yaml_str
 
 
@@ -90,7 +91,7 @@ def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
         FileNotFoundError: `updates` names no note.
         ValueError: the update would change the note's category or part.
     """
-    directory = root / "docs" / "concepts"
+    directory = root / DOCS_DIR / "concepts"
     if concept.updates is None:
         path = directory / f"{slugify(concept.title)}.md"
         if path.exists():
@@ -126,7 +127,7 @@ def plan_concept(concept: Concept, root: Path) -> tuple[Path, str]:
 
 
 def write_concept(concept: Concept, root: Path) -> Path:
-    """Write `concept` to `<root>/docs/concepts/<slug>.md` and return the path.
+    """Write `concept` to `<root>/.lc-course/docs/concepts/<slug>.md` and return the path.
 
     A new concept never overwrites a note. A concept with `updates` rewrites the note, keeping its
     `session_ids`, its `sources` (old code refs only into files the update does not re-cite, none

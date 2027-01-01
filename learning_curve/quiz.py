@@ -15,7 +15,7 @@ from learning_curve.concept import read_front
 from learning_curve.course import append_jsonl, outline
 from learning_curve.errors import fail
 from learning_curve.models import Answer, AnswerRecord
-from learning_curve.paths import COURSE_DIR
+from learning_curve.paths import COURSE_DIR, DOCS_DIR
 
 
 def record(root: Path, answer: Answer) -> AnswerRecord:
@@ -65,7 +65,7 @@ def queue(root: Path) -> list[tuple[str, list[str]]]:
         FileNotFoundError: a `Notes:` link names a missing note, or `init` never ran.
         ValueError: a linked note's front matter is malformed.
     """
-    course = root / "docs" / "course"
+    course = root / DOCS_DIR / "course"
     links: dict[str, list[str]] = {}
     for chapter, section, checked in outline(root):
         if checked:
@@ -75,7 +75,7 @@ def queue(root: Path) -> list[tuple[str, list[str]]]:
                 s for line in notes_lines for s in _NOTE_LINK.findall(line)
             ]
     passed = {note for note, verdict in status(root).items() if verdict == "pass"}
-    notes = root / "docs" / "concepts"
+    notes = root / DOCS_DIR / "concepts"
     rubrics = {
         slug: read_front((notes / f"{slug}.md").read_text(encoding="utf-8"))[4]
         for slugs in links.values()

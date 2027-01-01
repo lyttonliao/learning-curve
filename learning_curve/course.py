@@ -11,7 +11,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from learning_curve.errors import fail
-from learning_curve.paths import COURSE_DIR
+from learning_curve.paths import COURSE_DIR, DOCS_DIR
 from learning_curve.text import yaml_str
 
 _SESSION_ID = re.compile(r"[\w-]+")
@@ -20,16 +20,15 @@ LEVELS = ("beginner", "mid", "senior")  # position is the rubric level grade
 
 def init(root: Path, level: str | None = None) -> None:
     """Opt `root` in to capture. Transcripts and staged payloads may hold secrets, and the
-    level in config.json and picks in selection.json are per reader: all gitignored.
+    level, picks, quiz log, notes, course and ADRs are one reader's: the whole folder is
+    gitignored, by a `.gitignore` inside it so the project's own is never edited.
 
     Safe to re-run; `level` (one of LEVELS) is written only when given.
     """
     course = root / COURSE_DIR
     (course / "transcripts").mkdir(parents=True, exist_ok=True)
     (course / "staged").mkdir(exist_ok=True)
-    (course / ".gitignore").write_text(
-        "transcripts/\nstaged/\nconfig.json\nselection.json\nquiz.jsonl\n", encoding="utf-8"
-    )
+    (course / ".gitignore").write_text("*\n", encoding="utf-8")
     if level is not None:
         config = {"level": LEVELS.index(level)}
         (course / "config.json").write_text(json.dumps(config) + "\n", encoding="utf-8")
@@ -62,7 +61,7 @@ def sections(root: Path) -> list[tuple[str, int]]:
         ValueError: a line is not an id and a level, an id is listed twice or has no file,
             or a section file is not listed.
     """
-    course = root / "docs" / "course"
+    course = root / DOCS_DIR / "course"
     lines = (course / "sections.txt").read_text(encoding="utf-8").splitlines()
     rows = {n: line.split() for n, line in enumerate(lines, 1) if line.strip()}
     ids = [row[0] for row in rows.values()]
@@ -196,7 +195,7 @@ def site_config(root: Path) -> str:
         picked = [section for _, section, checked in rows if checked]
         if not picked:
             continue
-        title = _title(root / "docs" / "course" / chapter / "chapter.md")
+        title = _title(root / DOCS_DIR / "course" / chapter / "chapter.md")
         lines.append(f"  - {yaml_str(title)}:")
         lines += [f"    - course/{chapter}/{page}.md" for page in ["chapter", *picked]]
     if _decision_pages(root):
@@ -205,11 +204,11 @@ def site_config(root: Path) -> str:
 
 
 def _decision_pages(root: Path) -> list[Path]:
-    return sorted((root / "docs" / "decisions").glob("[0-9][0-9][0-9][0-9]-*.md"))
+    return sorted((root / DOCS_DIR / "decisions").glob("[0-9][0-9][0-9][0-9]-*.md"))
 
 
 def decision_index(root: Path) -> str:
-    """Return docs/decisions/index.md text: one table row per ADR, in number order.
+    """Return .lc-course/docs/decisions/index.md text: one table row per ADR, in number order.
 
     Raises:
         ValueError: an ADR has no `# ` title.
@@ -398,7 +397,7 @@ def run(args: argparse.Namespace) -> None:
     elif args.command == "site":
         (args.root / "mkdocs.yml").write_text(site_config(args.root), encoding="utf-8")
         if _decision_pages(args.root):
-            index = args.root / "docs" / "decisions" / "index.md"
+            index = args.root / DOCS_DIR / "decisions" / "index.md"
             index.write_text(decision_index(args.root), encoding="utf-8")
     else:
         done(args.root, args.ids)
