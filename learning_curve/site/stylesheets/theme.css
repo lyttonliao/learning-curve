@@ -248,7 +248,7 @@
 
 .md-typeset .lc-page-links .md-footer__title {
   margin: 0;
-  padding: 0 0.4rem;
+  padding: 0 0.9rem;
   font-size: 0.7rem;
 }
 
@@ -260,4 +260,10 @@
 .md-typeset .lc-page-links .md-footer__button svg {
   width: 0.9rem;
   height: 0.9rem;
+  transform: scale(1.5, 0.7); /* a wide, low arrow; the theme's icon is square */
+}
+
+.md-typeset .lc-page-links .md-footer__button path {
+  vector-effect: non-scaling-stroke; /* keep the stroke even after the stretch */
+  stroke-width: 1.5;
 }
