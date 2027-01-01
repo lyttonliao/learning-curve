@@ -13,6 +13,10 @@ Run every command from the project root as:
 
     uv run -q --project "${CLAUDE_PLUGIN_ROOT}" python -m learning_curve.<module> <args>
 
+## Asking the user
+
+Every choice in this skill goes to the user through `AskUserQuestion`, never as a question at the end of a reply: do the reasoning first, so the user only picks. Put the recommended option first, with `(Recommended)` in its label. Each question must read on its own, since the dialog can hide the reply above it: name the chapter, area, note or decision it is about. Limits: at most 4 questions a call and 2 to 4 options a question; the dialog adds `Other` for free text, so never add an option for it. An answer only the user can author (an ADR's fields) is asked in a reply instead. End the skill with one line naming the next command to type, such as `/learning-curve:select`, and why.
+
 ## What this app is for
 
 learning-curve turns a project's development history into a course, so a developer who builds fast with AI still retains the concepts, tradeoffs and fundamentals behind the code. Quizzes and chapters are generated later from two records you produce here:
@@ -24,11 +28,11 @@ The project is the textbook, not the subject. Extract the most valuable lessons 
 
 ## 1. Init
 
-If `.lc-course/` does not exist, run `course init`, then tell the user that from now on each session's transcript is copied and queued when the session ends. Stop: there is nothing queued yet.
+If `.lc-course/` does not exist, ask the user's level: **beginner**, **mid** or **senior**, by which level of concepts they already know. Run `course init --level <level>`, then tell the user that from now on each session's transcript is copied and queued when the session ends. Stop: there is nothing queued yet. The next command is `/learning-curve:code-lessons`, which builds the course from the code now.
 
 ## 2. Gather context
 
-1. Run `course queue`. It prints one session id per line, oldest first. If it prints nothing, tell the user the queue is empty and stop. Process sessions in exactly this order; never reorder them yourself. Take at most the first 5 per run, so the batch fits one context, and tell the user how many remain for the next run.
+1. Run `course queue`. It prints one session id per line, oldest first. If it prints nothing, say the queue is empty, name the next command by what exists, and stop: no `.lc-course/docs/course/sections.txt`, `/learning-curve:code-lessons`; a course but no `.lc-course/selection.json`, `/learning-curve:select`; otherwise `/learning-curve:site` to read it or `/learning-curve:quiz`. Process sessions in exactly this order; never reorder them yourself. Take at most the first 5 per run, so the batch fits one context, and tell the user how many remain for the next run.
 2. List existing ADR titles (`.lc-course/docs/decisions/*.md`), concept note slugs (`.lc-course/docs/concepts/*.md`, the filename without `.md`) and the `category:` line of each note. You need them to avoid duplicates and to reuse categories.
 3. For each session, run `transcript .lc-course/transcripts/<session_id>.jsonl` to print its digest.
 
@@ -107,7 +111,7 @@ On errors, fix the payload from the digest and rerun. If a candidate cannot pass
 
 Review once, after every queued session is extracted and checked. Show nothing about citations or rubric answers unless the user asks.
 
-1. **Decisions, one by one**, numbered: title, chosen option, rejected options, and any flag (reverses an ADR). The user confirms, edits or rejects each. Apply edits to the staged payload and rerun `validate`.
+1. **Decisions**, one question each, 4 a call: the question holds the title, chosen option, rejected options, and any flag (reverses an ADR). Options: **Keep (Recommended)** or **Reject**; an edit comes back as `Other`. Apply edits to the staged payload, rerun `validate`, and ask about that decision again.
 2. **Concept notes are not reviewed** (ADR 0104): their titles come from transcripts, and a user new to the codebase cannot judge them. `notes --check` and `/drift` gate their quality; the user picks topics later with `/select`. Show only the note count per category.
 3. Rerun `validate` on every changed decision, and repeat until the user is done. Write nothing before that.
 
@@ -124,4 +128,4 @@ For each session, in queue order:
 5. When the session's writes succeed, run `course done <session_id>`.
 6. If a new ADR reverses an old one and the user agreed, set the old ADR's `status` to `superseded-by-NNNN`.
 
-End with a summary: per session, the ADRs and notes written; per category, the note count; and the decisions the user dropped.
+End with a summary: per session, the ADRs and notes written; per category, the note count; and the decisions the user dropped. Name the next command: `/learning-curve:code-lessons` if no course exists yet, else `/learning-curve:select` for new sections.

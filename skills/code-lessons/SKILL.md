@@ -15,9 +15,13 @@ Run every command from the project root as:
 
     uv run -q --project "${CLAUDE_PLUGIN_ROOT}" python -m learning_curve.<module> <args>
 
+## Asking the user
+
+Every choice in this skill goes to the user through `AskUserQuestion`, never as a question at the end of a reply: do the reasoning first, so the user only picks. Put the recommended option first, with `(Recommended)` in its label. Each question must read on its own, since the dialog can hide the reply above it: name the chapter, area, note or decision it is about. Limits: at most 4 questions a call and 2 to 4 options a question; the dialog adds `Other` for free text, so never add an option for it. An answer only the user can author (an ADR's fields) is asked in a reply instead. End the skill with one line naming the next command to type, such as `/learning-curve:select`, and why.
+
 ## Model
 
-Steps 6 to 8 (outline, research, openings) need the strongest model available. If this session runs on a Sonnet or Haiku model, say so before step 1 and ask the user to switch with `/model opus`, or to confirm they want to go on. A smaller model wrote sections of about 200 words, most with no example.
+Steps 6 to 8 (outline, research, openings) need the strongest model available. If this session runs on a Sonnet or Haiku model, ask before step 1: **Switch (Recommended)**, which stops so the user runs `/model opus` and reruns this skill, or **Go on**. A smaller model wrote sections of about 200 words, most with no example.
 
 ## 0. Extend or rebuild
 
@@ -38,7 +42,7 @@ The digest reads committed code only, so uncommitted edits are invisible and can
 2. List existing concept note slugs (`.lc-course/docs/concepts/*.md`, the filename without `.md`) with each note's `title:` and `category:` line, ADR titles (`.lc-course/docs/decisions/*.md`), and existing openings (`.lc-course/docs/course/*/`). Every subagent gets this list, to reuse names and match existing notes.
 3. List the entry points from the tree: the commands, routes, jobs, pages and hooks this project's users and tools invoke, plus the test suite as one. `usage` counts against this list in every area, so fix it here, once.
 4. Split the tree into areas: one per module or top-level directory of source, plus the tests, the build and platform config, and the design docs (a design doc, architecture decision records (ADRs), the README). Skip generated, vendored and lock files. Merge areas too small to teach anything alone into their neighbour; split an area whose files pass 100,000 chars by subdirectory. The tree is the whole input for this split; do not assume a language or framework.
-5. Show the areas to the user, one line each (paths, file count), before fanning out. They can merge, split or drop areas.
+5. Before fanning out, ask one question whose text lists the areas, one line each (paths, file count): **Harvest these (Recommended)**, **Drop some** or **Merge some**. On Drop or Merge, ask which with multi-select questions of up to 4 areas each, then apply the answer and ask again until the user picks Harvest these.
 
 ## 3. Harvest each area
 
@@ -76,7 +80,13 @@ Follow the concept note rules, rubric and examples in `${CLAUDE_PLUGIN_ROOT}/ski
 
 Group the kept notes into chapters, one topic each, in reading order, so that a later chapter can build on an earlier one's concepts. Notes lean towards what is unusual in a repo, so they never make an outline alone. Before placing them, list the **tasks** a developer does with the chapter's technology in this repo, commonest first, from the code itself (for migrations: create a table, add a column, change one, add a foreign key; for a query library: read data, write data, refresh after a write). Every task gets a section, whether or not a note covers it, and a quirk is placed after the task it complicates. A technology chapter opens with its basics: what it is and why use it over doing the job by hand, then writing the first one. Order the rest as the topic is taught, foundations first, not by how much the repo uses each. A section is one concept; several notes can support one section. Add the concepts an engineer needs under a topic that no note covers yet (a chapter on a web framework covers routing and middleware even if the repo uses only one of them) as **context** sections; sections backed by a code-citing note are **used** (taught deep, with an In this repo part). End with the capstone chapter: the data flow from entry point to storage, module responsibilities and which way imports run, and how to decide where new code belongs.
 
-For each chapter give: a slug (lowercase words joined by `-`), one line on the topic, its sections (one concept each, with a slug, used or context, a level, and the notes behind it), the ADRs it cites, and the areas it spans. Grade each section's `level` with `/learning-curve`'s rubric anchor (`beginner`, `mid` or `senior`): by which level a typical engineer already knows the concept. Grade a concept no level reliably knows (a new tool, this codebase, evaluation methodology) `senior`, so every reader starts with it checked. A chapter's opening basics are graded `senior` too, since they teach this repo's own way of writing the thing: graded lower, they are hidden from the readers who asked for the course. Show the outline to the user; they rename, merge, reorder or regrade chapters and sections. The user's outline stands; they pick topics at the end with `/select` (ADR 0104).
+For each chapter give: a slug (lowercase words joined by `-`), one line on the topic, its sections (one concept each, with a slug, used or context, a level, and the notes behind it), the ADRs it cites, and the areas it spans. Grade each section's `level` with `/learning-curve`'s rubric anchor (`beginner`, `mid` or `senior`): by which level a typical engineer already knows the concept. Grade a concept no level reliably knows (a new tool, this codebase, evaluation methodology) `senior`, so every reader starts with it checked. A chapter's opening basics are graded `senior` too, since they teach this repo's own way of writing the thing: graded lower, they are hidden from the readers who asked for the course. Review the outline chapter by chapter, never as one list:
+
+1. Ask one question per chapter, 4 chapters a call, in reading order. The question names the chapter, its one-line topic and its section titles with their levels. Options: **Keep (Recommended)**, **Merge into `<chapter>`** (the neighbour it overlaps most) and **Drop**. A rename, reorder or regrade comes back as `Other`: apply it and ask about that chapter again.
+2. Skip a chapter you would not expect a reader to change (its sections all map to kept notes and it overlaps no other chapter); after the loop, ask once: **Keep the other N as drafted (Recommended)** or **Review them**, listing them in the question.
+3. Ask one multi-select question of which chapters to write first, up to 4, the recommended ones marked `(Recommended)`: writing one chapter shows whether the openings teach before the rest is paid for. Steps 7 and 8 then run on that batch; after its review (step 8.7), ask **Write the next batch (Recommended)** or **Stop here**, naming the next chapters.
+
+The user's outline stands; they pick topics at the end with `/select` (ADR 0104).
 
 ## 7. Research
 
@@ -123,7 +133,7 @@ Teach before quizzing: a chapter opens with the why, each section with the conce
 4. **Scope.** The capstone is the one chapter whose topic is this codebase, so its openings are about the repo itself and cover all of it; other openings cover only the code their concept spans. An opening is not a file-by-file dump: name a file only for its part in the concept.
 5. **Cite code.** Cite `<sha>:<path>:L<n>` or `L<n>-<m>` wherever pointing at the line helps the reader follow the code. To show an invalid ref as an example, name its parts separately (the file, the commit, the line); written whole, `code refs` rejects it. Rationale is a reason a commit or design doc states, or a property the cited code shows.
 6. **Check.** Run `code refs <file>...` on every opening. It checks the code refs, that In this repo shows a titled block, that each titled block is the cited lines, and that note links sit on a `Notes:` line; the Sources list is not checked. On errors, fix the opening from the cited code and rerun; stop on exit 1 and never leave a failing ref on disk.
-7. **Review.** Check each opening against its must-cover list (step 7.6) and the chapter's task list (step 6), and add what is missing. Ask of each: could a reader now write one here without opening anything else? Then show the user each opening. They judge whether it teaches the concept before its notes; revise and rerun `code refs` after every change.
+7. **Review.** Check each opening against its must-cover list (step 7.6) and the chapter's task list (step 6), and add what is missing. Ask of each: could a reader now write one here without opening anything else? Then ask one question per chapter, 4 a call, naming its sections and the path of its openings: **Keep (Recommended)** or **Revise a section**. On Revise, ask which section with a question of up to 4 of them, take what to change from `Other`, revise, and rerun `code refs` after every change.
 
 ## 9. Write notes
 
@@ -131,7 +141,7 @@ Teach before quizzing: a chapter opens with the why, each section with the conce
 2. Run `notes <file>` once. It writes all notes or none. If the write fails, show the error and stop.
 3. Add the notes each section leads into at the end of its In this repo part, on the `Notes:` line of step 8 (3.2.5), and rerun `code refs` on the changed openings.
 
-End with a summary: the commit read, the areas harvested (and any that failed), notes written per category, the outline, the sources cited per chapter, the openings written, and what the user dropped. Run `course list` and say how many sections start unchecked at the user's level, since the site leaves those out. Then point the user to `/select` to pick the topics they want.
+End with a summary: the commit read, the areas harvested (and any that failed), notes written per category, the outline, the sources cited per chapter, the openings written, and what the user dropped. Run `course list` and say how many sections start unchecked at the user's level, since the site leaves those out. Then name the next command: `/learning-curve:select` to pick the topics they want.
 
 ## Regenerate a chapter
 
@@ -139,6 +149,6 @@ When the user asks to regenerate a chapter after the code changed, redo only tha
 
 1. The model check and step 1 (commit first) still apply.
 2. Run `code files` for the chapter's key files only, at `HEAD`. No subagents.
-3. Redo the chapter's outline (step 6) from its task list: keep the sections that hold up, add the tasks and basics no section teaches, merge or reorder the rest. Show the user the old and new section lists when they differ.
+3. Redo the chapter's outline (step 6) from its task list: keep the sections that hold up, add the tasks and basics no section teaches, merge or reorder the rest. When the old and new section lists differ, ask with both in the question: **Use the new list (Recommended)** or **Keep the old list**.
 4. Research (step 7) each new section and each one whose sources miss part of its must-cover list; reuse the other `## Sources` as they are.
-5. Rewrite its openings as in step 8 and update its lines in `sections.txt`, keeping every link to a supporting note, then run its check and review. A rewrite replaces any edits the user made to those files: say so before writing.
+5. Rewrite its openings as in step 8 and update its lines in `sections.txt`, keeping every link to a supporting note, then run its check and review. A rewrite replaces any edits the user made to those files: ask **Rewrite (Recommended)** or **Stop** before writing, saying so in the question.

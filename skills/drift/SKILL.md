@@ -13,6 +13,10 @@ Run every command from the project root as:
 
     uv run -q --project "${CLAUDE_PLUGIN_ROOT}" python -m learning_curve.<module> <args>
 
+## Asking the user
+
+Every choice in this skill goes to the user through `AskUserQuestion`, never as a question at the end of a reply: do the reasoning first, so the user only picks. Put the recommended option first, with `(Recommended)` in its label. Each question must read on its own, since the dialog can hide the reply above it: name the chapter, area, note or decision it is about. Limits: at most 4 questions a call and 2 to 4 options a question; the dialog adds `Other` for free text, so never add an option for it. An answer only the user can author (an ADR's fields) is asked in a reply instead. End the skill with one line naming the next command to type, such as `/learning-curve:select`, and why.
+
 ## 1. Commit first
 
 New refs cite `HEAD`, so uncommitted edits cannot be cited. Run `git status --porcelain`. Plugin output is never the user's to commit: everything the plugin writes belongs under `.lc-course/`, which ignores itself. If the list holds a path the plugin wrote elsewhere (a `.course/` from plugin 0.2.0 or earlier, a `.cache/` from Zensical), append it to `.git/info/exclude`, which ignores it in this clone without editing the project's `.gitignore`; tell the user which paths, and leave them out of the list. If anything else remains, tell the user which files are uncommitted and ask them to commit (or stash) and rerun. Stop.
@@ -51,7 +55,7 @@ Run `notes --check <file>` without `--session`. On errors, fix the payload from 
 
 ## 5. Review with the user
 
-Show one row per stale note: slug, verdict, and one line on what changed in the code. Under it, list each new code ref with the first line it cites, so a ref that lands on the wrong function shows. For a changed note, also show the old and new `explanation`. For a gone note, say what you searched for. The user can overrule a verdict, edit a rewrite or drop a note from the payload; rerun `notes --check` after every change. Write nothing before the user is done.
+Show one row per stale note: slug, verdict, and one line on what changed in the code. Under it, list each new code ref with the first line it cites, so a ref that lands on the wrong function shows. For a changed note, also show the old and new `explanation`. For a gone note, say what you searched for. Then ask one question per note, 4 a call, naming the note and its verdict: **Accept (Recommended)** or **Drop from the payload**; an overruled verdict or an edit comes back as `Other`. Rerun `notes --check` after every change. Write nothing before every note is answered.
 
 ## 6. Write
 

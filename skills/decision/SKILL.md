@@ -13,6 +13,10 @@ Run every command from the project root as:
 
     uv run -q --project "${CLAUDE_PLUGIN_ROOT}" python -m learning_curve.<module> <args>
 
+## Asking the user
+
+Every choice in this skill goes to the user through `AskUserQuestion`, never as a question at the end of a reply: do the reasoning first, so the user only picks. Put the recommended option first, with `(Recommended)` in its label. Each question must read on its own, since the dialog can hide the reply above it: name the chapter, area, note or decision it is about. Limits: at most 4 questions a call and 2 to 4 options a question; the dialog adds `Other` for free text, so never add an option for it. An answer only the user can author (an ADR's fields) is asked in a reply instead. End the skill with one line naming the next command to type, such as `/learning-curve:select`, and why.
+
 ## 1. Source
 
 Settle the source before asking for anything else, so a user with no source does not fill in every field for nothing.
@@ -40,5 +44,5 @@ Set `date` to today.
 ## 3. Validate, confirm, write
 
 1. Write the payload to `.lc-course/staged/decision.json` and run `validate .lc-course/staged/decision.json`. Fix errors by asking the user, not by guessing.
-2. Show the user the ADR fields as they will be written.
-3. Only after the user says yes, run `adr .lc-course/staged/decision.json` and print the path it returns.
+2. Ask with the ADR fields, as they will be written, in the question: **Write it (Recommended)** or **Edit**; an edit comes back as `Other`.
+3. Only after the user picks Write it, run `adr .lc-course/staged/decision.json` and print the path it returns.
