@@ -71,7 +71,7 @@ def test_render_quotes_hostile_title() -> None:
 
 def test_write_adr_creates_numbered_file(tmp_path: Path) -> None:
     path = write_adr(DECISION, tmp_path)
-    assert path == tmp_path / "docs" / "decisions" / "0001-use-uv.md"
+    assert path == tmp_path / ".lc-course" / "docs" / "decisions" / "0001-use-uv.md"
     assert path.read_text(encoding="utf-8") == render(DECISION, 1)
 
 
@@ -96,7 +96,7 @@ def test_main_writes_adr_from_file(tmp_path: Path, capsys: pytest.CaptureFixture
     payload = tmp_path / "decision.json"
     payload.write_text(json.dumps(GOOD))
     assert main([str(payload), "--session", "abc-123", "--root", str(tmp_path)]) == 0
-    written = tmp_path / "docs" / "decisions" / "0001-use-uv.md"
+    written = tmp_path / ".lc-course" / "docs" / "decisions" / "0001-use-uv.md"
     assert capsys.readouterr().out.strip() == str(written)
     assert written.exists()
 
@@ -107,7 +107,7 @@ def test_main_reads_stdin(
     seed_transcript(tmp_path)
     monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(GOOD)))
     assert main(["--session", "abc-123", "--root", str(tmp_path)]) == 0
-    assert (tmp_path / "docs" / "decisions" / "0001-use-uv.md").exists()
+    assert (tmp_path / ".lc-course" / "docs" / "decisions" / "0001-use-uv.md").exists()
 
 
 def test_main_invalid_input_writes_nothing(
@@ -119,4 +119,4 @@ def test_main_invalid_input_writes_nothing(
     out: dict[str, Any] = json.loads(capsys.readouterr().out)
     assert out["errors"][0]["loc"] == ["title"]
     # The exit code alone would pass even if docs/ were created before validation.
-    assert not (tmp_path / "docs").exists()
+    assert not (tmp_path / ".lc-course" / "docs").exists()

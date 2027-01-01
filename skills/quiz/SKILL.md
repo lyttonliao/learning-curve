@@ -27,8 +27,8 @@ Run `quiz next`. Each line is a checked section and its eligible notes, most imp
 
 For one line, read:
 
-- the section, `docs/course/<chapter>/<section>.md`: what the user was taught;
-- every note on its `Notes:` line, `docs/concepts/<slug>.md`, eligible or not: passed notes are background;
+- the section, `.lc-course/docs/course/<chapter>/<section>.md`: what the user was taught;
+- every note on its `Notes:` line, `.lc-course/docs/concepts/<slug>.md`, eligible or not: passed notes are background;
 - the code those notes cite: for a ref `<sha>:<path>:L<n>-<m>`, run `code --rev <sha> files <path>` and read those lines.
 
 ## 3. Write the question
@@ -60,7 +60,7 @@ Pipe the record on stdin to `quiz record`, with `notes` listing every note the q
     {"notes": ["<slug>", "..."], "question": "<question>", "answer": "<answer>", "reason": "<reason>", "verdict": "<verdict>"}
     EOF
 
-The question and answer go in verbatim. If it fails with JSON errors, fix the payload and retry; never edit `.course/quiz.jsonl` yourself.
+The question and answer go in verbatim. If it fails with JSON errors, fix the payload and retry; never edit `.lc-course/quiz.jsonl` yourself.
 
 Then show the user the verdict and the grader's reason. On `partial` or `fail`, give the correct answer in two or three sentences and link the section. Then go to the next topic.
 

@@ -13,7 +13,7 @@ from tests.test_models import CONCEPT_GOOD
 
 def seed_transcript(root: Path) -> None:
     """Seed a 48-line transcript for `abc-123`: every line 1-48 is an entry marker."""
-    transcripts = root / ".course" / "transcripts"
+    transcripts = root / ".lc-course" / "transcripts"
     transcripts.mkdir(parents=True)
     entries = [{"type": "user", "message": {"content": f"m{n}"}} for n in range(1, 49)]
     (transcripts / "abc-123.jsonl").write_text("\n".join(map(json.dumps, entries)) + "\n")
@@ -36,7 +36,7 @@ def errors(capsys: pytest.CaptureFixture[str]) -> list[dict[str, Any]]:
 
 def test_writes_notes_and_prints_paths(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert run(tmp_path, [CONCEPT_GOOD]) == 0
-    note = tmp_path / "docs" / "concepts" / "lazy-versus-greedy-regex.md"
+    note = tmp_path / ".lc-course" / "docs" / "concepts" / "lazy-versus-greedy-regex.md"
     assert capsys.readouterr().out.strip() == str(note)
     assert note.is_file()
 
@@ -46,7 +46,7 @@ def test_ref_outside_digest_rejected(tmp_path: Path, capsys: pytest.CaptureFixtu
     bad = {**CONCEPT_GOOD, "sources": [{"kind": "transcript", "ref": "abc-123:L40-49"}]}
     assert run(tmp_path, [bad]) == 1
     assert "L49 is not an entry" in errors(capsys)[0]["msg"]
-    assert not (tmp_path / "docs").exists()
+    assert not (tmp_path / ".lc-course" / "docs").exists()
 
 
 def test_concept_without_the_session_rejected(
@@ -73,7 +73,7 @@ def test_bad_or_unknown_session_rejected(
 
 def test_taken_slug_writes_nothing(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     other = {**CONCEPT_GOOD, "title": "Another concept"}
-    taken = tmp_path / "docs" / "concepts" / "lazy-versus-greedy-regex.md"
+    taken = tmp_path / ".lc-course" / "docs" / "concepts" / "lazy-versus-greedy-regex.md"
     taken.parent.mkdir(parents=True)
     taken.write_text("old")
     assert run(tmp_path, [other, CONCEPT_GOOD]) == 1
@@ -87,7 +87,7 @@ def test_two_concepts_on_one_note_rejected(
 ) -> None:
     assert run(tmp_path, [CONCEPT_GOOD, CONCEPT_GOOD]) == 1
     assert [(e["type"], e["loc"]) for e in errors(capsys)] == [("duplicate_target", [1])]
-    assert not (tmp_path / "docs").exists()
+    assert not (tmp_path / ".lc-course" / "docs").exists()
 
 
 def test_update_without_misconception_keeps_it(tmp_path: Path) -> None:
@@ -101,7 +101,7 @@ def test_check_prints_paths_and_writes_nothing(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     assert run(tmp_path, [CONCEPT_GOOD], check=True) == 0
-    note = tmp_path / "docs" / "concepts" / "lazy-versus-greedy-regex.md"
+    note = tmp_path / ".lc-course" / "docs" / "concepts" / "lazy-versus-greedy-regex.md"
     assert capsys.readouterr().out.strip() == str(note)
     assert not note.exists()
 
@@ -131,14 +131,14 @@ def test_code_ref_past_end_rejected(tmp_path: Path, capsys: pytest.CaptureFixtur
     file.write_text(json.dumps([{**CONCEPT_GOOD, "session_ids": [], "sources": code}]))
     assert main([str(file), "--root", str(tmp_path)]) == 1
     assert "has only 3 lines" in errors(capsys)[0]["msg"]
-    assert not (tmp_path / "docs").exists()
+    assert not (tmp_path / ".lc-course" / "docs").exists()
 
 
 def test_note_taken_after_preflight_reports_partial_write(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     second = {**CONCEPT_GOOD, "title": "Second note"}
-    taken = tmp_path / "docs" / "concepts" / "second-note.md"
+    taken = tmp_path / ".lc-course" / "docs" / "concepts" / "second-note.md"
 
     def write_then_race(concept: Concept, root: Path) -> Path:
         path = write_concept(concept, root)

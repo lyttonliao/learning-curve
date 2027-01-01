@@ -19,7 +19,7 @@ New refs cite `HEAD`, so uncommitted edits cannot be cited. Run `git status --po
 
 ## 2. Find stale notes
 
-1. List the notes that cite code: `grep -l '"kind": "code"' docs/concepts/*.md`.
+1. List the notes that cite code: `grep -l '"kind": "code"' .lc-course/docs/concepts/*.md`.
 2. Run `code drift <note>` on each, one at a time: every diff is the whole file's, and several notes often cite the same file. A note that prints nothing is current; skip it.
 3. On exit 1, show the errors and stop. A ref whose commit is gone (after a rebase) needs the user to re-cite it by hand.
 
@@ -37,7 +37,7 @@ Judge only from the diff, the `HEAD` code, commit messages and the project's des
 
 ## 4. Stage updates
 
-For every unchanged or changed note, stage a concept with `updates: <slug>`. All of them go in one JSON list at `.course/staged/drift-<short sha of HEAD>.json`.
+For every unchanged or changed note, stage a concept with `updates: <slug>`. All of them go in one JSON list at `.lc-course/staged/drift-<short sha of HEAD>.json`.
 
 - Copy `title`, `kind`, `category`, `part`, `rubric` and `tags` from the note's front matter, and `explanation` and `why_it_came_up` from its sections.
 - **Sources:** list every code location the lesson still needs, at `HEAD`, as `{"kind": "code", "ref": "<sha>:<path>:L<n>-<m>"}` from the `code files` header and markers. Set `"replace_code": true`, so they replace all of the note's old code refs: a location you leave out is lost, and a renamed file leaves no ref to its old path. Transcript, commit and doc sources stay without being listed.

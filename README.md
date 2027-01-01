@@ -2,7 +2,7 @@
 
 A Claude Code plugin that turns your project into a course. It records the design decisions you make as Architecture Decision Records (ADRs), and what you learn along the way as concept notes. It then builds chapters that teach the domains your code relies on and show how your project implements them. The goal: developers who build fast with AI keep the understanding they need to keep building.
 
-Design: [`DESIGN.md`](DESIGN.md). Decisions: [`docs/decisions/`](docs/decisions/).
+Design: [`DESIGN.md`](DESIGN.md).
 
 ## Status
 
@@ -24,21 +24,22 @@ Phase 1 (code lessons) in progress. Working: session capture, decision and note 
    ```
 
    `claude --plugin-dir <clone>` also loads it, but only for that one run: a session started or resumed without the flag is not captured.
-2. In your project, opt in once: `uv run --project <clone> python -m learning_curve.course init --level <beginner|mid|senior>`. Without `.course/`, the hook does nothing.
-3. Work as usual. Each session end copies the transcript into `.course/transcripts/` (gitignored) and queues it. No model call.
+2. In your project, opt in once: `uv run --project <clone> python -m learning_curve.course init --level <beginner|mid|senior>`. Without `.lc-course/`, the hook does nothing.
+3. Work as usual. Each session end copies the transcript into `.lc-course/transcripts/` (gitignored) and queues it. No model call.
 4. Run the skills when you choose:
 
 | Skill | Does |
 |---|---|
-| `/learning-curve` | Turns queued sessions into ADRs (`docs/decisions/`) and concept notes (`docs/concepts/`), reviewed by category |
-| `/code-lessons` | Builds course chapters from the committed code (`docs/course/`) |
+| `/learning-curve` | Turns queued sessions into ADRs (`.lc-course/docs/decisions/`) and concept notes (`.lc-course/docs/concepts/`), reviewed by category |
+| `/code-lessons` | Builds course chapters from the committed code (`.lc-course/docs/course/`) |
 | `/drift` | Re-checks notes whose cited code changed: keeps, rewrites or flags each lesson |
 | `/select` | Picks which notes your course covers |
+| `/site` | Builds your course as a local website and serves it on 127.0.0.1; nothing to install |
 | `decision` | Records one decision as an ADR; starts when you ask to log a decision |
 
 ## How it fits together
 
-The model never writes to `docs/` directly. A skill stages JSON in `.course/staged/`; a CLI validates it with Pydantic, checks every citation against its source (a transcript line in the session's digest, or a file and line range at a commit), then writes every file or none.
+The model never writes to `.lc-course/docs/` directly. A skill stages JSON in `.lc-course/staged/`; a CLI validates it with Pydantic, checks every citation against its source (a transcript line in the session's digest, or a file and line range at a commit), then writes every file or none.
 
 | Module | Role |
 |---|---|

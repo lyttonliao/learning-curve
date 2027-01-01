@@ -29,7 +29,7 @@ def test_render_concept() -> None:
 
 def test_write_concept_creates_note(tmp_path: Path) -> None:
     path = write_concept(Concept.model_validate(CONCEPT_GOOD), tmp_path)
-    assert path == tmp_path / "docs" / "concepts" / "lazy-versus-greedy-regex.md"
+    assert path == tmp_path / ".lc-course" / "docs" / "concepts" / "lazy-versus-greedy-regex.md"
     assert path.read_text(encoding="utf-8").startswith("---\ntitle:")
 
 

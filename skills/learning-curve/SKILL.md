@@ -24,13 +24,13 @@ The project is the textbook, not the subject. Extract the most valuable lessons 
 
 ## 1. Init
 
-If `.course/` does not exist, run `course init`, then tell the user that from now on each session's transcript is copied and queued when the session ends. Stop: there is nothing queued yet.
+If `.lc-course/` does not exist, run `course init`, then tell the user that from now on each session's transcript is copied and queued when the session ends. Stop: there is nothing queued yet.
 
 ## 2. Gather context
 
 1. Run `course queue`. It prints one session id per line, oldest first. If it prints nothing, tell the user the queue is empty and stop. Process sessions in exactly this order; never reorder them yourself. Take at most the first 5 per run, so the batch fits one context, and tell the user how many remain for the next run.
-2. List existing ADR titles (`docs/decisions/*.md`), concept note slugs (`docs/concepts/*.md`, the filename without `.md`) and the `category:` line of each note. You need them to avoid duplicates and to reuse categories.
-3. For each session, run `transcript .course/transcripts/<session_id>.jsonl` to print its digest.
+2. List existing ADR titles (`.lc-course/docs/decisions/*.md`), concept note slugs (`.lc-course/docs/concepts/*.md`, the filename without `.md`) and the `category:` line of each note. You need them to avoid duplicates and to reuse categories.
+3. For each session, run `transcript .lc-course/transcripts/<session_id>.jsonl` to print its digest.
 
 Never open, `grep`, `head` or otherwise read a raw transcript (`*.jsonl`), and never use one to sort or inspect sessions. Work only from the digest: it is the only text whose line markers are valid citations.
 
@@ -96,10 +96,10 @@ Code computes importance from these grades; never state a total yourself.
 
 ## 4. Check before review
 
-Write each session's payloads to `.course/staged/`:
+Write each session's payloads to `.lc-course/staged/`:
 
-- Each decision: `.course/staged/<session_id>-decision-<k>.json`, then run `validate --session <session_id> <file>`.
-- All concepts as one JSON list: `.course/staged/<session_id>-concepts.json`, then run `notes --check --session <session_id> <file>`.
+- Each decision: `.lc-course/staged/<session_id>-decision-<k>.json`, then run `validate --session <session_id> <file>`.
+- All concepts as one JSON list: `.lc-course/staged/<session_id>-concepts.json`, then run `notes --check --session <session_id> <file>`.
 
 On errors, fix the payload from the digest and rerun. If a candidate cannot pass without inventing something, drop it and tell the user why.
 

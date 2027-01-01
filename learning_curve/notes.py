@@ -1,4 +1,4 @@
-"""CLI: validate one session's Concept payloads and write them as notes in `docs/concepts/`."""
+"""CLI: validate one session's Concept payloads and write them as notes in the course."""
 
 import argparse
 import sys

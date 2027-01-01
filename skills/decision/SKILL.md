@@ -7,7 +7,7 @@ allowed-tools: Bash(uv run *)
 
 # Record a decision
 
-Write one decision the user states as an ADR in `docs/decisions/`. The user is the only source: never fill a gap with your own rationale.
+Write one decision the user states as an ADR in `.lc-course/docs/decisions/`. The user is the only source: never fill a gap with your own rationale.
 
 Run every command from the project root as:
 
@@ -39,6 +39,6 @@ Set `date` to today.
 
 ## 3. Validate, confirm, write
 
-1. Write the payload to `.course/staged/decision.json` and run `validate .course/staged/decision.json`. Fix errors by asking the user, not by guessing.
+1. Write the payload to `.lc-course/staged/decision.json` and run `validate .lc-course/staged/decision.json`. Fix errors by asking the user, not by guessing.
 2. Show the user the ADR fields as they will be written.
-3. Only after the user says yes, run `adr .course/staged/decision.json` and print the path it returns.
+3. Only after the user says yes, run `adr .lc-course/staged/decision.json` and print the path it returns.

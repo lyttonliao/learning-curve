@@ -2,7 +2,7 @@
 
 A Claude Code plugin that turns a project into a course, so developers who build fast with AI still learn the concepts, tradeoffs and fundamentals their code depends on.
 
-This file states the current design. Why each choice was made lives in its ADR (`docs/decisions/`); how the design got here lives in git history.
+This file states the current design. Why each choice was made lives in its ADR (`.lc-course/docs/decisions/`, gitignored like the rest of the course: one reader's record, ADR 0109); how the design got here lives in git history.
 
 ## 1. Why
 
@@ -50,7 +50,7 @@ Outline for this repo (2026-12-17):
 
 ### Openings
 
-Teach before quizzing (ADR 0093). Openings are plain Markdown at `docs/course/<chapter>/chapter.md` and `docs/course/<chapter>/<section>.md`.
+Teach before quizzing (ADR 0093). Openings are plain Markdown at `.lc-course/docs/course/<chapter>/chapter.md` and `.lc-course/docs/course/<chapter>/<section>.md`.
 
 - **Chapter opening** (the why): the topic, what it is made of, each part with its code and the ADRs that shaped it, and the sections in reading order.
 - **Section opening** (the how): the concept, then a map of the code that implements it, each function's job, and one traced flow, citing `<sha>:<path>:L<n>` refs where pointing at a line helps.
@@ -91,11 +91,11 @@ Every record cites at least one source, checked in code before a write:
 
 ### Decisions (ADRs)
 
-`docs/decisions/NNNN-slug.md`. Fields: `title`, `date`, `status` (`provisional` | `accepted` | `superseded-by-NNNN`), `context`, `options_considered` (2+), `chosen`, `tradeoffs`, `upgrade_trigger` (provisional only), `source`. Decisions backfilled from history are `inferred`. `/decision` records one made outside a transcript, citing a PR or commit.
+`.lc-course/docs/decisions/NNNN-slug.md`. Fields: `title`, `date`, `status` (`provisional` | `accepted` | `superseded-by-NNNN`), `context`, `options_considered` (2+), `chosen`, `tradeoffs`, `upgrade_trigger` (provisional only), `source`. Decisions backfilled from history are `inferred`. `/decision` records one made outside a transcript, citing a PR or commit.
 
 ### Concept notes
 
-`docs/concepts/<slug>.md`: what was learned along the way.
+`.lc-course/docs/concepts/<slug>.md`: what was learned along the way.
 
 | Field | Meaning |
 |---|---|
@@ -128,7 +128,7 @@ Importance only picks which notes get quizzed when notes outnumber question slot
 - **Reasons name the scenario first**, so disagreement shows as different scenarios. Boundary notes are graded three times and take the median.
 - **Level** (ADR 0085): the engineer level expected to know the concept already (0 beginner, 1 mid, 2 senior; senior is the top). Notes and course sections are both graded; a section below the user's level starts unchecked in `course list`, never dropped. Sections are written once for every level, so changing level regenerates nothing.
 - **Depth follows usage:** explain at the shallowest depth that explains behaviour the project hits.
-- **Selection:** by section, in the order `docs/course/sections.txt` lists them, each line `<chapter>/<section> <level>` (ADR 0104).
+- **Selection:** by section, in the order `.lc-course/docs/course/sections.txt` lists them, each line `<chapter>/<section> <level>` (ADR 0104).
 
 ### Grader evals
 
@@ -140,15 +140,15 @@ Model grades are checked by blind graders in `evals/`. Numbers per run in `evals
 - **Prompt:** a `SessionStart` hook prints one line, e.g. "5 new notes on *Database transactions*: quiz ready, run /learning-curve". `SessionEnd` cannot show output. `/clear` ends a session; `/compact` does not.
 - **Format:** open-ended: key concepts, tradeoffs, project decisions, "what breaks if we switched to Y", "what would trigger replacing this".
 - **Principle:** if the dev can't answer, they shouldn't continue; tech debt grows where understanding is missing.
-- **Selection:** the reader's checked sections in `.course/selection.json` (ADR 0104); code follows each section's `Notes:` links, drops passed notes and `usage` 0 notes, and groups the rest by section: notes by importance, sections by their top note; a note is eligible only in the first section that links it. The skill asks one question per section (3 per run), built from the section, all its notes and their cited code; it may combine notes but must test at least one eligible one.
-- **Grading:** against the notes and ADRs plus a rubric, shown after answering, by the plugin subagent `agents/grader.md` with no tools and no CLAUDE.md, which sees only the material the question was built from, the question and the answer (ADR 0108). A right conclusion without the material's reason fails. A headless `claude -p` call was the first plan; it fires the installed plugin's `SessionEnd` hook on every run and adds a subprocess to test.
-- **Records:** one append-only JSONL log per reader, `.course/quiz.jsonl`, gitignored like `selection.json`: one line per graded answer (the note slugs it tests, question, answer, grade, reason, date, commit). A concept's state is derived from the log on read, never stored (ADR 0107). Answers stay on one machine; committing them would put one reader's wrong answers in a shared repo.
+- **Selection:** the reader's checked sections in `.lc-course/selection.json` (ADR 0104); code follows each section's `Notes:` links, drops passed notes and `usage` 0 notes, and groups the rest by section: notes by importance, sections by their top note; a note is eligible only in the first section that links it. The skill asks one question per section (3 per run), built from the section, all its notes and their cited code; it may combine notes but must test at least one eligible one.
+- **Grading:** against the notes and ADRs plus a rubric, shown after answering, by the plugin subagent `agents/grader.md` with no tools and no CLAUDE.md, which sees only the material the question was built from, the question and the answer (ADR 0109). A right conclusion without the material's reason fails. A headless `claude -p` call was the first plan; it fires the installed plugin's `SessionEnd` hook on every run and adds a subprocess to test.
+- **Records:** one append-only JSONL log per reader, `.lc-course/quiz.jsonl`, gitignored like `selection.json`: one line per graded answer (the note slugs it tests, question, answer, grade, reason, date, commit). A concept's state is derived from the log on read, never stored (ADR 0107). Answers stay on one machine; committing them would put one reader's wrong answers in a shared repo.
 
 | Difficulty | Behavior |
 |---|---|
 | `learn` | Quiz offered, no consequence |
 | `standard` | Quiz required. Fail → gap report; may continue. |
-| `strict` | Must pass (e.g. ≥80%). Fail = hard stop, enforced by a `PreToolUse` hook on `Edit\|Write` reading `.course/state.json`. |
+| `strict` | Must pass (e.g. ≥80%). Fail = hard stop, enforced by a `PreToolUse` hook on `Edit\|Write` reading `.lc-course/state.json`. |
 
 Frequency: every chapter (default), every N chapters, or on demand.
 
@@ -173,8 +173,8 @@ No backend. The user's own Claude session is the model.
 | `learning_curve/` + `schemas/` | Pydantic validation of model output and the writers, run through `uv run --project ${CLAUDE_PLUGIN_ROOT}` |
 | `SessionEnd` hook | Copies the transcript and queues the session; no LLM call |
 | `PreToolUse` hook (planned) | Strict-mode gate |
-| Grader subagent | `agents/grader.md`: no tools, returns reason and verdict (ADR 0108) |
-| State | `.course/` (config, staged payloads, transcripts; gitignored), `docs/decisions/`, `docs/concepts/`, `docs/course/` |
+| Grader subagent | `agents/grader.md`: no tools, returns reason and verdict (ADR 0109) |
+| State | `.lc-course/`, gitignored whole: config, staged payloads, transcripts, quiz log, and `docs/` with `decisions/`, `concepts/`, `course/` (ADR 0109) |
 | Retrieval | None: the model reads whole digests (ADR 0031). Add search only when notes outgrow one request. |
 
 Dev-only: eval harness for grader agreement (Cohen's kappa on ~30 hand-graded answers; below ~0.6 the strict gate is not trustworthy), run in GitHub Actions on prompt changes.
@@ -231,9 +231,9 @@ v1 is Phase 2, then Phase 5. Phases 3 and 4 follow v1. Phase numbers stay as the
 
 **Phase 2 steps:** (1) `Answer` model and `quiz` CLI: `quiz record` validates and appends, `quiz status` derives each note's state. (2) Question pick in code from `selection.json` (§5 Selection). (3) `/quiz` skill, `learn` mode, subagent grader. (4) Eval: about 30 hand-graded answers, pass bar set before the run, one run and one fix pass. Done: kappa 0.90 after one fix, no false pass (`evals/quiz-runs/README.txt`); the shipped agent still needs one run with the plugin loaded. Deferred past v1: quiz readiness (question 12; the reader runs `/quiz`), the `SessionStart` prompt, quiz config (question 10).
 
-**Phase 5 steps:** (1) Zensical builds `docs/` from `mkdocs.yml`. (2) `course site` writes `mkdocs.yml`: a `nav:` in `sections.txt` order with the sections left out of `selection.json` omitted, so the site and `/quiz` read one selection; changing it is `course check`/`uncheck`, then a rebuild. (3) Light/dark toggle from `theme.palette`; a font-size control kept in `localStorage`, since no other tool reads display preferences. (4) Home page and an ADR index. No level or selection controls on the site: a static page cannot write `.course/`.
+**Phase 5 steps:** (1) Zensical builds `.lc-course/docs/` from `.lc-course/mkdocs.yml`; the `/site` skill runs it as `uvx zensical==<pin> serve` on 127.0.0.1, so the project never lists it as a dependency and the user installs nothing beyond uv. (2) `course site` writes the config: a `nav:` in `sections.txt` order with the sections left out of `selection.json` omitted, so the site and `/quiz` read one selection; changing it is `course check`/`uncheck`, then `course site` again. It also copies the theme (CSS and JS shipped in `learning_curve/site/`) into `.lc-course/docs/`, names the site after the project folder, and writes a root `index.html` that redirects to the first page: there is no home page. (3) Light/dark toggle from `theme.palette`. A font-size control kept in `localStorage` shipped, then was removed in the restyle: browser zoom already does it. (4) An ADR table page, last in the nav. The footer credits the plugin, never the reader. No level or selection controls on the site: a static page cannot write `.lc-course/`; a dynamic page waits for the quiz API below.
 
-**Also after v1:** a local server (`course site --serve`, bound to `127.0.0.1`) so the site can change the level and the section selection through the same code as the CLI, then rebuild; 1b incremental mode and `revisited` links; two `code-lessons` gaps (a harvest update copies the rubric, so `usage` goes stale: regrade it; when several areas rewrite one note, the main agent picks one wording); about 11 decision candidates from Phase 1 commits, recorded only if they shape code and are hard to reverse.
+**Also after v1:** a local server (`course site --serve`, bound to `127.0.0.1`) so the site can change the level and the section selection through the same code as the CLI, then rebuild; on the same server, a quiz API: the page posts an answer, the server grades it with the `/quiz` grader's inputs and streams the feedback back over server-sent events, recording through `quiz record` (open: `claude -p` or the Anthropic API, FastAPI or the standard library; the server must reject requests whose `Host`/`Origin` is not `127.0.0.1`); 1b incremental mode and `revisited` links; two `code-lessons` gaps (a harvest update copies the rubric, so `usage` goes stale: regrade it; when several areas rewrite one note, the main agent picks one wording); about 11 decision candidates from Phase 1 commits, recorded only if they shape code and are hard to reverse.
 
 | Phase | Scope | Eval gate |
 |---|---|---|
@@ -248,12 +248,12 @@ v1 is Phase 2, then Phase 5. Phases 3 and 4 follow v1. Phase numbers stay as the
 2. **Escape-hatch N.** How many failures before it opens? Configurable?
 3. **Retest intervals after failure.** Exact schedule?
 4. **ADR status transitions.** Who moves `provisional` → `accepted`, and sets `upgrade_trigger` for inferred ADRs?
-5. **Quiz records.** Resolved: `.course/quiz.jsonl`, state derived on read (§5 Records).
+5. **Quiz records.** Resolved: `.lc-course/quiz.jsonl`, state derived on read (§5 Records).
 6. **HTML site.** What triggers moving from Markdown?
 7. **Important fixes.** What makes a fix or enhancement worth a quiz, and where does it go?
 8. **Draining trigger.** Nothing prompts the user to run the review. Candidate: a `SessionStart` line, "N sessions staged — run /learning-curve".
 9. **Notes per session.** No cap yet. Set one at about twice the highest legitimate count once enough sessions are measured.
 10. **Quiz config.** Question count and pass thresholds per concept, chapter and quiz.
-11. **Review log.** Store each confirm, edit or reject from review (e.g. `.course/reviews.jsonl`) as eval data for the prompts.
+11. **Review log.** Store each confirm, edit or reject from review (e.g. `.lc-course/reviews.jsonl`) as eval data for the prompts.
 12. **Quiz readiness N.** How many notes at what importance make a category worth a quiz?
 13. **Doc citations.** How much of a general lesson needs a citation, and how is an uncited claim caught?

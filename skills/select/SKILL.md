@@ -23,7 +23,7 @@ Run `course list`. It prints one header per chapter, then that chapter's section
 
 - `[x]` is in the course, `[ ]` is left out. A section starts `[ ]` when it is below the user's level; it is still there to pick.
 - If it fails with `config.json missing` or `has no valid level`, ask the user their level (`beginner`, `mid` or `senior`), run `course init --level <level>`, then list again.
-- If it fails on `sections.txt`, show the error and stop: `docs/course/sections.txt` lists every section in reading order, and fixing it is a course edit, not a pick.
+- If it fails on `sections.txt`, show the error and stop: `.lc-course/docs/course/sections.txt` lists every section in reading order, and fixing it is a course edit, not a pick.
 
 ## 2. Show the chapters
 
@@ -34,7 +34,7 @@ Show one line per chapter: its header and how many of its sections are checked, 
 - A whole chapter: run `course check` or `course uncheck` with every id listed under that header, in one call.
 - Single sections: run it with those ids.
 - Take ids only from the latest `course list` output; never type one from memory. An unknown id fails the whole call and saves nothing: list again and retry.
-- Never edit `.course/selection.json` yourself. The CLI keeps an id in only one of its two lists.
+- Never edit `.lc-course/selection.json` yourself. The CLI keeps an id in only one of its two lists.
 
 After each change, run `course list` again and show the updated counts. Repeat until the user says they are done.
 
