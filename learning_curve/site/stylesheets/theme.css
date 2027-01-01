@@ -189,9 +189,9 @@
   transition: none !important;
 }
 
-/* About 100 characters per line of body text. */
+/* About 110 characters per line of body text. */
 .md-content {
-  flex-basis: 38rem;
+  flex-basis: 42rem;
 }
 
 /* Current side-nav page: accent text and the left bar only, no rounded background. */
@@ -234,4 +234,24 @@
 
 .md-typeset .lc-page-links a:hover {
   color: var(--md-accent-fg-color);
+}
+
+/* Compact links: title and arrow only; each link's aria-label still says Previous/Next. */
+.md-typeset .lc-page-links .md-footer__direction {
+  display: none;
+}
+
+.md-typeset .lc-page-links .md-footer__link {
+  flex: 1 1 0; /* the theme shrinks each link to a sliver, truncating its title */
+  padding: 0;
+}
+
+.md-typeset .lc-page-links .md-footer__title {
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.md-typeset .lc-page-links .md-footer__button {
+  margin: 0;
+  padding: 0.2rem;
 }
