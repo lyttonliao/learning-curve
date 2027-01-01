@@ -227,31 +227,37 @@
   border-bottom: none;
 }
 
-.md-typeset .lc-page-links a {
-  color: var(--md-default-fg-color);
+.md-typeset .lc-page-links .md-footer__link {
+  flex: 1 1 0; /* the theme shrinks each link to a sliver, truncating its title */
+  align-items: center; /* the theme aligns to the bottom, below the title's margin */
+  margin: 0;
+  color: var(--md-default-fg-color--light);
   text-decoration: none;
+  transition: color 0.15s;
 }
 
-.md-typeset .lc-page-links a:hover {
+.md-typeset .lc-page-links .md-footer__link:is(:hover, :focus-visible) {
+  opacity: 1; /* the theme fades on hover; this brightens instead */
   color: var(--md-accent-fg-color);
 }
 
-/* Compact links: title and arrow only; each link's aria-label still says Previous/Next. */
+/* Title and arrow only; each link's aria-label still says Previous/Next. */
 .md-typeset .lc-page-links .md-footer__direction {
   display: none;
 }
 
-.md-typeset .lc-page-links .md-footer__link {
-  flex: 1 1 0; /* the theme shrinks each link to a sliver, truncating its title */
-  padding: 0;
-}
-
 .md-typeset .lc-page-links .md-footer__title {
-  font-size: 0.75rem;
-  line-height: 1.4;
+  margin: 0;
+  padding: 0 0.4rem;
+  font-size: 0.7rem;
 }
 
 .md-typeset .lc-page-links .md-footer__button {
   margin: 0;
-  padding: 0.2rem;
+  padding: 0;
+}
+
+.md-typeset .lc-page-links .md-footer__button svg {
+  width: 0.9rem;
+  height: 0.9rem;
 }
