@@ -19,7 +19,7 @@ class _Parsed(Exception):
 def entry_points(monkeypatch: pytest.MonkeyPatch) -> set[str]:
     """Return every `module` or `module subcommand` a user can run, read from the parsers."""
 
-    def capture(self: argparse.ArgumentParser, *_: object) -> None:
+    def capture(self: argparse.ArgumentParser, *_: object, **__: object) -> None:
         raise _Parsed(self)
 
     monkeypatch.setattr(argparse.ArgumentParser, "parse_args", capture)

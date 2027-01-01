@@ -8,6 +8,7 @@ import re
 import shutil
 import sys
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from learning_curve.errors import fail
@@ -337,6 +338,17 @@ def session_end(payload: dict[str, str]) -> None:
     append_jsonl(queue, entry)
 
 
+@dataclass
+class Args:
+    """Parsed CLI arguments; argparse fills an instance, so mypy checks every `args.` read."""
+
+    command: str = ""
+    # argparse skips an option's default when the namespace already has the attribute
+    root: Path = field(default_factory=Path.cwd)
+    level: str | None = None
+    ids: list[str] = field(default_factory=list)
+
+
 def main(argv: Sequence[str]) -> int:
     """Run one subcommand: `init`, `session-end`, `queue`, `done`, `list`, `check`,
     `uncheck` or `site`.
@@ -345,7 +357,7 @@ def main(argv: Sequence[str]) -> int:
     failures return 1 with JSON errors.
     """
     parser = argparse.ArgumentParser(description="Manage the .lc-course/ session queue.")
-    parser.add_argument("--root", type=Path, default=Path.cwd(), help="project root")
+    parser.add_argument("--root", type=Path, help="project root")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("init").add_argument("--level", choices=LEVELS)
     sub.add_parser("session-end", help="SessionEnd hook; reads hook JSON on stdin")
@@ -355,7 +367,7 @@ def main(argv: Sequence[str]) -> int:
     sub.add_parser("check", help="include these sections").add_argument("ids", nargs="+")
     sub.add_parser("uncheck", help="leave these sections out").add_argument("ids", nargs="+")
     sub.add_parser("site", help="write .lc-course/mkdocs.yml, the theme and the ADR table")
-    args = parser.parse_args(argv)
+    args = parser.parse_args(argv, namespace=Args())
 
     if args.command == "session-end":
         try:
@@ -376,7 +388,7 @@ def main(argv: Sequence[str]) -> int:
     return 0
 
 
-def run(args: argparse.Namespace) -> None:
+def run(args: Args) -> None:
     """Run every subcommand but `session-end`; failures raise for `main` to report."""
     if args.command == "init":
         init(args.root, args.level)
