@@ -174,6 +174,54 @@ def refs(root: Path, text: str) -> list[str]:
     return errors
 
 
+_REPO_PART = re.compile(r"^## In this repo$", re.MULTILINE)
+_SHOWN_CODE = re.compile(
+    r'^```[^\s`]+ title="([^"\n]+):L(\d+)(?:-(\d+))?"\n(.*?)^```$', re.M | re.S
+)
+_SKIPPED = {"...", "// ...", "# ...", "-- ...", "{/* ... */}"}
+
+
+def _shows(shown: Sequence[str], cited: Sequence[str]) -> bool:
+    """Return whether `shown` is `cited` in order, a `...` line standing for any lines left out."""
+    rest = iter(cited)
+    skipping = False
+    for line in shown:
+        if line in _SKIPPED:
+            skipping = True
+        elif line not in rest if skipping else line != next(rest, None):
+            return False
+        else:
+            skipping = False
+    return skipping or next(rest, None) is None
+
+
+def teaching_errors(root: Path, text: str) -> list[str]:
+    """Return why a course section fails to show the code it teaches, one message per fault.
+
+    A section with an In this repo part shows at least one block there titled with its code ref,
+    every titled block matches the lines it cites (indentation aside), and linked notes sit on a
+    `Notes:` line, the only one `/quiz` reads. Other Markdown passes.
+    """
+    errors = []
+    parts = _REPO_PART.split(text, maxsplit=1)
+    if len(parts) == 2 and not _SHOWN_CODE.search(parts[1]):
+        errors.append('In this repo shows no code: add a ```<lang> title="<sha>:<path>:L<n>" block')
+    for block in _SHOWN_CODE.finditer(text):
+        source, first, last = block[1], int(block[2]), int(block[3] or block[2])
+        lines = blob_lines(root, *source.split(":", 1)) if ":" in source else None
+        if lines is None:
+            continue  # `refs` reports a ref that does not resolve
+        cited = [line.decode(errors="replace").strip() for line in lines[first - 1 : last]]
+        if not _shows([line.strip() for line in block[4].splitlines()], cited):
+            errors.append(
+                f"the block titled {source}:L{first}-{last} is not those lines; copy them"
+                " word for word, with a `...` line for lines left out"
+            )
+    if "](../../concepts/" in text and not re.search(r"^Notes:.*\.\./concepts/", text, re.M):
+        errors.append("put the note links on one line that starts with `Notes:`")
+    return errors
+
+
 def drift(root: Path, note: Path) -> str:
     """Return `note`'s path, then each cited file that changed since: its refs and its diff.
 
@@ -201,7 +249,7 @@ def drift(root: Path, note: Path) -> str:
 
 
 def check_refs(root: Path, paths: Sequence[Path]) -> int:
-    """Check the code refs in each Markdown file; return 1 with every error as JSON, else 0."""
+    """Check each Markdown file's code refs and shown code; return 1 with JSON errors, else 0."""
     errors = []
     for file in paths:
         try:
@@ -210,7 +258,8 @@ def check_refs(root: Path, paths: Sequence[Path]) -> int:
             errors.append({"type": "value_error", "loc": [str(file)], "msg": str(e)})
             continue
         errors += [
-            {"type": "value_error", "loc": [str(file)], "msg": msg} for msg in refs(root, text)
+            {"type": "value_error", "loc": [str(file)], "msg": msg}
+            for msg in [*refs(root, text), *teaching_errors(root, text)]
         ]
     return fail(errors) if errors else 0
 
@@ -240,7 +289,7 @@ def main(argv: Sequence[str]) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("tree", help="list every tracked path")
     sub.add_parser("files", help="print files line-numbered").add_argument("paths", nargs="+")
-    sub.add_parser("refs", help="check code refs in Markdown files").add_argument(
+    sub.add_parser("refs", help="check code refs and shown code in Markdown files").add_argument(
         "files", nargs="+", type=Path
     )
     sub.add_parser("drift", help="show what changed in the code each note cites").add_argument(

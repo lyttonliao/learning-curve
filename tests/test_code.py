@@ -7,7 +7,16 @@ from pathlib import Path
 import pytest
 
 from learning_curve import code
-from learning_curve.code import code_context, diff_since, files, history, main, refs, tree
+from learning_curve.code import (
+    code_context,
+    diff_since,
+    files,
+    history,
+    main,
+    refs,
+    teaching_errors,
+    tree,
+)
 from learning_curve.concept import render_concept
 from learning_curve.models import Concept
 
@@ -204,6 +213,64 @@ def test_main_refs_reports_non_utf8_file(
     (tmp_path / "latin1.md").write_bytes(b"caf\xe9")
     assert main(["--root", str(tmp_path), "refs", str(tmp_path / "latin1.md")]) == 1
     assert "can't decode" in capsys.readouterr().out
+
+
+def section(ref: str, *lines: str) -> str:
+    """Return a course section whose In this repo part shows `lines` titled `ref`."""
+    return "\n".join(["## In this repo", "", f'```py title="{ref}"', *lines, "```", ""])
+
+
+@pytest.mark.parametrize(
+    ("span", "lines", "ok"),
+    [
+        ("L1-3", ["def f():", "    x = 1", "    return x"], True),
+        ("L2-3", ["x = 1", "return x"], True),  # dedented
+        (
+            "L1-4",
+            [
+                "def f():",
+                "    ...",
+                "",
+            ],
+            True,
+        ),
+        ("L1-3", ["def f():", "    # ...", "    return x"], True),
+        ("L1-3", ["def f():", "    # ..."], True),
+        ("L1", ["def f():"], True),
+        ("L1-3", ["def f():", "    return x"], False),  # a line left out with no marker
+        ("L1-3", ["def f():", "    x = 1"], False),  # stops short
+        ("L1-3", ["def f():", "    x = 2", "    return x"], False),
+        ("L1-3", ["def f():", "    ...", "    x = 2"], False),
+        ("L1", ["def f():", "    x = 1"], False),  # past the cited range
+    ],
+)
+def test_shown_code_matches_its_cited_lines(
+    tmp_path: Path, span: str, lines: list[str], ok: bool
+) -> None:
+    sha = commit_file(tmp_path, "a.py", "def f():\n    x = 1\n    return x\n\n")
+    errors = teaching_errors(tmp_path, section(f"{sha}:a.py:{span}", *lines))
+    assert (errors == []) is ok
+
+
+def test_repo_part_must_show_code(tmp_path: Path) -> None:
+    untitled = "```py\nx\n```\n"
+    assert "shows no code" in teaching_errors(tmp_path, f"## In this repo\n\n{untitled}")[0]
+    assert teaching_errors(tmp_path, f"## The concept\n\n{untitled}") == []
+
+
+def test_note_links_must_be_on_the_line_quiz_reads(tmp_path: Path) -> None:
+    link = "[a](../../concepts/a.md)"
+    assert teaching_errors(tmp_path, f"Notes: {link}\n") == []
+    assert "`Notes:`" in teaching_errors(tmp_path, f"Notes this leads into:\n- {link}\n")[0]
+
+
+def test_main_refs_fails_on_a_section_without_code(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    commit_file(tmp_path, "a.py", "1\n")
+    (tmp_path / "s.md").write_text("## In this repo\n\nprose\n")
+    assert main(["--root", str(tmp_path), "refs", str(tmp_path / "s.md")]) == 1
+    assert "shows no code" in capsys.readouterr().out
 
 
 def test_diff_since_shows_only_the_cited_file(tmp_path: Path) -> None:
